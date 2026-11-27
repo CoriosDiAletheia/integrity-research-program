@@ -1,0 +1,433 @@
+/* =========================================================================
+   Integrity Research Program — JS base
+   Encabezado/pie compartidos, idioma ES/EN, animaciones de entrada,
+   interacciones de navegación y componentes ligeros.
+   ========================================================================= */
+(function () {
+  'use strict';
+
+  /* ---------- Configuración editable (datos de contacto de ejemplo) ---------- */
+  const CONFIG = {
+    email: 'integrity.innovate@gmail.com',
+    phone: '+52 624 191 6867',
+    phoneHref: '+526241916867',
+    whatsappNumber: '526241916867',               // formato internacional sin "+" para wa.me
+    // Gmail en la web: funciona dentro de vistas incrustadas, donde mailto: suele fallar
+    emailHref: 'https://mail.google.com/mail/?view=cm&fs=1&to=integrity.innovate@gmail.com',
+    whatsapp: 'https://wa.me/526241916867?text=' + encodeURIComponent('Hola, Integrity Research Program. Me gustaría más información.'),
+    city: 'Colima, México'
+  };
+  window.IRP_CONFIG = CONFIG;
+
+  const doc = document.documentElement;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ---------- Logo (trazado optimizado del logotipo original) ---------- */
+  const LOGO = {
+    viewBox: '0 0 154.8 580.9',
+    top: 'M25.8 10L40 11L53.1 13.1L63.2 16L71.8 20L80.9 26L88.2 32.8L94.4 41L99.6 50.8L102.8 59.3L105.5 68.9L107.9 79.6L110 92.2L113 118.5L118.8 184.6L121.3 204.2L124.3 221.6L127.9 238L132.2 252.8L136.2 264L143.8 280.8L144.8 284.1L144.4 285.1L143.5 285.8L139 285.9L128.4 284.3L113.1 281.2L90.4 275.3L78.8 271.4L68.7 267.4L61.2 263.8L54.3 260.1L48.4 256.3L43.4 252.4L39.8 249L37.2 245.6L34.1 240.6L31.5 235.2L28.8 228L26.5 219.7L24.5 210.4L22.9 199.6L20.5 172.5L19 136.6L18.3 81.8L18.9 50.5L20 37L21.5 25.3L23.6 15.9L25.8 10Z',
+    bot: 'M129 570.9L114.8 569.9L101.7 567.8L91.6 564.9L83 560.9L73.8 554.9L66.5 548.1L60.3 539.9L55.2 530L52 521.6L49.3 512L46.9 501.4L44.8 488.7L41.8 462.1L36 396.4L33.5 376.7L30.5 359.4L26.9 342.9L22.6 328.2L18.6 316.9L11 300.2L10 296.9L10.4 295.8L11.3 295.2L15.7 295.1L26.4 296.6L41.5 299.7L64.4 305.6L76 309.5L86.1 313.6L100.4 320.8L106.4 324.6L111.4 328.6L115 331.9L117.6 335.4L120.7 340.3L123.3 345.7L126 353L128.3 361.2L130.3 370.8L131.9 381.5L134.3 408.7L135.8 444.9L136.5 498.9L135.9 530.5L134.8 544L133.3 555.7L131.2 565.1L129 570.9Z'
+  };
+  const logoSVG = (cls = 'wordmark__mark') =>
+    `<svg class="${cls}" viewBox="${LOGO.viewBox}" aria-hidden="true" focusable="false"><path class="piece-top" d="${LOGO.top}"/><path class="piece-bot" d="${LOGO.bot}"/></svg>`;
+  window.IRP_LOGO = { LOGO, logoSVG };
+
+  const ARROW = '<svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg>';
+  window.IRP_ARROW = ARROW;
+
+  const t = (es, en) => `<span lang="es">${es}</span><span lang="en">${en}</span>`;
+
+  /* ---------- Navegación ---------- */
+  const NAV = [
+    { id: 'inicio', href: 'index.html', es: 'Inicio', en: 'Home' },
+    { id: 'nosotros', href: 'nosotros.html', es: 'Nosotros', en: 'About' },
+    { id: 'servicios', href: 'servicios.html', es: 'Servicios', en: 'Services' },
+    { id: 'proyectos', href: 'proyectos.html', es: 'Proyectos', en: 'Projects' },
+    { id: 'blog', href: 'blog.html', es: 'Bitácora', en: 'Journal' },
+    { id: 'contacto', href: 'contacto.html', es: 'Contacto', en: 'Contact' }
+  ];
+  const page = document.body.dataset.page || '';
+
+  const wordmark = () => `
+    <a class="wordmark" href="index.html" aria-label="Integrity Research Program">
+      ${logoSVG()}
+      <span class="wordmark__text" aria-hidden="true">
+        <span class="wordmark__name">INTEGRITY</span>
+        <span class="wordmark__sub">RESEARCH PROGRAM</span>
+      </span>
+    </a>`;
+
+  const langToggle = () => `
+    <button class="lang-toggle" type="button" data-lang-toggle aria-label="Cambiar idioma / Change language">
+      <span class="lt-es">ES</span><span class="lt-en">EN</span>
+    </button>`;
+
+  function renderHeader() {
+    const el = document.querySelector('[data-site-header]');
+    if (!el) return;
+    el.innerHTML = `
+      <div class="container site-header__inner">
+        ${wordmark()}
+        <nav class="nav" aria-label="Principal">
+          <ul class="nav__list">
+            ${NAV.slice(1).map(n => `<li><a class="nav__link" href="${n.href}" ${n.id === page ? 'aria-current="page"' : ''}>${t(n.es, n.en)}</a></li>`).join('')}
+          </ul>
+        </nav>
+        <div class="header-actions">
+          ${langToggle()}
+          <a class="btn btn--primary btn--sm header-cta" href="contacto.html">${t('Diagnóstico inicial', 'Initial assessment')}${ARROW}</a>
+          <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
+            <span></span><span></span><span class="sr-only">${t('Abrir menú', 'Open menu')}</span>
+          </button>
+        </div>
+      </div>`;
+
+    const menu = document.createElement('div');
+    menu.className = 'mobile-menu';
+    menu.id = 'mobile-menu';
+    menu.setAttribute('role', 'dialog');
+    menu.setAttribute('aria-modal', 'true');
+    menu.setAttribute('aria-label', 'Menú');
+    menu.innerHTML = `
+      <ul class="mobile-menu__list">
+        ${NAV.map((n, i) => `<li><a class="mobile-menu__link" href="${n.href}" ${n.id === page ? 'aria-current="page"' : ''}><small>0${i + 1}</small>${t(n.es, n.en)}</a></li>`).join('')}
+      </ul>
+      <div class="mobile-menu__foot">
+        <a class="btn btn--primary" href="contacto.html">${t('Solicita un diagnóstico inicial', 'Request an initial assessment')}${ARROW}</a>
+        <p class="mono muted" data-contact="email">${CONFIG.email}</p>
+      </div>`;
+    document.body.appendChild(menu);
+  }
+
+  function renderFooter() {
+    const el = document.querySelector('[data-site-footer]');
+    if (!el) return;
+    const year = new Date().getFullYear();
+    el.innerHTML = `
+      <div class="container">
+        <div class="footer-grid">
+          <div class="stack">
+            ${wordmark()}
+            <p class="muted maxw-s">${t(
+              'Agencia independiente de investigación aplicada y desarrollo tecnológico. Convertimos problemas complejos en evidencia, datos, mapas, prototipos y decisiones aplicables.',
+              'Independent applied research and technology development agency. We turn complex problems into evidence, data, maps, prototypes and actionable decisions.'
+            )}</p>
+            <p class="serif" style="font-size:1.35rem">Ad Astra per Aspera</p>
+          </div>
+          <div>
+            <p class="footer-title">${t('Navegación', 'Navigate')}</p>
+            <ul class="footer-links">
+              ${NAV.map(n => `<li><a href="${n.href}">${t(n.es, n.en)}</a></li>`).join('')}
+            </ul>
+          </div>
+          <div>
+            <p class="footer-title">${t('Servicios', 'Services')}</p>
+            <ul class="footer-links">
+              <li><a href="servicios.html#mira">${t('Microensayos MIRA', 'MIRA micro-studies')}</a></li>
+              <li><a href="servicios.html#ibe">${t('Investigación bajo encargo', 'Commissioned research')}</a></li>
+              <li><a href="servicios.html#campo">${t('Exploración técnica de campo', 'Technical field survey')}</a></li>
+              <li><a href="servicios.html#prototipado">${t('Diseño y prototipado', 'Design & prototyping')}</a></li>
+              <li><a href="servicios.html#datos">${t('Análisis de datos', 'Data analysis')}</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-title">${t('Contacto', 'Contact')}</p>
+            <ul class="footer-links">
+              <li><a href="${CONFIG.emailHref}" data-contact="email">${CONFIG.email}</a></li>
+              <li><a href="${CONFIG.whatsapp}" data-contact="phone">${CONFIG.phone}</a></li>
+              <li class="muted">${CONFIG.city}</li>
+              <li class="muted">${t('Mar–Sáb · 9:00–18:00', 'Tue–Sat · 9:00–18:00')}</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-word" aria-hidden="true">Integrity</div>
+        <div class="footer-bottom muted">
+          <span>© ${year} Integrity Research Program · ${t('Uniendo mentes, conectando saberes, expandiendo horizontes.', 'Uniting minds, connecting knowledge, expanding horizons.')}</span>
+          <span>${t('Fotografías: Unsplash (uso no comercial)', 'Photography: Unsplash (non-commercial use)')}</span>
+        </div>
+      </div>`;
+  }
+
+  /* ---------- Palabra gigante del pie: ajusta al ancho del contenedor ---------- */
+  function fitFooterWord() {
+    const w = document.querySelector('.footer-word');
+    if (!w) return;
+    const fit = () => {
+      const target = w.parentElement.clientWidth - parseFloat(getComputedStyle(w.parentElement).paddingLeft) * 2;
+      w.style.fontSize = '100px';
+      const natural = w.scrollWidth;
+      if (natural) w.style.fontSize = `${Math.floor((100 * target) / natural)}px`;
+    };
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 150); });
+  }
+
+  /* ---------- Idioma ---------- */
+  const ATTRS = ['alt', 'aria-label', 'placeholder', 'title', 'content'];
+  function applyLang(lang) {
+    doc.setAttribute('data-lang', lang);
+    doc.lang = lang;
+    try { localStorage.setItem('irp-lang', lang); } catch (e) { /* almacenamiento no disponible */ }
+    ATTRS.forEach(a => {
+      document.querySelectorAll(`[data-en-${a}]`).forEach(el => {
+        if (!el.hasAttribute(`data-es-${a}`)) el.setAttribute(`data-es-${a}`, el.getAttribute(a) || '');
+        el.setAttribute(a, el.getAttribute(`data-${lang}-${a}`));
+      });
+    });
+    const b = document.body;
+    if (b.dataset.titleEn) {
+      if (!b.dataset.titleEs) b.dataset.titleEs = document.title;
+      document.title = lang === 'en' ? b.dataset.titleEn : b.dataset.titleEs;
+    }
+    document.dispatchEvent(new CustomEvent('irp:lang', { detail: lang }));
+  }
+  window.IRP_LANG = () => doc.getAttribute('data-lang') || 'es';
+
+  function bindLang() {
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('[data-lang-toggle]');
+      if (!btn) return;
+      applyLang(window.IRP_LANG() === 'en' ? 'es' : 'en');
+    });
+    applyLang(window.IRP_LANG());
+  }
+
+  /* ---------- Encabezado: estado al desplazar ---------- */
+  function bindHeader() {
+    const header = document.querySelector('[data-site-header]');
+    if (!header) return;
+    let lastY = window.scrollY, ticking = false;
+    const update = () => {
+      const y = window.scrollY;
+      header.classList.toggle('is-scrolled', y > 8);
+      const goingDown = y > lastY + 4, goingUp = y < lastY - 4;
+      if (goingDown && y > 160 && !document.body.classList.contains('menu-open')) header.classList.add('is-hidden');
+      else if (goingUp || y < 160) header.classList.remove('is-hidden');
+      if (Math.abs(y - lastY) > 4) lastY = y;
+      ticking = false;
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+    update();
+  }
+
+  /* ---------- Menú móvil ---------- */
+  function bindMenu() {
+    const btn = document.querySelector('[data-menu-btn]');
+    const menu = document.getElementById('mobile-menu');
+    if (!btn || !menu) return;
+    const setOpen = open => {
+      btn.setAttribute('aria-expanded', String(open));
+      menu.classList.toggle('is-open', open);
+      document.body.classList.toggle('menu-open', open);
+      if (open) setTimeout(() => menu.querySelector('a')?.focus(), 60);
+    };
+    btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && menu.classList.contains('is-open')) { setOpen(false); btn.focus(); }
+    });
+    menu.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
+    window.addEventListener('resize', () => { if (window.innerWidth >= 1024) setOpen(false); });
+  }
+
+  /* ---------- División de texto en palabras ---------- */
+  function splitWords(root) {
+    let i = 0;
+    const walk = node => {
+      [...node.childNodes].forEach(child => {
+        if (child.nodeType === 3) {
+          const parts = child.textContent.split(/(\s+)/);
+          const frag = document.createDocumentFragment();
+          parts.forEach(p => {
+            if (!p) return;
+            if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
+            const outer = document.createElement('span');
+            outer.className = 'split-word';
+            const inner = document.createElement('span');
+            inner.textContent = p;
+            inner.style.setProperty('--i', i++);
+            outer.appendChild(inner);
+            frag.appendChild(outer);
+          });
+          child.replaceWith(frag);
+        } else if (child.nodeType === 1 && child.tagName !== 'BR') {
+          if (child.hasAttribute('lang')) i = 0; // reinicia el escalonado por idioma
+          walk(child);
+        }
+      });
+    };
+    walk(root);
+  }
+
+  /* ---------- Revelado al entrar en pantalla ---------- */
+  function bindReveal() {
+    document.querySelectorAll('[data-split]').forEach(splitWords);
+    const targets = document.querySelectorAll('[data-reveal], [data-split], [data-reveal-group]');
+    // Escalonado automático en grupos
+    document.querySelectorAll('[data-reveal-group]').forEach(g => {
+      [...g.querySelectorAll('[data-reveal]')].forEach((el, idx) => {
+        if (!el.style.getPropertyValue('--d')) el.style.setProperty('--d', `${idx * 70}ms`);
+      });
+    });
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      targets.forEach(el => el.classList.add('is-in'));
+      return;
+    }
+    const pending = new Set(targets);
+    const reveal = el => { el.classList.add('is-in'); pending.delete(el); io.unobserve(el); };
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) reveal(entry.target); });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    targets.forEach(el => io.observe(el));
+
+    // Respaldo: si el observador no responde (navegadores antiguos, vistas
+    // incrustadas, elementos recortados), se revela por posición en pantalla.
+    // Así ningún contenido —sobre todo las fotos— puede quedarse oculto.
+    const check = () => {
+      if (!pending.size) return;
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      pending.forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.top < vh * 0.94 && r.bottom > 0 && (r.width || r.height)) reveal(el);
+      });
+    };
+    let st = 0;
+    const throttled = () => { if (!st) st = setTimeout(() => { st = 0; check(); }, 120); };
+    window.addEventListener('scroll', throttled, { passive: true });
+    window.addEventListener('resize', throttled);
+    window.addEventListener('load', check);
+    document.addEventListener('irp:lang', () => setTimeout(check, 50));
+    requestAnimationFrame(check); // lo visible al cargar entra de inmediato, sin esperar al observador
+    setTimeout(check, 1200);
+    window.IRP_REVEAL_CHECK = check;
+  }
+
+  /* ---------- Brillo que sigue al puntero en filas de servicio ---------- */
+  function bindGlow() {
+    if (!canHover) return;
+    document.querySelectorAll('.svc-row').forEach(row => {
+      row.addEventListener('pointermove', e => {
+        const r = row.getBoundingClientRect();
+        row.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        row.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
+    });
+  }
+
+  /* ---------- Bucle de desplazamiento compartido ---------- */
+  const scrollFns = [];
+  function onScrollFrame(fn) { scrollFns.push(fn); }
+  function bindScrollLoop() {
+    if (!scrollFns.length) return;
+    let ticking = false;
+    const run = () => { scrollFns.forEach(f => f()); ticking = false; };
+    const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } };
+    window.addEventListener('scroll', req, { passive: true });
+    window.addEventListener('resize', req);
+    run();
+  }
+
+  /* ---------- Metodología: línea de progreso ---------- */
+  function bindMethod() {
+    document.querySelectorAll('.method').forEach(m => {
+      const prog = m.querySelector('.method__progress');
+      const steps = [...m.querySelectorAll('.method__step')];
+      onScrollFrame(() => {
+        const r = m.getBoundingClientRect();
+        const mid = window.innerHeight * 0.6;
+        const p = Math.min(1, Math.max(0, (mid - r.top) / r.height));
+        if (prog) prog.style.setProperty('--p', p.toFixed(4));
+        steps.forEach(s => s.classList.toggle('is-active', s.getBoundingClientRect().top < mid));
+      });
+    });
+  }
+
+  /* ---------- Escala de altitud (Proyectos) ---------- */
+  function bindAltitude() {
+    const gauge = document.querySelector('[data-alt-gauge]');
+    const track = document.querySelector('[data-alt-track]');
+    if (!gauge || !track) return;
+    const readout = gauge.querySelector('[data-alt-readout]');
+    const marks = [...gauge.querySelectorAll('.alt-gauge__mark')];
+    onScrollFrame(() => {
+      const r = track.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (window.innerHeight * 0.5 - r.top) / (r.height - window.innerHeight * 0.3)));
+      const km = p * 100;
+      gauge.style.setProperty('--alt', km.toFixed(2));
+      if (readout) readout.textContent = `${km.toFixed(1)} km`;
+      marks.forEach(mk => mk.classList.toggle('is-passed', km >= parseFloat(mk.dataset.km)));
+    });
+  }
+
+  /* ---------- Índice de servicios (activo) ---------- */
+  function bindServiceIndex() {
+    const links = [...document.querySelectorAll('.svc-index a')];
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          links.forEach(l => l.classList.remove('is-active'));
+          map.get(en.target.id)?.classList.add('is-active');
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+  }
+
+  /* ---------- Barra de lectura ---------- */
+  function bindReadProgress() {
+    const bar = document.querySelector('.progress-bar');
+    const art = document.querySelector('.article');
+    if (!bar || !art) return;
+    onScrollFrame(() => {
+      const r = art.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
+      bar.style.setProperty('--read', p.toFixed(4));
+    });
+  }
+
+  /* ---------- Logo grande ---------- */
+  function bindLogoStage() {
+    document.querySelectorAll('[data-logo-stage]').forEach(stage => {
+      stage.insertAdjacentHTML('afterbegin', `<span class="logo-stage__ring" aria-hidden="true"></span><span class="logo-stage__axis" aria-hidden="true"></span>${logoSVG('')}`);
+      requestAnimationFrame(() => setTimeout(() => stage.classList.add('is-in'), 250));
+    });
+  }
+
+  /* ---------- Datos de contacto centralizados ---------- */
+  function fillContact() {
+    // Correo → abre la app/página de correo; teléfono → abre WhatsApp.
+    const external = el => { el.target = '_blank'; el.rel = 'noopener'; };
+    document.querySelectorAll('[data-contact="email"]').forEach(el => {
+      el.textContent = CONFIG.email;
+      if (el.tagName === 'A') { el.href = CONFIG.emailHref; external(el); }
+    });
+    document.querySelectorAll('[data-contact="phone"]').forEach(el => {
+      el.textContent = CONFIG.phone;
+      if (el.tagName === 'A') { el.href = CONFIG.whatsapp; external(el); el.setAttribute('aria-label', `WhatsApp ${CONFIG.phone}`); }
+    });
+    document.querySelectorAll('[data-contact="whatsapp"]').forEach(el => { if (el.tagName === 'A') { el.href = CONFIG.whatsapp; external(el); } });
+  }
+
+  /* ---------- Arranque ---------- */
+  renderHeader();
+  renderFooter();
+  fitFooterWord();
+  fillContact();
+  bindLang();
+  bindHeader();
+  bindMenu();
+  bindLogoStage();
+  bindReveal();
+  bindGlow();
+  bindMethod();
+  bindAltitude();
+  bindServiceIndex();
+  bindReadProgress();
+  bindScrollLoop();
+
+  window.IRP = { onScrollFrame, splitWords, reduceMotion, canHover, t };
+})();

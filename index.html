@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="es" data-lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Integrity Research Program</title>
+  <meta name="description" content="Agencia independiente de investigación aplicada y desarrollo tecnológico en Colima, México. Microensayos, investigación bajo encargo, exploración de campo, prototipado y análisis de datos." data-en-content="Independent applied research and technology development agency in Colima, Mexico. Micro-studies, commissioned research, field surveys, prototyping and data analysis.">
+  <meta name="theme-color" content="#f5f3ee">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="assets/css/styles.css?v=4">
+  <script>(function(d){d.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('irp-lang')||'es';if(l!=='en')l='es';d.setAttribute('data-lang',l);d.lang=l}catch(e){}})(document.documentElement)</script>
+  <script src="assets/js/main.js?v=4" defer></script>
+  <script src="assets/js/topo.js?v=4" defer></script>
+</head>
+<body data-page="inicio" data-title-en="Integrity Research Program">
+  <a class="skip-link" href="#main"><span lang="es">Saltar al contenido</span><span lang="en">Skip to content</span></a>
+  <header class="site-header" data-site-header></header>
+
+  <main id="main">
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <canvas class="hero__canvas" data-topo="hero" aria-hidden="true"></canvas>
+      <div class="hero__wash" aria-hidden="true"></div>
+
+      <div class="hero__trajectory" aria-hidden="true">
+        <svg data-trajectory viewBox="0 0 600 800" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <mask id="traj-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="800">
+              <path class="traj-mask" d="M150 790 C 240 690, 110 600, 250 500 S 440 360, 380 260 S 470 110, 520 50" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+            </mask>
+          </defs>
+          <path class="traj-path" d="M150 790 C 240 690, 110 600, 250 500 S 440 360, 380 260 S 470 110, 520 50" mask="url(#traj-mask)"/>
+
+          <g class="traj-node" data-at="0"><circle r="6"/><circle class="core" r="2.4"/></g>
+          <g class="traj-node" data-at="0.3"><circle r="5"/><circle class="core" r="2"/></g>
+          <g class="traj-node" data-at="0.56"><circle r="5"/><circle class="core" r="2"/></g>
+          <g class="traj-node" data-at="0.79"><circle r="5"/><circle class="core" r="2"/></g>
+          <g class="traj-node" data-at="1"><circle class="traj-ring" r="12"/><circle r="10"/><circle r="5"/><circle class="core" r="2.6"/></g>
+
+          <g class="traj-label-g"><text class="traj-label" y="0">P01 · 0.49 KM</text><text class="traj-label traj-label--muted" y="15"><tspan lang="es">COLIMA, MÉXICO</tspan><tspan lang="en">COLIMA, MEXICO</tspan></text></g>
+          <g class="traj-label-g"><text class="traj-label" y="0">P02 · 12 KM</text><text class="traj-label traj-label--muted" y="15"><tspan lang="es">TROPOPAUSA</tspan><tspan lang="en">TROPOPAUSE</tspan></text></g>
+          <g class="traj-label-g" data-dx="-150"><text class="traj-label" y="0">P03 · 35 KM</text><text class="traj-label traj-label--muted" y="15"><tspan lang="es">GLOCO · ESTRATÓSFERA</tspan><tspan lang="en">GLOCO · STRATOSPHERE</tspan></text></g>
+          <g class="traj-label-g"><text class="traj-label" y="0">P04 · 50 KM</text><text class="traj-label traj-label--muted" y="15"><tspan lang="es">ESTRATOPAUSA</tspan><tspan lang="en">STRATOPAUSE</tspan></text></g>
+          <g class="traj-label-g" data-dx="-168"><text class="traj-label" y="0">P05 · 100 KM</text><text class="traj-label traj-label--muted" y="15"><tspan lang="es">LÍNEA DE KÁRMÁN</tspan><tspan lang="en">KÁRMÁN LINE</tspan></text></g>
+        </svg>
+      </div>
+
+      <div class="container hero__content">
+        <p class="eyebrow" data-reveal style="--d:100ms">
+          <span lang="es">Agencia de investigación aplicada · Colima, MX</span>
+          <span lang="en">Applied research agency · Colima, MX</span>
+        </p>
+        <h1 id="hero-title" class="display hero__title" data-split>
+          <span lang="es">Evidencia para decisiones <span class="accent">complejas.</span></span>
+          <span lang="en">Evidence for complex <span class="accent">decisions.</span></span>
+        </h1>
+        <p class="lead" data-reveal style="--d:500ms">
+          <span lang="es">Convertimos problemas complejos en evidencia, datos, mapas, prototipos y decisiones aplicables — con ciencia honesta, creativa y abierta.</span>
+          <span lang="en">We turn complex problems into evidence, data, maps, prototypes and actionable decisions — through honest, creative and open science.</span>
+        </p>
+        <div class="hero__actions" data-reveal style="--d:650ms">
+          <a class="btn btn--primary" href="contacto.html">
+            <span lang="es">Solicita un diagnóstico inicial</span><span lang="en">Request an initial assessment</span>
+            <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg>
+          </a>
+          <a class="btn btn--ghost" href="proyectos.html">
+            <span lang="es">Proyectos bandera</span><span lang="en">Flagship projects</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="container hero__foot" data-reveal="fade" style="--d:900ms">
+        <div class="hero__coords mono">
+          <span>19.2433° N · 103.7250° O</span>
+          <span><span lang="es">Fundada en 2023</span><span lang="en">Founded in 2023</span> · Ad Astra</span>
+        </div>
+        <a class="scroll-cue mono" href="#intro">
+          <span lang="es">Explorar</span><span lang="en">Explore</span>
+          <span class="scroll-cue__line" aria-hidden="true"></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ DECLARACIÓN ============ -->
+    <section id="intro" class="section">
+      <div class="container statement">
+        <div class="statement__aside">
+          <p class="eyebrow" data-reveal><span lang="es">§ 01 — Quiénes somos</span><span lang="en">§ 01 — Who we are</span></p>
+          <p class="muted" data-reveal style="--d:120ms">
+            <span lang="es">Un híbrido entre laboratorio, taller experimental y manifiesto. Independientes desde 2023.</span>
+            <span lang="en">A hybrid of laboratory, experimental workshop and manifesto. Independent since 2023.</span>
+          </p>
+        </div>
+        <div>
+          <p class="quote" data-split>
+            <span lang="es">Uniendo mentes, conectando saberes, <span class="green">expandiendo horizontes.</span></span>
+            <span lang="en">Uniting minds, connecting knowledge, <span class="green">expanding horizons.</span></span>
+          </p>
+          <div class="cols-2 mt-l">
+            <p class="body-l" data-reveal>
+              <span lang="es">Integrity Research Program nació como respuesta al vacío que deja una investigación muchas veces privatizada, manipulada o desconectada de las necesidades reales. Hacemos ciencia aplicada con rigor metodológico y creatividad experimental.</span>
+              <span lang="en">Integrity Research Program was born in response to the void left by research that is too often privatized, manipulated or disconnected from real needs. We do applied science with methodological rigor and experimental creativity.</span>
+            </p>
+            <div data-reveal style="--d:120ms">
+              <ul class="bar-list">
+                <li><span lang="es">Transparencia radical</span><span lang="en">Radical transparency</span></li>
+                <li><span lang="es">Enfoque interdisciplinario</span><span lang="en">Interdisciplinary approach</span></li>
+                <li><span lang="es">Experimentación con ingenio</span><span lang="en">Resourceful experimentation</span></li>
+                <li><span lang="es">Ética inquebrantable</span><span lang="en">Unwavering ethics</span></li>
+              </ul>
+              <a class="link-arrow mt-m" href="nosotros.html">
+                <span lang="es">Nuestra historia</span><span lang="en">Our story</span>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SERVICIOS ============ -->
+    <section class="section section--alt" aria-labelledby="svc-title">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div class="section-head__meta">
+            <span class="eyebrow"><span lang="es">§ 02 — Servicios</span><span lang="en">§ 02 — Services</span></span>
+            <span class="section-head__index">07</span>
+          </div>
+          <h2 id="svc-title" class="h2" data-split>
+            <span lang="es">De la pregunta crítica a la evidencia accionable.</span>
+            <span lang="en">From the critical question to actionable evidence.</span>
+          </h2>
+          <p class="lead" data-reveal>
+            <span lang="es">Servicios profesionales para empresas, academia, gobierno y emprendedores. Sostienen nuestros proyectos propios y mantienen nuestra independencia.</span>
+            <span lang="en">Professional services for companies, academia, government and founders. They fund our own projects and keep us independent.</span>
+          </p>
+        </div>
+
+        <ul class="svc-list" data-reveal-group>
+          <li><a class="svc-row" href="servicios.html#mira" data-reveal>
+            <span class="svc-row__num">01</span>
+            <span class="svc-row__title"><span lang="es">Microensayos MIRA</span><span lang="en">MIRA micro-studies</span></span>
+            <span class="svc-row__desc"><span lang="es">Una pregunta crítica convertida en evidencia para decidir.</span><span lang="en">One critical question turned into evidence for a decision.</span></span>
+            <span class="svc-row__meta"><span lang="es">2–4 semanas</span><span lang="en">2–4 weeks</span></span>
+            <span class="svc-row__icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8h13M9 3l5 5-5 5"/></svg></span>
+          </a></li>
+          <li><a class="svc-row" href="servicios.html#ibe" data-reveal>
+            <span class="svc-row__num">02</span>
+            <span class="svc-row__title"><span lang="es">Investigación bajo encargo</span><span lang="en">Commissioned research</span></span>
+            <span class="svc-row__desc"><span lang="es">Investigación original y profunda en temas poco documentados.</span><span lang="en">Original, in-depth research on under-documented topics.</span></span>
+            <span class="svc-row__meta"><span lang="es">1–6 meses</span><span lang="en">1–6 months</span></span>
+            <span class="svc-row__icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8h13M9 3l5 5-5 5"/></svg></span>
+          </a></li>
+          <li><a class="svc-row" href="servicios.html#campo" data-reveal>
+            <span class="svc-row__num">03</span>
+            <span class="svc-row__title"><span lang="es">Exploración técnica de campo</span><span lang="en">Technical field survey</span></span>
+            <span class="svc-row__desc"><span lang="es">Medimos, mapeamos e interpretamos el territorio con drones, GNSS y sensores.</span><span lang="en">We measure, map and interpret terrain with drones, GNSS and sensors.</span></span>
+            <span class="svc-row__meta"><span lang="es">1–3 semanas</span><span lang="en">1–3 weeks</span></span>
+            <span class="svc-row__icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8h13M9 3l5 5-5 5"/></svg></span>
+          </a></li>
+          <li><a class="svc-row" href="servicios.html#prototipado" data-reveal>
+            <span class="svc-row__num">04</span>
+            <span class="svc-row__title"><span lang="es">Diseño y prototipado</span><span lang="en">Design &amp; prototyping</span></span>
+            <span class="svc-row__desc"><span lang="es">De la idea al prototipo funcional: CAD, impresión 3D y CNC.</span><span lang="en">From idea to working prototype: CAD, 3D printing and CNC.</span></span>
+            <span class="svc-row__meta"><span lang="es">3–8 semanas</span><span lang="en">3–8 weeks</span></span>
+            <span class="svc-row__icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8h13M9 3l5 5-5 5"/></svg></span>
+          </a></li>
+          <li><a class="svc-row" href="servicios.html#datos" data-reveal>
+            <span class="svc-row__num">05</span>
+            <span class="svc-row__title"><span lang="es">Análisis de datos avanzado</span><span lang="en">Advanced data analysis</span></span>
+            <span class="svc-row__desc"><span lang="es">Estadística, modelos y visualización para datasets complejos.</span><span lang="en">Statistics, models and visualization for complex datasets.</span></span>
+            <span class="svc-row__meta"><span lang="es">A la medida</span><span lang="en">Tailored</span></span>
+            <span class="svc-row__icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8h13M9 3l5 5-5 5"/></svg></span>
+          </a></li>
+          <li><a class="svc-row" href="servicios.html#consultoria" data-reveal>
+            <span class="svc-row__num">06</span>
+            <span class="svc-row__title"><span lang="es">Consultoría científica</span><span lang="en">Scientific consulting</span></span>
+            <span class="svc-row__desc"><span lang="es">Metodología, publicación y estrategia de I+D.</span><span lang="en">Methodology, publishing and R&amp;D strategy.</span></span>
+            <span class="svc-row__meta"><span lang="es">Por hora o paquete</span><span lang="en">Hourly or package</span></span>
+            <span class="svc-row__icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8h13M9 3l5 5-5 5"/></svg></span>
+          </a></li>
+          <li><a class="svc-row" href="servicios.html#web" data-reveal>
+            <span class="svc-row__num">07</span>
+            <span class="svc-row__title"><span lang="es">Desarrollo web</span><span lang="en">Web development</span></span>
+            <span class="svc-row__desc"><span lang="es">Presencia digital que explica, diferencia y convierte.</span><span lang="en">A digital presence that explains, differentiates and converts.</span></span>
+            <span class="svc-row__meta"><span lang="es">A la medida</span><span lang="en">Tailored</span></span>
+            <span class="svc-row__icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8h13M9 3l5 5-5 5"/></svg></span>
+          </a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ PROYECTOS BANDERA ============ -->
+    <section class="section" aria-labelledby="proj-title">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div class="section-head__meta">
+            <span class="eyebrow"><span lang="es">§ 03 — Proyectos bandera</span><span lang="en">§ 03 — Flagship projects</span></span>
+            <span class="section-head__index">2025 — 2030</span>
+          </div>
+          <h2 id="proj-title" class="h2" data-split>
+            <span lang="es">Ciencia ambiciosa, transparente y con impacto social.</span>
+            <span lang="en">Ambitious, transparent science with social impact.</span>
+          </h2>
+          <p class="lead" data-reveal>
+            <span lang="es">Iniciativas propias, independientes de agendas comerciales o políticas, con metodologías, datos y resultados abiertos.</span>
+            <span lang="en">Our own initiatives, free from commercial or political agendas, with open methods, data and results.</span>
+          </p>
+        </div>
+
+        <div class="projects">
+          <a class="project-card" href="proyectos.html#gloco">
+            <div class="project-card__media photo-wrap" data-reveal="media">
+              <span class="project-card__tag">GloCo · 2025–2026</span>
+              <img class="photo" src="assets/img/fotos/photo-1561484930-ac8e09d9cbc4-1100x1375.webp"
+                   srcset="assets/img/fotos/photo-1561484930-ac8e09d9cbc4-640x800.webp 640w, assets/img/fotos/photo-1561484930-ac8e09d9cbc4-1100x1375.webp 1100w"
+                   sizes="(min-width: 900px) 46vw, 100vw" width="1100" height="1375" loading="lazy" decoding="async"
+                   alt="Lanzamiento de un globo meteorológico de ozonosonda" data-en-alt="Launch of an ozonesonde weather balloon">
+              <span class="project-card__alt">35<small>KM</small></span>
+            </div>
+            <div class="project-card__body">
+              <div class="project-card__head">
+                <h3 class="h3"><span lang="es">GloCo — Globo Estratosférico Colima</span><span lang="en">GloCo — Colima Stratospheric Balloon</span></h3>
+              </div>
+              <p class="muted"><span lang="es">La primera campaña de medición estratosférica en Colima: contaminación urbana, microclima agrícola y emisiones del Volcán de Fuego.</span><span lang="en">Colima's first stratospheric measurement campaign: urban pollution, agricultural microclimate and Volcán de Fuego emissions.</span></p>
+            </div>
+          </a>
+
+          <a class="project-card" href="proyectos.html#ad-astra">
+            <div class="project-card__media photo-wrap" data-reveal="media" style="--d:120ms">
+              <span class="project-card__tag">Ad Astra · 2025–2030</span>
+              <img class="photo" src="assets/img/fotos/photo-1516849841032-87cbac4d88f7-1100x1375.webp"
+                   srcset="assets/img/fotos/photo-1516849841032-87cbac4d88f7-640x800.webp 640w, assets/img/fotos/photo-1516849841032-87cbac4d88f7-1100x1375.webp 1100w"
+                   sizes="(min-width: 900px) 46vw, 100vw" width="1100" height="1375" loading="lazy" decoding="async"
+                   alt="Cohete despegando con una columna de humo" data-en-alt="Rocket lifting off with a plume of smoke">
+              <span class="project-card__alt">100<small>KM</small></span>
+            </div>
+            <div class="project-card__body">
+              <div class="project-card__head">
+                <h3 class="h3"><span lang="es">Ad Astra — Space Shot independiente</span><span lang="en">Ad Astra — Independent space shot</span></h3>
+              </div>
+              <p class="muted"><span lang="es">Diseñar, construir y lanzar un cohete independiente hacia la línea de Kármán. Ingeniería experimental y un manifiesto sobre la democratización del espacio.</span><span lang="en">Design, build and launch an independent rocket to the Kármán line. Experimental engineering and a manifesto for democratizing space.</span></p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SECTORES ============ -->
+    <div class="marquee" aria-label="Sectores que atendemos" data-en-aria-label="Sectors we serve">
+      <div class="marquee__track">
+        <div class="marquee__group">
+          <span class="marquee__item"><span lang="es">Agroindustria</span><span lang="en">Agribusiness</span></span><span class="marquee__sep"></span>
+          <span class="marquee__item"><span lang="es">Manufactura</span><span lang="en">Manufacturing</span></span><span class="marquee__sep"></span>
+          <span class="marquee__item"><span lang="es">Energías renovables</span><span lang="en">Renewable energy</span></span><span class="marquee__sep"></span>
+          <span class="marquee__item"><span lang="es">Salud y biomédica</span><span lang="en">Health &amp; biomedical</span></span><span class="marquee__sep"></span>
+          <span class="marquee__item"><span lang="es">Infraestructura</span><span lang="en">Infrastructure</span></span><span class="marquee__sep"></span>
+          <span class="marquee__item"><span lang="es">Tecnología y software</span><span lang="en">Technology &amp; software</span></span><span class="marquee__sep"></span>
+          <span class="marquee__item"><span lang="es">Educación superior</span><span lang="en">Higher education</span></span><span class="marquee__sep"></span>
+          <span class="marquee__item"><span lang="es">Política pública</span><span lang="en">Public policy</span></span><span class="marquee__sep"></span>
+        </div>
+        <div class="marquee__group" aria-hidden="true">
+          <span class="marquee__item"><span lang="es">Agroindustria</span><span lang="en">Agribusiness</span></span><span class="marquee__sep"></span>
+          <span class="marquee__item"><span lang="es">Manufactura</span><span lang="en">Manufacturing</span></span><span class="marquee__sep"></span>
+          <span class="marquee__item"><span lang="es">Energías renovables</span><span lang="en">Renewable energy</span></span><span class="marquee__sep"></span>
+          <span class="marquee__item"><span lang="es">Salud y biomédica</span><span lang="en">Health &amp; biomedical</span></span><span class="marquee__sep"></span>
+          <span class="marquee__item"><span lang="es">Infraestructura</span><span lang="en">Infrastructure</span></span><span class="marquee__sep"></span>
+          <span class="marquee__item"><span lang="es">Tecnología y software</span><span lang="en">Technology &amp; software</span></span><span class="marquee__sep"></span>
+          <span class="marquee__item"><span lang="es">Educación superior</span><span lang="en">Higher education</span></span><span class="marquee__sep"></span>
+          <span class="marquee__item"><span lang="es">Política pública</span><span lang="en">Public policy</span></span><span class="marquee__sep"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ METODOLOGÍA ============ -->
+    <section class="section" aria-labelledby="method-title">
+      <div class="container method-wrap">
+        <div class="method-wrap__sticky">
+          <div class="section-head" style="margin-bottom:32px">
+            <div class="section-head__meta">
+              <span class="eyebrow"><span lang="es">§ 04 — Metodología</span><span lang="en">§ 04 — Methodology</span></span>
+            </div>
+            <h2 id="method-title" class="h2" data-split>
+              <span lang="es">Rigor científico, enfoque práctico.</span>
+              <span lang="en">Scientific rigor, practical focus.</span>
+            </h2>
+          </div>
+          <p class="body-l" data-reveal>
+            <span lang="es">Combinamos el método científico con un enfoque colaborativo. Cada paso queda documentado para que otros puedan replicar — y aprender de — nuestros éxitos y fracasos.</span>
+            <span lang="en">We pair the scientific method with a collaborative approach. Every step is documented so others can replicate — and learn from — our successes and failures.</span>
+          </p>
+          <figure class="photo-wrap reveal-media mt-m hide-sm" data-reveal="media" style="aspect-ratio:4/3">
+            <img class="photo" src="assets/img/fotos/photo-1581092160562-40aa08e78837-900x675.webp" width="900" height="675" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover"
+                 alt="Persona midiendo planos técnicos con un calibrador" data-en-alt="Person measuring technical drawings with a caliper">
+          </figure>
+        </div>
+
+        <div class="method">
+          <span class="method__rail" aria-hidden="true"><span class="method__progress"></span></span><ol>
+          <li class="method__step">
+            <span class="method__dot" aria-hidden="true"></span>
+            <div class="method__body"><span class="method__k">01 / 07</span>
+              <h3 class="method__t"><span lang="es">Identificación del problema</span><span lang="en">Problem definition</span></h3>
+              <p class="method__d"><span lang="es">Impacto social, viabilidad técnica, problemas locales o globales y tendencias tecnológicas.</span><span lang="en">Social impact, technical feasibility, local or global problems and technology trends.</span></p></div>
+          </li>
+          <li class="method__step">
+            <span class="method__dot" aria-hidden="true"></span>
+            <div class="method__body"><span class="method__k">02 / 07</span>
+              <h3 class="method__t"><span lang="es">Revisión bibliográfica</span><span lang="en">Literature review</span></h3>
+              <p class="method__d"><span lang="es">Análisis de antecedentes y vacíos de conocimiento en artículos y bases de datos científicas.</span><span lang="en">Background analysis and knowledge gaps across papers and scientific databases.</span></p></div>
+          </li>
+          <li class="method__step">
+            <span class="method__dot" aria-hidden="true"></span>
+            <div class="method__body"><span class="method__k">03 / 07</span>
+              <h3 class="method__t"><span lang="es">Hipótesis y objetivos</span><span lang="en">Hypotheses &amp; objectives</span></h3>
+              <p class="method__d"><span lang="es">Preguntas claras, con enfoque teórico y práctico.</span><span lang="en">Clear questions with both theoretical and practical focus.</span></p></div>
+          </li>
+          <li class="method__step">
+            <span class="method__dot" aria-hidden="true"></span>
+            <div class="method__body"><span class="method__k">04 / 07</span>
+              <h3 class="method__t"><span lang="es">Diseño experimental</span><span lang="en">Experimental design</span></h3>
+              <p class="method__d"><span lang="es">Definición de parámetros, variables y controles; selección de instrumentos.</span><span lang="en">Parameters, variables and controls defined; instruments selected.</span></p></div>
+          </li>
+          <li class="method__step">
+            <span class="method__dot" aria-hidden="true"></span>
+            <div class="method__body"><span class="method__k">05 / 07</span>
+              <h3 class="method__t"><span lang="es">Ejecución y datos</span><span lang="en">Execution &amp; data</span></h3>
+              <p class="method__d"><span lang="es">Repeticiones, calibración, mediciones, encuestas y simulaciones.</span><span lang="en">Repetitions, calibration, measurements, surveys and simulations.</span></p></div>
+          </li>
+          <li class="method__step">
+            <span class="method__dot" aria-hidden="true"></span>
+            <div class="method__body"><span class="method__k">06 / 07</span>
+              <h3 class="method__t"><span lang="es">Análisis de resultados</span><span lang="en">Analysis</span></h3>
+              <p class="method__d"><span lang="es">Métodos estadísticos, visualización y software científico (Python, R, MATLAB).</span><span lang="en">Statistical methods, visualization and scientific software (Python, R, MATLAB).</span></p></div>
+          </li>
+          <li class="method__step">
+            <span class="method__dot" aria-hidden="true"></span>
+            <div class="method__body"><span class="method__k">07 / 07</span>
+              <h3 class="method__t"><span lang="es">Divulgación y aplicación</span><span lang="en">Dissemination &amp; application</span></h3>
+              <p class="method__d"><span lang="es">Reportes, artículos, conferencias y datasets abiertos.</span><span lang="en">Reports, papers, talks and open datasets.</span></p></div>
+          </li>
+        </ol></div>
+      </div>
+    </section>
+
+    <!-- ============ PRINCIPIOS ============ -->
+    <section class="section section--alt" aria-labelledby="values-title">
+      <div class="container">
+        <div class="section-head section-head--split">
+          <div class="section-head__meta">
+            <span class="eyebrow"><span lang="es">§ 05 — Principios</span><span lang="en">§ 05 — Principles</span></span>
+            <span class="section-head__index">06</span>
+          </div>
+          <h2 id="values-title" class="h2" data-split>
+            <span lang="es">La verdad es innegociable.</span>
+            <span lang="en">Truth is non-negotiable.</span>
+          </h2>
+          <p class="lead" data-reveal>
+            <span lang="es">Reportamos resultados tal como son, no como queremos que sean.</span>
+            <span lang="en">We report results as they are, not as we wish they were.</span>
+          </p>
+        </div>
+        <div class="values values--3" data-reveal-group>
+          <div class="value" data-reveal><span class="value__n">01</span><h3 class="h4"><span lang="es">Integridad científica</span><span lang="en">Scientific integrity</span></h3><p class="muted"><span lang="es">Resultados reales, sin maquillaje.</span><span lang="en">Real results, no window dressing.</span></p></div>
+          <div class="value" data-reveal><span class="value__n">02</span><h3 class="h4"><span lang="es">Transparencia total</span><span lang="en">Full transparency</span></h3><p class="muted"><span lang="es">Metodologías documentadas, datos abiertos, código disponible. La ciencia no puede ser una caja negra.</span><span lang="en">Documented methods, open data, available code. Science can't be a black box.</span></p></div>
+          <div class="value" data-reveal><span class="value__n">03</span><h3 class="h4"><span lang="es">Accesibilidad</span><span lang="en">Accessibility</span></h3><p class="muted"><span lang="es">El conocimiento es un bien común. Publicamos en acceso abierto.</span><span lang="en">Knowledge is a common good. We publish open access.</span></p></div>
+          <div class="value" data-reveal><span class="value__n">04</span><h3 class="h4"><span lang="es">Interdisciplinariedad</span><span lang="en">Interdisciplinarity</span></h3><p class="muted"><span lang="es">Física, ingeniería, filosofía, arte y diseño frente a problemas complejos.</span><span lang="en">Physics, engineering, philosophy, art and design for complex problems.</span></p></div>
+          <div class="value" data-reveal><span class="value__n">05</span><h3 class="h4"><span lang="es">Experimentación responsable</span><span lang="en">Responsible experimentation</span></h3><p class="muted"><span lang="es">Innovamos con audacia y documentamos cada paso.</span><span lang="en">We innovate boldly and document every step.</span></p></div>
+          <div class="value" data-reveal><span class="value__n">06</span><h3 class="h4"><span lang="es">Independencia</span><span lang="en">Independence</span></h3><p class="muted"><span lang="es">No comprometemos principios por financiamiento.</span><span lang="en">We never trade principles for funding.</span></p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="section cta" aria-labelledby="cta-title">
+      <div class="container cta__inner">
+        <div>
+          <p class="eyebrow" data-reveal><span lang="es">§ 06 — Empecemos</span><span lang="en">§ 06 — Let's begin</span></p>
+          <h2 id="cta-title" class="h1 cta__title mt-s" data-split>
+            <span lang="es">¿Tienes una pregunta crítica?</span>
+            <span lang="en">Got a critical question?</span>
+          </h2>
+        </div>
+        <div class="cta__card ticks" data-reveal>
+          <p class="body-l"><span lang="es">Cuéntanos tu necesidad. La reunión exploratoria de 30–45 minutos es gratuita y sin compromiso.</span><span lang="en">Tell us what you need. The 30–45 minute exploratory call is free, with no commitment.</span></p>
+          <div class="flex wrap gap-s">
+            <a class="btn btn--primary" href="contacto.html"><span lang="es">Solicita un diagnóstico</span><span lang="en">Request an assessment</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
+            <a class="btn btn--ghost" href="blog.html#comparte"><span lang="es">Comparte tu investigación</span><span lang="en">Share your research</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer></footer>
+</body>
+</html>
