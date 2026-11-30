@@ -113,7 +113,11 @@
               'Iniciativa independiente de investigación aplicada. Convertimos problemas complejos en evidencia, datos, prototipos y decisiones aplicables.',
               'Independent applied research initiative. We turn complex problems into evidence, data, prototypes and actionable decisions.'
             )}</p>
-            <p class="serif" style="font-size:1.35rem">Ad Astra per Aspera</p>
+            <div class="footer-sign">
+              <p class="serif footer-sign__motto">Ad Astra per Aspera</p>
+              <p class="footer-sign__by">${t('Una iniciativa de', 'An initiative by')}</p>
+              <p class="footer-sign__name">Victor Quintero</p>
+            </div>
           </div>
           <div>
             <p class="footer-title">${t('Navegación', 'Navigate')}</p>

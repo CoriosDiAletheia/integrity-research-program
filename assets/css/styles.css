@@ -560,6 +560,10 @@ div.ascent__cap { max-width: 640px; }
   font-size: clamp(4.5rem, 21.5vw, 21rem); letter-spacing: -.005em; color: var(--on-night);
   white-space: nowrap; margin-left: -.04em; user-select: none; display: inline-block;
 }
+.footer-sign { margin-top: 28px !important; padding-left: 18px; border-left: 2px solid var(--green-bright); }
+.footer-sign__motto { font-size: 1.35rem; line-height: 1.2; }
+.footer-sign__by { margin-top: 14px; font-family: var(--f-mono); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--on-night-muted); }
+.footer-sign__name { margin-top: 2px; font-family: var(--f-display); font-weight: 500; font-size: clamp(1.9rem, 2.6vw, 2.4rem); line-height: 1; letter-spacing: .02em; text-transform: uppercase; color: var(--on-night); white-space: nowrap; }
 .footer-sub { font-family: var(--f-body); font-weight: 500; font-size: clamp(.66rem, 1.5vw, 1.1rem); letter-spacing: .62em; text-transform: uppercase; color: #9fd3b4; margin: clamp(14px, 2vw, 28px) 0 clamp(20px, 2.4vw, 32px); }
 .footer-word__canvas { position: absolute; max-width: none; z-index: 2; pointer-events: none; display: none; }
 .footer-sub { transition: opacity .3s; min-height: 1.6em; }
