@@ -110,8 +110,8 @@
           <div class="stack">
             ${wordmark()}
             <p class="muted maxw-s">${t(
-              'Agencia independiente de investigación aplicada y desarrollo tecnológico. Convertimos problemas complejos en evidencia, datos, mapas, prototipos y decisiones aplicables.',
-              'Independent applied research and technology development agency. We turn complex problems into evidence, data, maps, prototypes and actionable decisions.'
+              'Iniciativa independiente de investigación aplicada. Convertimos problemas complejos en evidencia, datos, prototipos y decisiones aplicables.',
+              'Independent applied research initiative. We turn complex problems into evidence, data, prototypes and actionable decisions.'
             )}</p>
             <p class="serif" style="font-size:1.35rem">Ad Astra per Aspera</p>
           </div>
@@ -126,7 +126,7 @@
             <ul class="footer-links">
               <li><a href="servicios.html#mira">${t('Microensayos MIRA', 'MIRA micro-studies')}</a></li>
               <li><a href="servicios.html#ibe">${t('Investigación bajo encargo', 'Commissioned research')}</a></li>
-              <li><a href="servicios.html#campo">${t('Exploración técnica de campo', 'Technical field survey')}</a></li>
+              <li><a href="servicios.html#consultoria">${t('Consultoría científica', 'Scientific consulting')}</a></li>
               <li><a href="servicios.html#prototipado">${t('Diseño y prototipado', 'Design & prototyping')}</a></li>
               <li><a href="servicios.html#datos">${t('Análisis de datos', 'Data analysis')}</a></li>
             </ul>
@@ -142,6 +142,7 @@
           </div>
         </div>
         <div class="footer-word" aria-hidden="true">Integrity</div>
+        <p class="footer-sub" aria-hidden="true">Research Program</p>
         <div class="footer-bottom muted">
           <span>© ${year} Integrity Research Program · ${t('Uniendo mentes, conectando saberes, expandiendo horizontes.', 'Uniting minds, connecting knowledge, expanding horizons.')}</span>
           <span>${t('Fotografías: Unsplash (uso no comercial)', 'Photography: Unsplash (non-commercial use)')}</span>

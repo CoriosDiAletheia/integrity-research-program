@@ -14,7 +14,7 @@
       date: '2024-12-12', minutes: 2,
       cat: { es: 'Conocimiento compartido', en: 'Shared knowledge' },
       img: 'photo-1766297246931-7b861269dab0',
-      alt: { es: 'Científico observando a través de un microscopio', en: 'Scientist looking through a microscope' },
+      alt: { es: 'Foto de archivo: persona observando a través de un microscopio', en: 'Stock photo: person looking through a microscope' },
       title: { es: 'Comparte tu investigación: une mentes, conecta saberes', en: 'Share your research: unite minds, connect knowledge' },
       excerpt: {
         es: 'Cada investigación es un faro que ilumina nuevos horizontes. Si concluiste un proyecto con rigor, propósito y ética, nuestra plataforma está abierta para ti.',
@@ -25,21 +25,21 @@
 <p>En <strong>Integrity Research Program</strong> creemos que cada investigación es un faro que ilumina nuevos horizontes, una pieza esencial en el infinito rompecabezas del conocimiento humano. Si has concluido un proyecto con rigor, propósito claro y un compromiso ético inquebrantable, nuestra plataforma está abierta para ti.</p>
 <h2>¿Por qué publicar con nosotros?</h2>
 <ul>
-<li>Porque tus hallazgos merecen resonar más allá de los límites del papel o la pantalla, en una comunidad que valora el saber como la herramienta más poderosa para transformar el mundo.</li>
+<li>Porque tus hallazgos merecen resonar más allá de los límites del papel o la pantalla, entre personas que valoran el saber como la herramienta más poderosa para transformar el mundo.</li>
 <li>Porque reconocemos el esfuerzo, la pasión y el ingenio detrás de cada descubrimiento, y queremos conectarlos con mentes afines que comparten el anhelo por comprender lo desconocido.</li>
 </ul>
 <h2>Tu esfuerzo, nuestra misión</h2>
-<p>Haz que tus resultados trasciendan el tiempo y el espacio. Únete para crear un mosaico colaborativo de ideas, donde cada aportación impulsa el progreso colectivo. Escríbenos y comparte un resumen de tu investigación; evaluaremos juntos cómo puede integrarse en este vasto tapiz del saber que tejemos cada día.</p>
+<p>Haz que tus resultados trasciendan el tiempo y el espacio. Únete para crear un mosaico colaborativo de ideas, donde cada aportación impulsa el progreso colectivo. Escríbenos y comparte un resumen de tu investigación; evaluaremos juntos cómo puede integrarse en este vasto tapiz del saber que queremos tejer.</p>
 <blockquote>«El futuro no solo se imagina, se construye. Con cada hallazgo, encontramos las semillas de un mañana más humano, más conectado, más brillante.»<cite>— Victor Quintero Esquivel</cite></blockquote>`,
         en: `
 <p>At <strong>Integrity Research Program</strong> we believe every piece of research is a beacon lighting new horizons — an essential piece in the endless puzzle of human knowledge. If you have completed a project with rigor, a clear purpose and an unwavering ethical commitment, our platform is open to you.</p>
 <h2>Why publish with us?</h2>
 <ul>
-<li>Because your findings deserve to resonate beyond paper or screen, in a community that values knowledge as the most powerful tool to transform the world.</li>
+<li>Because your findings deserve to resonate beyond paper or screen, among people who value knowledge as the most powerful tool to transform the world.</li>
 <li>Because we recognize the effort, passion and ingenuity behind every discovery, and we want to connect them with like-minded people who share the longing to understand the unknown.</li>
 </ul>
 <h2>Your effort, our mission</h2>
-<p>Let your results transcend time and space. Join us in building a collaborative mosaic of ideas, where every contribution drives collective progress. Write to us with a summary of your research; together we'll explore how it can join the vast tapestry of knowledge we weave every day.</p>
+<p>Let your results transcend time and space. Join us in building a collaborative mosaic of ideas, where every contribution drives collective progress. Write to us with a summary of your research; together we'll explore how it can join the vast tapestry of knowledge we hope to weave.</p>
 <blockquote>“The future isn't just imagined, it's built. In every finding we discover the seeds of a more human, more connected, brighter tomorrow.”<cite>— Victor Quintero Esquivel</cite></blockquote>`
       }
     },
@@ -56,7 +56,7 @@
       },
       body: {
         es: `
-<p>En el inmenso lienzo del porvenir se dibuja una narrativa audaz, donde el potencial humano brilla como una aurora infinita, desafiando lo establecido y abrazando lo desconocido. Como agencia de investigación, contemplamos el futuro no solo como un destino, sino como un horizonte lleno de promesas: un espacio donde la imaginación y el conocimiento convergen para forjar realidades nuevas.</p>
+<p>En el inmenso lienzo del porvenir se dibuja una narrativa audaz, donde el potencial humano brilla como una aurora infinita, desafiando lo establecido y abrazando lo desconocido. Como iniciativa independiente de investigación aplicada, contemplamos el futuro no solo como un destino, sino como un horizonte lleno de promesas: un espacio donde la imaginación y el conocimiento convergen para forjar realidades nuevas.</p>
 <p>El avance no es solo una cuestión de tecnología, sino una expresión de nuestra esencia como exploradores. Así como las estrellas guían a los navegantes, el conocimiento ilumina nuestro camino hacia un mañana más brillante, más conectado, más humano.</p>
 <p>Visualizamos un mundo donde nuestras creaciones no son solo herramientas, sino aliadas; donde toda ciencia se entrelaza para resolver los retos más complejos y donde cada avance redefine nuestra perspectiva sobre el lugar que ocupamos en el cosmos.</p>
 <h2>El futuro nos llama</h2>
@@ -65,7 +65,7 @@
 <p>Porque el futuro no es algo que simplemente esperamos: es algo que construimos, paso a paso, idea a idea.</p>
 <blockquote>«Aquí, cada idea es una estrella que ilumina nuestro camino hacia algo cada vez más extraordinario.»<cite>— Victor Quintero Esquivel</cite></blockquote>`,
         en: `
-<p>On the immense canvas of what's to come, a bold narrative takes shape — human potential shining like an endless aurora, challenging the established and embracing the unknown. As a research agency, we see the future not merely as a destination but as a horizon full of promise: a space where imagination and knowledge converge to forge new realities.</p>
+<p>On the immense canvas of what's to come, a bold narrative takes shape — human potential shining like an endless aurora, challenging the established and embracing the unknown. As an independent applied research initiative, we see the future not merely as a destination but as a horizon full of promise: a space where imagination and knowledge converge to forge new realities.</p>
 <p>Progress isn't only a matter of technology; it is an expression of our nature as explorers. Just as stars guide navigators, knowledge lights our way toward a brighter, more connected, more human tomorrow.</p>
 <p>We envision a world where our creations are not just tools but allies; where every science intertwines to solve the most complex challenges, and where each advance reshapes our view of our place in the cosmos.</p>
 <h2>The future is calling</h2>
@@ -83,8 +83,8 @@
       alt: { es: 'Hojas de cálculo impresas junto a una calculadora', en: 'Printed worksheets next to a calculator' },
       title: { es: 'Nuestra metodología', en: 'Our methodology' },
       excerpt: {
-        es: 'Transformamos preguntas complejas en soluciones prácticas a través de un enfoque científico riguroso, interdisciplinario y ético.',
-        en: 'We turn complex questions into practical solutions through a rigorous, interdisciplinary and ethical scientific approach.'
+        es: 'Buscamos transformar preguntas complejas en soluciones prácticas a través de un enfoque científico riguroso, interdisciplinario y ético.',
+        en: 'We aim to turn complex questions into practical solutions through a rigorous, interdisciplinary and ethical scientific approach.'
       },
       body: {
         es: `
@@ -100,7 +100,7 @@
 <li><span><strong>Divulgación y aplicación.</strong> Artículos, publicaciones y conferencias.</span></li>
 </ol>
 <h2>Ética y transparencia</h2>
-<p>Todos nuestros proyectos se diseñan y ejecutan respetando los principios éticos de la investigación científica. Los resultados y datos se publican de forma abierta para garantizar la transparencia.</p>`,
+<p>Nuestro compromiso es diseñar y ejecutar cada proyecto respetando los principios éticos de la investigación científica. Aspiramos a publicar resultados y datos de forma abierta, cuando el acuerdo con el cliente lo permita.</p>`,
         en: `
 <p>Our methodology pairs the rigor of the scientific method with a practical, collaborative approach. We aim to produce useful knowledge that can be applied to real problems while upholding high standards of ethics and transparency.</p>
 <h2>Process stages</h2>
@@ -114,7 +114,7 @@
 <li><span><strong>Dissemination and application.</strong> Papers, publications and talks.</span></li>
 </ol>
 <h2>Ethics and transparency</h2>
-<p>Every project is designed and carried out following the ethical principles of scientific research. Results and data are published openly to guarantee transparency.</p>`
+<p>Our commitment is to design and carry out each project following the ethical principles of scientific research. We aspire to publish results and data openly, when the agreement with the client allows it.</p>`
       }
     },
     {
@@ -134,8 +134,8 @@
 <p>En los cielos nocturnos, donde los destellos de las estrellas susurran secretos ancestrales, el ingenio humano ha trazado su camino hacia lo desconocido. Con el corazón latiendo al ritmo de la curiosidad, hemos alzado los ojos hacia las alturas, desafiando la gravedad con audacia y determinación.</p>
 <p>Pero más allá de la fría oscuridad del espacio, la verdadera aventura yace en el corazón del ser humano. En cada paso hacia lo desconocido descubrimos no solo los secretos del universo, sino también los misterios de nuestra propia existencia.</p>
 <h2>Emerge Integrity</h2>
-<p>En los confines de la realidad y la imaginación, donde convergen el brillo de las estrellas y el susurro de la innovación, emerge Integrity: una agencia destinada a trascender los límites del conocimiento humano. Somos el eco de la curiosidad y la voluntad, una sinfonía de ingenio y audacia.</p>
-<p>En el corazón de nuestra misión yace la convicción de que el conocimiento es el faro que guía a la humanidad hacia nuevos horizontes. Como arquitectos del mañana, exploramos las fronteras del espacio y la tecnología, tejiendo un tapiz de posibilidades con cada avance.</p>
+<p>En los confines de la realidad y la imaginación, donde convergen el brillo de las estrellas y el susurro de la innovación, emerge Integrity: una iniciativa independiente de investigación aplicada que aspira a trascender los límites del conocimiento humano. Somos el eco de la curiosidad y la voluntad, una sinfonía de ingenio y audacia.</p>
+<p>En el corazón de nuestra misión yace la convicción de que el conocimiento es el faro que guía a la humanidad hacia nuevos horizontes. Como arquitectos del mañana, aspiramos a explorar las fronteras del espacio y la tecnología y a tejer un tapiz de posibilidades con cada avance.</p>
 <p>Trascendemos las fronteras tradicionales del conocimiento, explorando la intersección entre la ciencia y el arte, entre la tecnología y nuestra humanidad. Cada descubrimiento es un peldaño en nuestra escalera hacia lo desconocido.</p>
 <blockquote>Uniendo mentes, conectando saberes, expandiendo horizontes. Este es nuestro legado, nuestro destino, nuestra promesa.</blockquote>
 <blockquote>«El universo espera. El futuro nos llama. Juntos, hacia las estrellas.»<cite>— Victor Quintero Esquivel</cite></blockquote>`,
@@ -144,8 +144,8 @@
 <p>In night skies, where starlight whispers ancient secrets, human ingenuity has traced its path into the unknown. With hearts beating to the rhythm of curiosity, we have raised our eyes to the heights, defying gravity with daring and determination.</p>
 <p>Yet beyond the cold darkness of space, the real adventure lies in the human heart. With every step into the unknown we uncover not only the secrets of the universe, but the mysteries of our own existence.</p>
 <h2>Integrity emerges</h2>
-<p>At the edges of reality and imagination, where starlight and the whisper of innovation meet, Integrity emerges: an agency set on pushing past the limits of human knowledge. We are the echo of curiosity and will, a symphony of ingenuity and daring.</p>
-<p>At the heart of our mission lies the conviction that knowledge is the beacon guiding humanity toward new horizons. As architects of tomorrow, we explore the frontiers of space and technology, weaving a tapestry of possibility with every advance.</p>
+<p>At the edges of reality and imagination, where starlight and the whisper of innovation meet, Integrity emerges: an independent applied research initiative that aspires to push past the limits of human knowledge. We are the echo of curiosity and will, a symphony of ingenuity and daring.</p>
+<p>At the heart of our mission lies the conviction that knowledge is the beacon guiding humanity toward new horizons. As architects of tomorrow, we aspire to explore the frontiers of space and technology and weave a tapestry of possibility with every advance.</p>
 <p>We cross the traditional borders of knowledge, exploring where science meets art and technology meets our humanity. Every discovery is a rung on our ladder into the unknown.</p>
 <blockquote>Uniting minds, connecting knowledge, expanding horizons. This is our legacy, our destiny, our promise.</blockquote>
 <blockquote>“The universe awaits. The future calls. Together, toward the stars.”<cite>— Victor Quintero Esquivel</cite></blockquote>`

@@ -137,7 +137,7 @@
 
     function draw() {
       if (!field) return;
-      const t0 = performance.now();
+      const t0 = performance.now(), night = document.body.classList.contains('tone-night');
       sample();
       ctx.clearRect(0, 0, W, H);
       const pNormal = new Path2D(), pIndex = new Path2D();
@@ -147,8 +147,8 @@
         if (!soft && L === greenLevel) { pGreen = new Path2D(); contour(L.v, pGreen); continue; }
         contour(L.v, L.index ? pIndex : pNormal);
       }
-      ctx.lineWidth = 1; ctx.strokeStyle = ink; ctx.stroke(pNormal);
-      ctx.lineWidth = 1.25; ctx.strokeStyle = inkIndex; ctx.stroke(pIndex);
+      ctx.lineWidth = 1; ctx.strokeStyle = night ? 'rgba(160,215,184,0.13)' : ink; ctx.stroke(pNormal);
+      ctx.lineWidth = 1.25; ctx.strokeStyle = night ? 'rgba(170,225,195,0.32)' : inkIndex; ctx.stroke(pIndex);
       if (pGreen) { ctx.lineWidth = 1.25; ctx.strokeStyle = greenLine; ctx.stroke(pGreen); }
       return performance.now() - t0;
     }
@@ -156,7 +156,7 @@
     function frame(now) {
       raf = 0;
       if (!running || !visible) return;
-      if (now - last >= 40) { // ~25 fps: suficiente para un movimiento lento y fluido
+      if (now - last >= 40 && !canvas.dataset.paused) { // ~25 fps: suficiente para un movimiento lento y fluido
         const dt = Math.min(80, now - last);
         last = now;
         t += dt * 0.0011;
