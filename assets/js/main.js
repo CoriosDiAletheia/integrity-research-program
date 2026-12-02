@@ -117,7 +117,7 @@
               <p class="serif footer-sign__motto">Ad Astra per Aspera</p>
               <p class="footer-sign__by">${t('Detrás de Integrity', 'Behind Integrity')}</p>
               <p class="footer-sign__name">Victor Quintero <span class="role">${t('Fundador', 'Founder')}</span></p>
-              <p class="footer-sign__name">Eduardo Rubalcaba <span class="role">${t('Cofundador', 'Co-founder')}</span></p>
+              <p class="footer-sign__name">Eduardo Rubalcava <span class="role">${t('Cofundador', 'Co-founder')}</span></p>
             </div>
           </div>
           <div>
