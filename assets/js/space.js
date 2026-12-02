@@ -127,7 +127,7 @@
       active = ok; root.classList.toggle('is-on', ok);
       const r = hero.getBoundingClientRect(); W = r.width; H = r.height;
       if (ok) { ctx = fit(canvas, W, H, lite ? 1 : small() ? 1.5 : 2); if (rk) rk.resize(W, H, lite); }
-      if (!ok) { [content, foot, topo, traj, wash].forEach(e => { e.style.opacity = ''; e.style.visibility = ''; e.style.transform = ''; }); delete topo.dataset.paused; }
+      if (!ok) { [content, foot, topo, traj, wash].forEach(e => { e.style.opacity = ''; e.style.visibility = ''; e.style.transform = ''; }); delete topo.dataset.paused; hero.style.background = ''; hero.style.clipPath = ''; }
       update();
     }
     const target = () => { const r = root.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - window.innerHeight)); };
@@ -139,6 +139,11 @@
       const g = 1 - smooth(.1, .26, p);
       s(topo, g, p > .01 ? `translate3d(0,${(p * 26).toFixed(2)}%,0) scale(${(1 - Math.min(.3, p) * .7).toFixed(3)})` : ''); s(wash, g);
       if (p > .05) topo.dataset.paused = '1'; else delete topo.dataset.paused;
+      // Cielo: del papel al anochecer conforme sube el cohete (gradual, ligado al desplazamiento)
+      const sky = smooth(.04, .19, p), mx = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',');
+      hero.style.background = sky > .001 ? `linear-gradient(0deg, rgb(${mx([245, 243, 238], [27, 37, 31], sky)}) 0%, rgb(${mx([245, 243, 238], [12, 16, 14], Math.min(1, sky * 1.35))}) 62%)` : '';
+      const e = smooth(.9, 1, p), wm = Math.min(20, Math.max(8, window.innerWidth * .014)) * e;
+      hero.style.clipPath = e > .001 ? `inset(0 ${wm.toFixed(1)}px)` : '';
       const h = smooth(.16, .24, p); hud.style.opacity = h; hud.style.visibility = h ? 'visible' : 'hidden';
       const alt = .5 + 99.5 * smooth(.58, .9, p);
       km.textContent = alt.toFixed(1); bar.style.transform = `scaleY(${(alt / 100).toFixed(4)})`;
@@ -202,21 +207,26 @@
   }
 
   /* ---------- 3) Profundidad ---------- */
-  // El tono de toda la página (papel / noche) cambia según la sección visible
+  // Ventanas nocturnas: se abren suavemente al entrar en pantalla (sin voltear la página)
   function Tones() {
-    const secs = [...document.querySelectorAll('[data-tone]')]; if (!secs.length) return;
+    const win = [...document.querySelectorAll('main > [data-tone="night"], body > [data-tone="night"]')]; if (!win.length) return;
+    const ascent = document.querySelector('[data-ascent]');
+    const prevOf = el => el.tagName === 'FOOTER' ? document.querySelector('main')?.lastElementChild : el.previousElementSibling;
+    const groups = [];
+    for (const el of win) { const g = groups.find(g => g[g.length - 1] === prevOf(el)); if (g) g.push(el); else groups.push([el]); }
+    groups.forEach(g => { g.attached = !!ascent && ascent.classList.contains('is-on') && prevOf(g[0]) === ascent; g.forEach((el, i) => { if (i > 0 || g.attached) el.style.setProperty('--wr-t', '0px'); if (i < g.length - 1) el.style.setProperty('--wr-b', '0px'); }); });
     let st = 0;
     const run = () => {
-      st = 0; const mid = window.innerHeight * .55; let tone = null;
-      for (const s of secs) {
-        const b = s.getBoundingClientRect(); if (b.top > mid || b.bottom <= mid) continue;
-        tone = s.dataset.tone;
-        if (s.hasAttribute('data-ascent') && s.classList.contains('is-on')) tone = -b.top / Math.max(1, b.height - window.innerHeight) > .15 ? 'night' : 'paper';
+      st = 0; const vh = window.innerHeight, vw = window.innerWidth, mMin = Math.min(20, Math.max(8, vw * .014)), mMax = Math.min(80, Math.max(18, vw * .06));
+      for (const g of groups) {
+        const top = g[0].getBoundingClientRect().top;
+        const k = reduce || g.attached ? 1 : smooth(vh * .98, vh * .38, top);
+        const m = (mMax + (mMin - mMax) * k).toFixed(1) + 'px';
+        g.forEach(el => el.style.setProperty('--wm-x', m));
       }
-      if (tone) { document.body.classList.toggle('tone-night', tone === 'night'); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = tone === 'night' ? '#0c100e' : '#f5f3ee'; }
     };
     window.addEventListener('scroll', () => { if (!st) st = requestAnimationFrame(run); }, { passive: true });
-    window.addEventListener('resize', run); run(); setTimeout(() => document.body.classList.add('tone-ready'), 60);
+    window.addEventListener('resize', run); run();
   }
   function Tilt() {
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || reduce) return;

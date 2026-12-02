@@ -57,12 +57,24 @@
 @property --line { syntax: "<color>"; inherits: true; initial-value: rgba(16, 18, 16, .14); }
 @property --line-strong { syntax: "<color>"; inherits: true; initial-value: rgba(16, 18, 16, .32); }
 @property --green { syntax: "<color>"; inherits: true; initial-value: #1f4b35; }
-body.tone-night {
+/* Noche: ya no cambia toda la página. Vive dentro de "ventanas" al cielo nocturno
+   que se abren al desplazarse; el papel (lo humano, lo editorial) siempre enmarca. */
+[data-tone="night"] {
   --paper: #0c100e; --paper-2: #141a17; --card: #141a17; --ink: #efece4; --ink-2: #d3d6cd; --muted: #a0a89f;
   --line: rgba(233, 231, 224, .16); --line-strong: rgba(233, 231, 224, .32); --green: #8fd0aa; --green-tint: #17241d; --focus: #8fd0aa;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(120% 70% at 50% -12%, rgba(143, 208, 170, .085), transparent 62%);
 }
-body.tone-ready { transition: --paper .7s ease, --paper-2 .7s ease, --card .7s ease, --ink .7s ease, --ink-2 .7s ease, --muted .7s ease, --line .7s ease, --line-strong .7s ease, --green .7s ease; }
-@media (prefers-reduced-motion: reduce) { body.tone-ready { transition: none; } }
+:root { --wr: clamp(18px, 2.2vw, 34px); --wm: clamp(8px, 1.4vw, 20px); }
+main > [data-tone="night"], body > [data-tone="night"] {
+  clip-path: inset(0 var(--wm-x, var(--wm)) round var(--wr-t, var(--wr)) var(--wr-t, var(--wr)) var(--wr-b, var(--wr)) var(--wr-b, var(--wr)));
+}
+main > .page-hero[data-tone="night"] { margin-top: var(--header-h); padding-top: clamp(56px, 10vw, 128px); border-bottom: 0; }
+main > [data-tone="night"] + [data-tone="night"] { border-top: 1px solid rgba(233, 231, 224, .08); }
+.container [data-tone="night"] { border-radius: var(--wr); padding: clamp(28px, 4.5vw, 64px) clamp(20px, 4.5vw, 64px); }
+.svc-block[data-tone="night"] { border-top: 0; margin-block: 12px; }
+.section--alt[data-tone="night"] { background-color: #111613; }
 
 /* ---------- Idioma: mostrar solo el idioma activo ---------- */
 html:not([data-lang="en"]) [lang="en"]:not(html) { display: none !important; }
@@ -854,3 +866,12 @@ div.ascent__cap { max-width: 640px; }
 .maxw-s { max-width: 46ch; } .maxw-m { max-width: 62ch; }
 .hide-sm { display: none; }
 @media (min-width: 900px) { .hide-sm { display: revert; } .hide-lg { display: none; } }
+
+/* ---------- Roles (fundador / cofundador): discretos, al tamaño del nombre ---------- */
+.role { font-family: var(--f-serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: .82em; opacity: .4; margin-left: .3em; white-space: nowrap; }
+.footer-sign__name { white-space: normal; }
+.footer-sign__name + .footer-sign__name { margin-top: 10px; }
+.founders { display: grid; gap: 8px; }
+.founders__p { font-family: var(--f-display); font-weight: 500; text-transform: uppercase; font-size: clamp(1.35rem, 2vw, 1.7rem); line-height: 1.05; letter-spacing: .02em; color: var(--ink); }
+.founders__loc { margin-top: 4px; }
+.footer-sign__name .role { display: block; margin: 4px 0 0; font-size: .7em; }

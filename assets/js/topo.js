@@ -137,7 +137,7 @@
 
     function draw() {
       if (!field) return;
-      const t0 = performance.now(), night = document.body.classList.contains('tone-night');
+      const t0 = performance.now(), night = !!canvas.closest('[data-tone="night"]');
       sample();
       ctx.clearRect(0, 0, W, H);
       const pNormal = new Path2D(), pIndex = new Path2D();
