@@ -482,6 +482,20 @@ div.ascent__cap { max-width: 640px; }
 .mode, .example, .objective, .cta__card, .karman { background: color-mix(in srgb, var(--card) 80%, transparent); }
 .pillar { background: color-mix(in srgb, var(--paper) 92%, transparent); }
 
+/* ---------- Portafolio (página oculta, enlazada solo desde Desarrollo web) ---------- */
+.folio-link { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding: 20px 22px; border: 1px solid var(--line-strong); justify-self: start; transition: border-color var(--t-med), background var(--t-med); }
+.folio-link__t { font-family: var(--f-display); font-weight: 500; text-transform: uppercase; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1; }
+.folio-link__k { color: var(--green); letter-spacing: .12em; }
+.folio-link:hover { border-color: var(--green); background: color-mix(in srgb, var(--green) 7%, transparent); }
+.folio-link:hover .svc-row__icon { background: var(--green); border-color: var(--green); color: var(--paper); }
+.folio-link:hover .svc-row__icon svg { transform: rotate(-45deg); }
+.folio { display: grid; gap: 32px; padding: clamp(28px, 5vw, 56px); border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--card) 80%, transparent); }
+.folio__head { display: grid; gap: 14px; }
+.folio__go { display: grid; gap: 12px; justify-items: start; }
+.folio__btn { min-height: 56px; padding: 0 28px; font-size: 1.02rem; }
+.folio__url { overflow-wrap: anywhere; }
+@media (min-width: 900px) { .folio { grid-template-columns: 1.3fr 1fr; align-items: end; } .folio__chips { grid-column: 1 / -1; } }
+
 /* Etiquetas de estado (Próximamente / Propuesta) */
 .soon { display: inline-block; vertical-align: middle; font-family: var(--f-mono); font-weight: 500; font-size: .72rem; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; color: var(--green); border: 1px solid currentColor; padding: 4px 8px; }
 .project-card__tag { max-width: calc(100% - 32px); }
