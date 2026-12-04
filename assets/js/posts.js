@@ -10,6 +10,186 @@
 
   const POSTS = [
     {
+      slug: 'boceto-al-prototipo',
+      date: '2026-12-22', minutes: 3,
+      cat: { es: 'Diseño y prototipado', en: 'Design & prototyping' },
+      img: 'nasa-despegue',
+      alt: { es: 'Despegue de un cohete visto desde el agua (imagen de archivo de la NASA, dominio público)', en: 'Rocket launch seen from the water (NASA archive image, public domain)' },
+      title: { es: 'Del boceto al prototipo: cómo trabajamos con proveedores', en: 'From sketch to prototype: how we work with providers' },
+      excerpt: {
+        es: 'Una idea en papel puede convertirse en un objeto que se toca. Te contamos el camino, y qué parte hacemos con proveedores.',
+        en: 'An idea on paper can become an object you can hold. Here is the path, and which part we do with outside providers.'
+      },
+      body: {
+        es: `
+<p>Muchas ideas se quedan en una libreta: una pieza, un soporte, una carcasa, un dispositivo. Llevarlas a un objeto real requiere diseño, fabricación y varias vueltas de ajuste.</p>
+<h2>El camino</h2>
+<ul>
+<li><span><strong>Sesión de diseño (semana 1):</strong> entendemos qué debe hacer el objeto y en qué condiciones.</span></li>
+<li><span><strong>Modelado CAD (semanas 2–4):</strong> diseño paramétrico en Fusion 360 o SolidWorks.</span></li>
+<li><span><strong>Fabricación y acabado (semanas 5–7):</strong> el modelo se vuelve pieza.</span></li>
+<li><span><strong>Entrega y documentación (semana 8):</strong> recibes el prototipo y los archivos CAD.</span></li>
+</ul>
+<p>El proyecto incluye dos revisiones. La duración va de 3 a 8 semanas y la inversión de $8,000 a $50,000 MXN, según el tamaño.</p>
+<h2>Qué parte hacemos con proveedores</h2>
+<p>La fabricación —impresión FDM, resina SLA o CNC— puede hacerse con proveedores externos. Cuando es así, lo indicamos en la propuesta: lo que no hacemos directamente se contrata con terceros y se nombra desde el inicio. El anticipo cubre materiales, software y proveedores, para que no haya sorpresas a medio camino.</p>
+<h2>Qué tecnología conviene</h2>
+<ul>
+<li><span><strong>FDM</strong> para prototipos funcionales (PLA, ABS, PETG), con resolución de 0.1 a 0.4 mm.</span></li>
+<li><span><strong>Resina SLA</strong> cuando se necesita alta precisión, de 0.025 a 0.1 mm.</span></li>
+<li><span><strong>CNC</strong> para paneles y moldes de madera o acrílico, alrededor de 0.5 mm.</span></li>
+</ul>
+<blockquote>De la idea, al objeto.</blockquote>
+<p>¿Tienes un boceto guardado? Mándanos una foto por WhatsApp y platicamos.</p>`,
+        en: `
+<p>Many ideas stay in a notebook: a part, a bracket, a case, a device. Turning them into a real object takes design, fabrication and a few rounds of adjustment.</p>
+<h2>The path</h2>
+<ul>
+<li><span><strong>Design session (week 1):</strong> we understand what the object must do and under what conditions.</span></li>
+<li><span><strong>CAD modeling (weeks 2–4):</strong> parametric design in Fusion 360 or SolidWorks.</span></li>
+<li><span><strong>Fabrication and finishing (weeks 5–7):</strong> the model becomes a part.</span></li>
+<li><span><strong>Delivery and documentation (week 8):</strong> you get the prototype and the CAD files.</span></li>
+</ul>
+<p>Two review rounds are included. It takes 3 to 8 weeks and the investment ranges from $8,000 to $50,000 MXN, depending on size.</p>
+<h2>What we do with outside providers</h2>
+<p>Fabrication — FDM printing, SLA resin or CNC — may be done by outside providers. When that happens, the proposal says so: work we do not do directly is subcontracted and named from the start. The advance covers materials, software and providers, so there are no surprises halfway.</p>
+<h2>Which technology fits</h2>
+<ul>
+<li><span><strong>FDM</strong> for functional prototypes (PLA, ABS, PETG), 0.1–0.4 mm resolution.</span></li>
+<li><span><strong>SLA resin</strong> when high precision is needed, 0.025–0.1 mm.</span></li>
+<li><span><strong>CNC</strong> for wood or acrylic panels and molds, around 0.5 mm.</span></li>
+</ul>
+<blockquote>From the idea, to the object.</blockquote>
+<p>Got a sketch tucked away? Send us a photo on WhatsApp and let's talk.</p>`
+      }
+    },
+    {
+      slug: 'microensayo',
+      date: '2026-12-18', minutes: 4,
+      cat: { es: 'Microensayos MIRA', en: 'MIRA micro-studies' },
+      img: 'nasa-airglow2',
+      alt: { es: 'La Tierra de noche vista desde la Estación Espacial Internacional (imagen de archivo de la NASA, dominio público)', en: 'Earth at night seen from the International Space Station (NASA archive image, public domain)' },
+      title: { es: 'Qué es un microensayo y cuándo conviene', en: 'What a micro-study is and when it pays off' },
+      excerpt: {
+        es: 'Antes de invertir en grande, conviene hacer una pregunta pequeña y bien hecha. Así funciona un microensayo MIRA.',
+        en: 'Before investing big, it pays to ask a small, well-built question. This is how a MIRA micro-study works.'
+      },
+      body: {
+        es: `
+<p>Muchas decisiones de un negocio o de un proyecto se toman con una corazonada: comprar un equipo, cambiar un proceso, lanzar un producto. A veces sale bien. Otras, la duda se descubre cuando ya se invirtió. Un <strong>microensayo MIRA</strong> existe para el momento anterior: cuando todavía hay tiempo de preguntar.</p>
+<h2>Una pregunta, una respuesta</h2>
+<p>MIRA son las siglas de <em>Microensayos de Investigación Aplicada</em>: investigaciones breves y enfocadas que responden una pregunta específica o resuelven un problema técnico concreto en un plazo corto. No buscan abarcarlo todo; buscan contestar bien una sola cosa.</p>
+<h2>Cuándo conviene</h2>
+<ul>
+<li><span>Cuando necesitas una <strong>prueba de concepto</strong> rápida antes de comprometer más recursos.</span></li>
+<li><span>Cuando quieres <strong>validar una hipótesis</strong> preliminar.</span></li>
+<li><span>Cuando hay que analizar la <strong>viabilidad técnica</strong> de una idea.</span></li>
+<li><span>Cuando una metodología que ya usas merece una <strong>auditoría</strong>.</span></li>
+<li><span>Cuando una investigación mayor necesita un <strong>estudio exploratorio</strong> previo.</span></li>
+</ul>
+<h2>Cómo se trabaja</h2>
+<p>La metodología MIRA se organiza en quince días de trabajo: definición del problema (días 1–2), revisión bibliográfica rápida (3–5), diseño experimental simplificado (6–7), ejecución de pruebas (8–12) y análisis y reporte (13–15). El calendario total va de dos a cuatro semanas, según la complejidad.</p>
+<h2>Qué recibes</h2>
+<p>Un reporte MIRA de 5 a 15 páginas, el dataset limpio con sus metadatos, de 3 a 8 visualizaciones, la bibliografía en formato APA y, si lo necesitas, el código en Python o R. La inversión va de $15,000 a $35,000 MXN según la complejidad, con pago 50% al inicio y 50% a la entrega. La propiedad intelectual es tuya y todos los proyectos incluyen NDA.</p>
+<blockquote>Una pregunta bien hecha a tiempo cuesta menos que una respuesta tardía.</blockquote>
+<p>Si tienes una pregunta así, escríbenos por WhatsApp. La primera videollamada, de 30 a 45 minutos, no tiene costo.</p>`,
+        en: `
+<p>Many decisions in a business or project are made on a hunch: buying equipment, changing a process, launching a product. Sometimes it works. Other times the doubt shows up after the money is spent. A <strong>MIRA micro-study</strong> exists for the moment before: when there is still time to ask.</p>
+<h2>One question, one answer</h2>
+<p>MIRA stands for <em>Applied Research Micro-studies</em>: short, focused investigations that answer a specific question or solve a concrete technical problem on a tight timeline. They do not try to cover everything; they try to answer one thing well.</p>
+<h2>When it pays off</h2>
+<ul>
+<li><span>When you need a quick <strong>proof of concept</strong> before committing more resources.</span></li>
+<li><span>When you want to <strong>validate a preliminary hypothesis</strong>.</span></li>
+<li><span>When an idea's <strong>technical feasibility</strong> needs analysis.</span></li>
+<li><span>When a methodology you already use deserves an <strong>audit</strong>.</span></li>
+<li><span>When a larger study needs an <strong>exploratory study</strong> first.</span></li>
+</ul>
+<h2>How it works</h2>
+<p>The MIRA methodology spans fifteen working days: problem definition (days 1–2), rapid literature review (3–5), streamlined experimental design (6–7), test execution (8–12) and analysis and report (13–15). The full calendar runs two to four weeks, depending on complexity.</p>
+<h2>What you get</h2>
+<p>A 5–15 page MIRA report, the clean dataset with metadata, 3–8 visualizations, an APA bibliography and, if you need it, Python or R code. The investment ranges from $15,000 to $35,000 MXN depending on complexity, paid 50% at the start and 50% on delivery. The intellectual property is yours and every project includes an NDA.</p>
+<blockquote>A well-built question asked in time costs less than a late answer.</blockquote>
+<p>If you have a question like that, message us on WhatsApp. The first 30–45 minute video call is free.</p>`
+      }
+    },
+    {
+      slug: 'datos-con-respuestas',
+      date: '2026-12-15', minutes: 3,
+      cat: { es: 'Análisis de datos', en: 'Data analysis' },
+      img: 'nasa-himalaya',
+      alt: { es: 'Montañas y lagos vistos por satélite (imagen de archivo de la NASA, dominio público)', en: 'Mountains and lakes seen by satellite (NASA archive image, public domain)' },
+      title: { es: 'Tus datos ya tienen respuestas', en: 'Your data already has answers' },
+      excerpt: {
+        es: 'Ventas, encuestas, sensores, hojas de cálculo: casi todos guardamos datos que nunca analizamos. Ahí suele estar la respuesta.',
+        en: 'Sales, surveys, sensors, spreadsheets: most of us keep data we never analyze. That is often where the answer is.'
+      },
+      body: {
+        es: `
+<p>Casi todos los negocios y proyectos acumulan datos: registros de operación, encuestas, mediciones de sensores, hojas de cálculo que crecen mes a mes. El problema rara vez es la falta de datos; es que nadie tiene tiempo de ordenarlos y preguntarles algo.</p>
+<h2>Primero, limpiar</h2>
+<p>Un dataset desordenado lleva a conclusiones débiles. Por eso empezamos con la <strong>limpieza, integración y documentación</strong> de los datos: quitar duplicados, unificar formatos, detectar valores atípicos y dejar claro qué significa cada columna.</p>
+<h2>Después, analizar</h2>
+<p>Con los datos en orden aplicamos el análisis que la pregunta necesita: estadística inferencial, regresión, ANOVA, modelos o simulaciones. Trabajamos con Python (NumPy, Pandas), R (tidyverse), MATLAB/Simulink y QGIS, con <strong>código reproducible</strong>, para que el resultado se pueda revisar.</p>
+<h2>Al final, mostrar</h2>
+<p>Una conclusión que nadie entiende no sirve para decidir. Entregamos visualizaciones listas para una presentación o para dirección.</p>
+<blockquote>Datos limpios, conclusiones defendibles.</blockquote>
+<p>El análisis de datos se cotiza a la medida, según el volumen y el alcance. Si tienes datos guardados y una pregunta pendiente, escríbenos.</p>`,
+        en: `
+<p>Almost every business and project piles up data: operating records, surveys, sensor readings, spreadsheets that grow month after month. The problem is rarely a lack of data; it is that nobody has time to tidy it up and ask it something.</p>
+<h2>First, clean</h2>
+<p>A messy dataset leads to weak conclusions. So we start by <strong>cleaning, integrating and documenting</strong> the data: removing duplicates, unifying formats, spotting outliers and making clear what each column means.</p>
+<h2>Then, analyze</h2>
+<p>With the data in order we apply the analysis the question needs: inferential statistics, regression, ANOVA, models or simulations. We work in Python (NumPy, Pandas), R (tidyverse), MATLAB/Simulink and QGIS, with <strong>reproducible code</strong>, so the result can be checked.</p>
+<h2>Finally, show</h2>
+<p>A conclusion nobody understands is no use for deciding. We deliver visualizations ready for a presentation or a board.</p>
+<blockquote>Clean data, defensible conclusions.</blockquote>
+<p>Data analysis is quoted individually, based on volume and scope. If you have stored data and an open question, message us.</p>`
+      }
+    },
+    {
+      slug: 'sitio-propio',
+      date: '2026-12-11', minutes: 3,
+      cat: { es: 'Desarrollo web', en: 'Web development' },
+      img: 'nasa-luces',
+      alt: { es: 'Luces de ciudades vistas desde el espacio (imagen de archivo de la NASA, dominio público)', en: 'City lights seen from space (NASA archive image, public domain)' },
+      title: { es: 'Tu negocio necesita un lugar propio en internet', en: 'Your business needs a place of its own online' },
+      excerpt: {
+        es: 'Las redes sociales sirven para que te encuentren. Un sitio propio sirve para que te entiendan, te elijan y te escriban.',
+        en: 'Social media helps people find you. A site of your own helps them understand you, choose you and reach out.'
+      },
+      body: {
+        es: `
+<p>Muchos negocios viven solo en redes sociales. Funciona para aparecer, pero tiene límites: el espacio no es tuyo, el formato lo decide la plataforma y la información importante se pierde entre publicaciones.</p>
+<h2>Lo que hace un sitio propio</h2>
+<p>Un sitio web bien hecho debe <strong>explicar</strong> qué ofreces, <strong>diferenciarte</strong> de los demás y <strong>convertir</strong> visitas en mensajes, reservas o cotizaciones. Es el lugar al que mandas a un cliente cuando quiere saber más, y el que sigue ahí aunque cambie el algoritmo.</p>
+<h2>Cómo lo trabajamos</h2>
+<ul>
+<li><span><strong>Diseño estratégico:</strong> partimos de lo que tu cliente necesita encontrar.</span></li>
+<li><span><strong>Desarrollo funcional:</strong> sitios rápidos, accesibles y medibles.</span></li>
+<li><span><strong>Publicación:</strong> lo dejamos en línea y funcionando.</span></li>
+</ul>
+<p>Hacemos sitios institucionales, landing pages, portafolios y catálogos digitales. Cada proyecto se cotiza a la medida después de un diagnóstico inicial.</p>
+<h2>Mira cómo podría verse</h2>
+<p>Preparamos sitios de muestra para negocios ficticios —un restaurante, un tour, una inmobiliaria, una agencia de autos y un despacho— para que veas el tipo de trabajo antes de decidir. Son demostraciones, no clientes.</p>
+<p>¿Quieres uno para tu negocio? Escríbenos por WhatsApp y cuéntanos qué haces.</p>`,
+        en: `
+<p>Many businesses live only on social media. It works for being seen, but it has limits: the space is not yours, the platform decides the format and important information gets lost between posts.</p>
+<h2>What a site of your own does</h2>
+<p>A well-made website should <strong>explain</strong> what you offer, <strong>set you apart</strong> and <strong>convert</strong> visits into messages, bookings or quote requests. It is where you send a customer who wants to know more, and it stays there when the algorithm changes.</p>
+<h2>How we work</h2>
+<ul>
+<li><span><strong>Strategic design:</strong> we start from what your customer needs to find.</span></li>
+<li><span><strong>Functional development:</strong> fast, accessible, measurable sites.</span></li>
+<li><span><strong>Launch:</strong> we put it online and working.</span></li>
+</ul>
+<p>We build institutional sites, landing pages, portfolios and digital catalogs. Every project is quoted individually after an initial assessment.</p>
+<h2>See how it could look</h2>
+<p>We built sample sites for fictitious businesses — a restaurant, a tour operator, a real-estate agency, a car dealer and a law office — so you can see the kind of work before deciding. They are demos, not clients.</p>
+<p>Want one for your business? Message us on WhatsApp and tell us what you do.</p>`
+      }
+    },
+    {
       slug: 'comparte',
       date: '2024-12-12', minutes: 2,
       cat: { es: 'Conocimiento compartido', en: 'Shared knowledge' },

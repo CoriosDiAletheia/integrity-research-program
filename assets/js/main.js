@@ -131,7 +131,6 @@
             <ul class="footer-links">
               <li><a href="servicios.html#mira">${t('Microensayos MIRA', 'MIRA micro-studies')}</a></li>
               <li><a href="servicios.html#ibe">${t('Investigación bajo encargo', 'Commissioned research')}</a></li>
-              <li><a href="servicios.html#consultoria">${t('Consultoría científica', 'Scientific consulting')}</a></li>
               <li><a href="servicios.html#prototipado">${t('Diseño y prototipado', 'Design & prototyping')}</a></li>
               <li><a href="servicios.html#datos">${t('Análisis de datos', 'Data analysis')}</a></li>
             </ul>
