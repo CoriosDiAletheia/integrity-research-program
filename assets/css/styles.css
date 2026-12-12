@@ -875,3 +875,24 @@ div.ascent__cap { max-width: 640px; }
 .founders__p { font-family: var(--f-display); font-weight: 500; text-transform: uppercase; font-size: clamp(1.35rem, 2vw, 1.7rem); line-height: 1.05; letter-spacing: .02em; color: var(--ink); }
 .founders__loc { margin-top: 4px; }
 .footer-sign__name .role { display: block; margin: 4px 0 0; font-size: .7em; }
+
+/* ---------- Tenacity Telescope (marca hermana): un solo acento cálido, el del Sol ---------- */
+.scope { overflow: hidden; }
+.scope__grid { display: grid; gap: 48px; align-items: center; margin-top: clamp(32px, 4vw, 56px); }
+.scope__text > *, .scope__grid > * { min-width: 0; }
+.scope__text .fact__v { font-size: clamp(1.2rem, 1.7vw, 1.5rem); }
+.scope__art { position: relative; aspect-ratio: 1; }
+.scope__sun { position: absolute; right: -14%; top: -12%; width: 92%; height: auto; }
+.scope__dob { position: absolute; left: 0; bottom: 7%; width: 88%; overflow: visible; }
+.scope__dob :is(ellipse, path, rect, circle) { fill: #0c100e; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.scope__dob .thin { fill: none; stroke-width: 1; opacity: .45; }
+.scope__dob .dot { fill: #f28a52; stroke: none; }
+/* el tubo sube hacia el cielo al entrar en pantalla, siempre de espaldas al Sol */
+.scope__ota { transform-origin: 350px 400px; transition: transform 2.2s var(--ease-out) .3s; }
+.js [data-reveal]:not(.is-in) .scope__ota { transform: rotate(30deg); }
+.scope__credit { position: absolute; left: 0; right: 0; bottom: 0; font-size: .68rem; line-height: 1.5; color: var(--muted); }
+.scope-link { margin-top: clamp(40px, 5vw, 64px); }
+.scope-link__sun { width: 14px; height: 14px; border-radius: 50%; background: #f28a52; box-shadow: 0 0 18px 4px rgba(217, 97, 46, .55); flex: none; }
+@media (min-width: 1000px) { .scope__grid { grid-template-columns: 1.05fr 1fr; gap: 64px; } }
+@media (max-width: 999px) { .scope__art { max-width: 560px; } .scope__sun { right: -10%; top: -6%; } .scope__dob { bottom: 13%; } }
+@media (prefers-reduced-motion: reduce) { .scope__ota { transition: none; transform: none !important; } }

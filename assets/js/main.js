@@ -124,6 +124,7 @@
             <p class="footer-title">${t('Navegación', 'Navigate')}</p>
             <ul class="footer-links">
               ${NAV.map(n => `<li><a href="${n.href}">${t(n.es, n.en)}</a></li>`).join('')}
+              <li><a href="https://coriosdialetheia.github.io/mis-paginas-web/reales/tenacity-telescope/">Tenacity Telescope</a></li>
             </ul>
           </div>
           <div>
@@ -149,7 +150,7 @@
         <p class="footer-sub" aria-hidden="true">Research Program</p>
         <div class="footer-bottom muted">
           <span>© ${year} Integrity Research Program · ${t('Uniendo mentes, conectando saberes, expandiendo horizontes.', 'Uniting minds, connecting knowledge, expanding horizons.')}</span>
-          <span>${t('Fotografías: Unsplash (uso no comercial)', 'Photography: Unsplash (non-commercial use)')}</span>
+          <span>${t('Fotografías: Unsplash (uso no comercial) y NASA', 'Photography: Unsplash (non-commercial use) and NASA')}</span>
         </div>
       </div>`;
   }
