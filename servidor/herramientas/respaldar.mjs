@@ -1,12 +1,12 @@
 // Descarga una copia de la base de datos de clientes (Cloudflare D1 "integrity") a tu computadora.
-// Solo lee: no cambia nada en el servidor. Los respaldos quedan FUERA del proyecto para que nunca se suban a GitHub.
+// Solo lee: no cambia nada en el servidor. Los respaldos quedan en Documentos\Integrity respaldos, fuera del proyecto.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, statSync, readdirSync, rmSync } from 'node:fs';
-import path from 'node:path'; import { fileURLToPath } from 'node:url';
-const servidor = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const destino = path.resolve(servidor, '../../integrity-respaldos');
-const wrangler = path.join(servidor, 'node_modules/wrangler/bin/wrangler.js');
-try { statSync(wrangler); } catch { console.error('Falta instalar las herramientas: abre una terminal en la carpeta "servidor" y corre  npm install'); process.exit(1); }
+import path from 'node:path'; import os from 'node:os';
+import { preparar, servidor, wrangler } from './preparar.mjs';
+// Siempre en Documentos, sin importar desde qué copia del proyecto se corra.
+const destino = path.join(os.homedir(), 'Documents', 'Integrity respaldos');
+preparar();
 mkdirSync(destino, { recursive: true });
 const hoy = new Date().toISOString().slice(0, 10);
 const archivo = path.join(destino, `integrity-${hoy}.sql`);
