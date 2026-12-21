@@ -24,7 +24,7 @@ Mientras `apiBase` esté vacío en `assets/js/main.js`, las páginas nuevas mues
 1. **Stripe → identidad y depósitos:** ✅ ya verificada (revisado el 21 de diciembre): la cuenta puede cobrar y depositar a tu banco.
 2. **Stripe → depósitos automáticos:** hoy están en **manual**, así que el dinero se queda en Stripe hasta que tú pidas el depósito. Si prefieres que llegue solo: Configuración → Depósitos → Diario o Semanal.
 3. **Stripe → datos públicos:** logotipo, colores, teléfono y sitio ✅ ya están. Falta el **correo de soporte** (Configuración → Datos públicos). Aparece en los recibos que reciben tus clientes.
-4. **Abogado:** revisa `plantillas/contrato-prestacion-servicios.html`, `terminos.html` y `aviso-de-privacidad.html`. Completa `[DOMICILIO]`, `[RFC]` y `[FECHA DE PUBLICACIÓN]` (búscalos con Ctrl+F).
+4. **Abogado:** revisa `plantillas/contrato-prestacion-servicios.html`, `terminos.html` y `aviso-de-privacidad.html`. El domicilio para notificaciones ya está en los términos y el aviso; al publicar, cambia `[FECHA DE PUBLICACIÓN]` en ambos. En el contrato faltan `[DOMICILIO]`, `[RFC]` y el régimen.
 5. **Contador:** confirma régimen, IVA, retenciones y cómo facturar el anticipo (`plantillas/facturacion-cfdi.md`).
 
 ## 1. Probar el código en tu PC (opcional, 5 min)
@@ -109,6 +109,7 @@ Cuando tengas dominio: crea la cuenta en resend.com, verifica el dominio (te da 
 ```bash
 npx wrangler secret put RESEND_API_KEY
 ```
+En `portal.html`, quita `oculto` del formulario de acceso y de su nota; hoy el enlace se pide por WhatsApp. Revisa también los textos de `pago-recibido.html` y `guia-de-inicio.html`.
 Revisa que `EMAIL_FROM` en `wrangler.toml` use ese dominio y vuelve a correr `npm run deploy`.
 
 ## 10. Prueba completa en modo de prueba

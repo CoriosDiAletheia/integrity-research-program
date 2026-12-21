@@ -30,6 +30,8 @@
   };
   const error = (msg) => { const e = $('[data-error]', raiz); e.textContent = msg || ''; mostrar(e, Boolean(msg)); };
 
+  const METODOS = { card: 'Tarjeta', oxxo: 'OXXO', link: 'Link', transferencia: 'Transferencia', efectivo: 'Efectivo', otro: 'Otro' };
+
   async function api(ruta, { metodo = 'GET', datos } = {}) {
     const r = await fetch(API + ruta, {
       method: metodo, credentials: 'omit',
@@ -156,11 +158,11 @@
       el('thead', {}, el('tr', {}, ['Concepto', 'Monto', 'Estado', 'Método', ''].map(t => el('th', { text: t })))),
       el('tbody', {}, p.pagos.map(x => el('tr', {}, [
         el('td', { text: x.concepto }), el('td', { class: 'num', 'data-t': 'Monto', text: x.monto }), el('td', { 'data-t': 'Estado' }, pill(PAGO_TXT[x.estado] || [x.estado, ''])),
-        el('td', { 'data-t': 'Método', text: x.metodo || '—' }),
+        el('td', { 'data-t': 'Método', text: METODOS[x.metodo] || x.metodo || '—' }),
         el('td', {}, ['pendiente', 'fallido'].includes(x.estado) ? el('div', { class: 'flex wrap gap-s' }, [
           el('button', { class: 'copy-btn mono', type: 'button', text: 'Copiar liga', onclick: (e) => copiar(x.liga, e.currentTarget) }),
           el('button', { class: 'copy-btn mono', type: 'button', text: 'Marcar pagado (transferencia)', onclick: async () => {
-            if (!confirm('¿Confirmas que ya ves ' + x.monto + ' en tu cuenta? Se enviará el correo de confirmación al cliente.')) return;
+            if (!confirm('¿Confirmas que ya ves ' + x.monto + ' en tu cuenta? Avísale tú al cliente: los correos automáticos todavía no están activos.')) return;
             try { await api('/api/admin/pagos/' + x.id + '/manual', { metodo: 'POST', datos: { metodo: 'transferencia' } }); cargarProyectos(); }
             catch (e) { error(e.message); }
           } })

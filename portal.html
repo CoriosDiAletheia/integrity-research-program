@@ -40,7 +40,7 @@
           <div class="cabina__intro">
             <p class="eyebrow" data-reveal>Portal de clientes</p>
             <h1 class="h1 cabina__titulo" data-split>Tu proyecto, <span class="green">al día.</span></h1>
-            <p class="lead solo-entrada" data-reveal style="--d:300ms">Avance, entregables, pagos y datos de facturación en un solo lugar. Entras con un enlace que te llega al correo: sin contraseñas.</p>
+            <p class="lead solo-entrada" data-reveal style="--d:300ms">Avance, entregables, pagos y datos de facturación en un solo lugar. Entras con un enlace que te mandamos por WhatsApp: sin contraseñas.</p>
           </div>
 
           <div>
@@ -51,8 +51,11 @@
             <!-- Entrada -->
             <div class="panel stack mt-s oculto" data-entrar>
               <p class="h2">Entrar</p>
-              <p class="muted">Escribe el correo con el que contrataste. Te enviamos un enlace de acceso que dura 15 minutos y sirve una sola vez.</p>
-              <form class="form" data-form-acceso novalidate>
+              <p class="muted">Pídenos tu enlace de acceso por WhatsApp. Dura 72 horas y sirve una sola vez; después, tu sesión queda abierta 7 días en ese dispositivo.</p>
+              <a class="btn btn--primary btn--pago" data-pedir-enlace href="https://wa.me/523122007068?text=Hola%2C%20quiero%20mi%20enlace%20al%20portal%20de%20clientes." target="_blank" rel="noopener">Pedir mi enlace por WhatsApp</a>
+              <!-- Acceso por correo: necesita RESEND_API_KEY y dominio propio (IMPLEMENTAR.md, paso 9).
+                   Al activarlo, quita "oculto" del formulario y de la nota, y ajusta el texto de arriba. -->
+              <form class="form oculto" data-form-acceso novalidate>
                 <div class="field">
                   <label for="p-email">Correo electrónico</label>
                   <input id="p-email" name="email" type="email" autocomplete="email" inputmode="email" required>
@@ -61,7 +64,7 @@
                 <button class="btn btn--primary btn--pago" type="submit">Enviarme el enlace</button>
               </form>
               <div class="aviso oculto" data-enviado></div>
-              <p class="note">¿No te llega? Revisa spam o pídenos el enlace por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a>.</p>
+              <p class="note oculto">¿No te llega? Revisa spam o pídenos el enlace por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a>.</p>
             </div>
           </div>
         </div>
