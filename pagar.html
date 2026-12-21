@@ -8,77 +8,88 @@
   <title>Pago seguro — Integrity Research Program</title>
   <meta name="description" content="Pago seguro de tu proyecto con Integrity Research Program.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f5f3ee">
+  <meta name="theme-color" content="#0c100e">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
   <link rel="stylesheet" href="assets/css/styles.css?v=12">
-  <link rel="stylesheet" href="assets/css/clientes.css?v=1">
+  <link rel="stylesheet" href="assets/css/clientes.css?v=2">
   <script>(function(d){d.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('irp-lang')||'es';if(l!=='en')l='es';d.setAttribute('data-lang',l);d.lang=l}catch(e){}})(document.documentElement)</script>
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/SplitText.min.js" defer></script>
+  <script src="assets/vendor/DrawSVGPlugin.min.js" defer></script>
+  <script src="assets/vendor/lenis.min.js" defer></script>
   <script src="assets/js/main.js?v=13" defer></script>
-  <script src="assets/js/clientes.js?v=1" defer></script>
+  <script src="assets/js/space.js?v=13" defer></script>
+  <script src="assets/js/word.js?v=13" defer></script>
+  <script src="assets/js/topo.js?v=13" defer></script>
+  <script src="assets/js/clientes.js?v=2" defer></script>
+  <script src="assets/js/clientes-fx.js?v=1" defer></script>
 </head>
-<body data-page="pagar">
+<body class="tone-night" data-page="pagar" data-tone="night" data-orbita=".49">
   <a class="skip-link" href="#main">Saltar al contenido</a>
   <header class="site-header" data-site-header></header>
 
   <main id="main">
-    <section class="page-hero" data-tone="night">
-      <div class="container page-hero__grid">
-        <div>
-          <p class="eyebrow">Pago seguro</p>
-          <h1 class="h1 page-hero__title mt-m">Tu pago, en un paso.</h1>
+    <section class="cabina cabina--pago">
+      <div class="cabina__fondo" aria-hidden="true"><canvas data-topo="soft"></canvas></div>
+      <div class="container cabina__grid">
+        <div class="cabina__intro">
+          <p class="eyebrow" data-reveal>Pago seguro</p>
+          <h1 class="h1 cabina__titulo" data-split>Tu pago, en <span class="green">un paso.</span></h1>
+          <p class="lead" data-reveal style="--d:300ms">Revisa el concepto y el monto. El cobro lo procesa Stripe: nosotros nunca vemos ni guardamos los datos de tu tarjeta.</p>
+          <ul class="garantias">
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="8.5" width="13" height="9" rx="1.5"/><path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5M10 12v2"/></svg><span>Pagas en la página cifrada de Stripe, no en la nuestra.</span></li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="1.5"/><path d="M2.5 5l7.5 6 7.5-6"/></svg><span>Tu comprobante llega por correo en cuanto se confirma el pago.</span></li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.5" r="3.5"/><path d="M3 17.5c.6-4 3.4-6 7-6s6.400 2 7 6"/></svg><span>Sigues tu proyecto en el <a class="enlace" href="portal.html">portal de clientes</a>.</span></li>
+          </ul>
         </div>
-        <div class="page-hero__aside">
-          <p class="lead">Revisa el concepto y el monto. El cobro lo procesa Stripe: nosotros nunca vemos ni guardamos los datos de tu tarjeta.</p>
-        </div>
-      </div>
-    </section>
 
-    <section class="section" data-tone="paper">
-      <div class="container">
-        <div class="panel panel--narrow stack" data-pago>
-          <div class="aviso aviso--alerta oculto" data-sin-api>
+        <div class="panel boleto" data-pago data-fx="tarjeta">
+          <div class="boleto__cuerpo">
+            <div class="aviso aviso--alerta oculto" data-sin-api>
             Los pagos en línea se están activando. Mientras tanto, escríbenos por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp (+52 312 200 7068)</a> y te damos los datos para transferencia.
           </div>
-          <div class="aviso aviso--error oculto" data-error role="alert"></div>
-          <p class="muted" data-cargando><span class="spinner" aria-hidden="true"></span> Cargando tu liga de pago…</p>
+            <div class="aviso aviso--error oculto" data-error role="alert"></div>
+            <p class="muted cargando" data-cargando><span class="spinner" aria-hidden="true"></span> Cargando tu liga de pago…</p>
 
-          <div class="stack oculto" data-detalle>
-            <p class="mono muted" data-proyecto-codigo></p>
-            <p class="h3" data-saludo></p>
-            <dl class="kv">
-              <dt>Proyecto</dt><dd data-proyecto-titulo></dd>
-              <dt>Servicio</dt><dd data-proyecto-servicio></dd>
-              <dt>Concepto</dt><dd data-pago-concepto></dd>
-            </dl>
-            <p class="monto" data-pago-monto></p>
-            <p class="muted">Pesos mexicanos (MXN), IVA incluido si aplica según tu cotización.</p>
+            <div class="oculto" data-detalle>
+              <p class="etiqueta" data-proyecto-codigo></p>
+              <p class="h2" data-saludo></p>
+              <dl class="kv">
+                <dt>Proyecto</dt><dd data-proyecto-titulo></dd>
+                <dt>Servicio</dt><dd data-proyecto-servicio></dd>
+                <dt>Concepto</dt><dd data-pago-concepto></dd>
+              </dl>
+              <hr class="boleto__corte">
+              <p class="monto" data-pago-monto></p>
+              <p class="note">Pesos mexicanos (MXN), IVA incluido si aplica según tu cotización.</p>
 
-            <div class="aviso oculto" data-cancelado>No se hizo ningún cargo. Cuando quieras, puedes intentarlo de nuevo.</div>
+              <div class="aviso oculto" data-cancelado>No se hizo ningún cargo. Cuando quieras, puedes intentarlo de nuevo.</div>
 
-            <div class="stack" data-pagable>
-              <div>
-                <p class="mono muted" style="margin-bottom:8px">Formas de pago</p>
-                <div class="metodos">
-                  <span class="chip">Tarjeta de crédito o débito</span>
-                  <span class="chip">Efectivo en OXXO</span>
+              <div data-pagable>
+                <div>
+                  <p class="etiqueta">Formas de pago</p>
+                  <div class="metodos">
+                    <span class="chip"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.500" y="4" width="17" height="12" rx="1.500"/><path d="M1.500 8h17M4.500 12.500h4"/></svg>Tarjeta de crédito o débito</span>
+                    <span class="chip"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.500" y="5" width="17" height="10" rx="1"/><circle cx="10" cy="10" r="2.500"/><path d="M4.500 10h.01M15.500 10h.01"/></svg>Efectivo en OXXO</span>
+                  </div>
                 </div>
+                <label class="check-row">
+                  <input type="checkbox" data-acepto>
+                  <span>Leí y acepto los <a href="terminos.html" target="_blank" rel="noopener">Términos del servicio</a> y el <a href="aviso-de-privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a>.</span>
+                </label>
+                <button class="btn btn--primary btn--pago" type="button" data-pagar disabled>Continuar al pago seguro</button>
+                <p class="note">Con OXXO recibes una ficha válida por unos días; el pago se confirma el siguiente día hábil y un pago en OXXO no se puede devolver al mismo medio (si procede un reembolso, se hace por transferencia).</p>
               </div>
-              <label class="check-row">
-                <input type="checkbox" data-acepto>
-                <span>Leí y acepto los <a href="terminos.html" target="_blank" rel="noopener">Términos del servicio</a> y el <a href="aviso-de-privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a>.</span>
-              </label>
-              <button class="btn btn--primary" type="button" data-pagar disabled>Continuar al pago seguro</button>
-              <p class="note">Con OXXO recibes una ficha válida por unos días; el pago se confirma el siguiente día hábil y un pago en OXXO no se puede devolver al mismo medio (si procede un reembolso, se hace por transferencia).</p>
+
+              <div class="aviso oculto" data-ya-pagado>Este pago ya está registrado. ¡Gracias! Puedes ver tu comprobante en el <a href="portal.html">portal de clientes</a>.</div>
+              <div class="aviso aviso--alerta oculto" data-esperando-oxxo>Tu ficha de OXXO está generada y en espera de pago. <a data-ficha href="#" target="_blank" rel="noopener">Ver ficha</a>. Cuando pagues, se confirma el siguiente día hábil.</div>
             </div>
-
-            <div class="aviso oculto" data-ya-pagado>Este pago ya está registrado. ¡Gracias! Puedes ver tu comprobante en el <a href="portal.html">portal de clientes</a>.</div>
-            <div class="aviso aviso--alerta oculto" data-esperando-oxxo>Tu ficha de OXXO está generada y en espera de pago. <a data-ficha href="#" target="_blank" rel="noopener">Ver ficha</a>. Cuando pagues, se confirma el siguiente día hábil.</div>
           </div>
-
-          <p class="note">¿Prefieres transferencia o tienes dudas? Escríbenos por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a>.</p>
+          <p class="note boleto__pie">¿Prefieres transferencia o tienes dudas? Escríbenos por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a>.</p>
         </div>
       </div>
     </section>

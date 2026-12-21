@@ -8,26 +8,38 @@
   <title>Administración — Integrity Research Program</title>
   <meta name="description" content="Panel interno.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f5f3ee">
+  <meta name="theme-color" content="#0c100e">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
   <link rel="stylesheet" href="assets/css/styles.css?v=12">
-  <link rel="stylesheet" href="assets/css/clientes.css?v=1">
+  <link rel="stylesheet" href="assets/css/clientes.css?v=2">
   <script>(function(d){d.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('irp-lang')||'es';if(l!=='en')l='es';d.setAttribute('data-lang',l);d.lang=l}catch(e){}})(document.documentElement)</script>
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/SplitText.min.js" defer></script>
+  <script src="assets/vendor/DrawSVGPlugin.min.js" defer></script>
+  <script src="assets/vendor/lenis.min.js" defer></script>
   <script src="assets/js/main.js?v=13" defer></script>
-  <script src="assets/js/admin.js?v=1" defer></script>
+  <script src="assets/js/space.js?v=13" defer></script>
+  <script src="assets/js/word.js?v=13" defer></script>
+  <script src="assets/js/topo.js?v=13" defer></script>
+  <script src="assets/js/admin.js?v=2" defer></script>
+  <script src="assets/js/clientes-fx.js?v=1" defer></script>
 </head>
-<body data-page="admin">
+<body class="tone-night" data-page="admin" data-tone="night" data-orbita=".72">
   <a class="skip-link" href="#main">Saltar al contenido</a>
   <header class="site-header" data-site-header></header>
 
   <main id="main">
-    <section class="section" data-tone="paper" style="margin-top:var(--header-h)">
-      <div class="container stack" data-admin>
-        <p class="eyebrow">Panel interno</p>
-        <h1 class="h2">Clientes, cobros y métricas</h1>
+    <section class="cabina cabina--admin">
+      <div class="cabina__fondo" aria-hidden="true"><canvas data-topo="soft"></canvas></div>
+      <div class="container admin" data-admin>
+        <div>
+          <p class="eyebrow" data-reveal>Panel interno</p>
+          <h1 class="h1 cabina__titulo" data-split>Clientes, cobros y <span class="green">métricas</span></h1>
+        </div>
         <div class="aviso aviso--alerta oculto" data-sin-api>Falta configurar <span class="mono">apiBase</span> en <span class="mono">assets/js/main.js</span> (ver IMPLEMENTAR.md).</div>
         <div class="aviso aviso--error oculto" data-error role="alert"></div>
 
@@ -40,11 +52,11 @@
           <div class="flex wrap gap-s"><button class="btn btn--primary" type="submit">Entrar</button><button class="btn btn--ghost oculto" type="button" data-salir>Salir</button></div>
         </form>
 
-        <div class="stack oculto" data-zona>
-          <nav class="chips no-print" aria-label="Secciones">
-            <button class="chip" type="button" data-tab="nuevo">Nueva cotización</button>
-            <button class="chip" type="button" data-tab="proyectos">Proyectos y pagos</button>
-            <button class="chip" type="button" data-tab="metricas">Métricas</button>
+        <div class="oculto" data-zona>
+          <nav class="pestanas no-print" aria-label="Secciones">
+            <button type="button" data-tab="nuevo">Nueva cotización</button>
+            <button type="button" data-tab="proyectos">Proyectos y pagos</button>
+            <button type="button" data-tab="metricas">Métricas</button>
           </nav>
 
           <section class="panel stack" data-vista="nuevo">
@@ -89,7 +101,7 @@ Liquidación 50 % | 50</textarea></div>
             <div class="stack oculto" data-resultado></div>
           </section>
 
-          <section class="stack oculto" data-vista="proyectos">
+          <section class="oculto" data-vista="proyectos">
             <div class="panel stack">
               <p class="h3">Enlace al portal para un cliente</p>
               <form class="form-row" data-form-enlace>
@@ -98,15 +110,15 @@ Liquidación 50 % | 50</textarea></div>
               </form>
               <div class="stack oculto" data-enlace></div>
             </div>
-            <div class="stack" data-lista></div>
+            <div data-lista></div>
           </section>
 
-          <section class="stack oculto" data-vista="metricas">
-            <div class="flex wrap gap-s">
-              <button class="chip" type="button" data-dias="7">7 días</button>
-              <button class="chip" type="button" data-dias="30">30 días</button>
-              <button class="chip" type="button" data-dias="90">90 días</button>
-              <button class="chip" type="button" data-dias="365">12 meses</button>
+          <section class="oculto" data-vista="metricas">
+            <div class="pestanas pestanas--chicas">
+              <button type="button" data-dias="7">7 días</button>
+              <button type="button" data-dias="30">30 días</button>
+              <button type="button" data-dias="90">90 días</button>
+              <button type="button" data-dias="365">12 meses</button>
             </div>
             <div data-metricas></div>
           </section>

@@ -145,3 +145,4 @@ Todo lo que está en este repositorio se ve en GitHub (las plantillas, la guía 
 - **Plazos de la guía de inicio** (respuesta en 1–2 días hábiles, estrategia en 5 días hábiles, dos rondas de ajustes): ajústalos si no son los que quieres prometer.
 - **Política de cancelación** de `terminos.html`: es una propuesta razonable, no algo que hayas decidido.
 - **Dominio propio:** con `integrity.com.mx` puedes mover el servidor a `api.integrity.com.mx` (línea `routes` en `wrangler.toml`) y activar los correos.
+- **Librerías de animación:** GSAP y Lenis están copiadas en `assets/vendor/` (sin CDN, por la CSP). Para actualizarlas: cambia la versión en `package.json`, `npm install --ignore-scripts` y `npm run vendor`. El movimiento de estas páginas vive en `assets/js/clientes-fx.js` y no toca la lógica de cobro.

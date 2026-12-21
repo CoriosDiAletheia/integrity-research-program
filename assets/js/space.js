@@ -64,7 +64,7 @@
       }
       if (dark) return;
       const port = W < 768, S = port ? Math.min(H * .33, W * .72) : H * .37;
-      const tx = W * (port ? .5 + .2 * Math.cos(q * 9) : .5 + .31 * Math.cos(q * TAU * 1.15)), ty = H * (.52 + .04 * Math.sin(q * 11));
+      const cx = parseFloat(document.body.dataset.orbita), tx = W * (port ? .5 + .2 * Math.cos(q * 9) : cx ? cx + .06 * Math.sin(q * TAU) : .5 + .31 * Math.cos(q * TAU * 1.15)), ty = H * (.52 + .04 * Math.sin(q * 11));
       if (!pos || reduce) pos = [tx, ty]; else { pos[0] += (tx - pos[0]) * .035; pos[1] += (ty - pos[1]) * .05; }
       const goal = 4 + Math.pow(q, 1.2) * 58; N += reduce ? goal - N : (goal - N) * .05;
       const ph = (t / 15) % 1, al = mix(port ? .36 : .62, port ? .42 : .95, tone);

@@ -8,62 +8,69 @@
   <title>Portal de clientes — Integrity Research Program</title>
   <meta name="description" content="Portal de clientes de Integrity Research Program: avance, entregables, pagos y facturación.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f5f3ee">
+  <meta name="theme-color" content="#0c100e">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
   <link rel="stylesheet" href="assets/css/styles.css?v=12">
-  <link rel="stylesheet" href="assets/css/clientes.css?v=1">
+  <link rel="stylesheet" href="assets/css/clientes.css?v=2">
   <script>(function(d){d.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('irp-lang')||'es';if(l!=='en')l='es';d.setAttribute('data-lang',l);d.lang=l}catch(e){}})(document.documentElement)</script>
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/SplitText.min.js" defer></script>
+  <script src="assets/vendor/DrawSVGPlugin.min.js" defer></script>
+  <script src="assets/vendor/lenis.min.js" defer></script>
   <script src="assets/js/main.js?v=13" defer></script>
-  <script src="assets/js/clientes.js?v=1" defer></script>
+  <script src="assets/js/space.js?v=13" defer></script>
+  <script src="assets/js/word.js?v=13" defer></script>
+  <script src="assets/js/topo.js?v=13" defer></script>
+  <script src="assets/js/clientes.js?v=2" defer></script>
+  <script src="assets/js/clientes-fx.js?v=1" defer></script>
 </head>
-<body data-page="portal">
+<body class="tone-night" data-page="portal" data-tone="night" data-orbita=".5">
   <a class="skip-link" href="#main">Saltar al contenido</a>
   <header class="site-header" data-site-header></header>
 
   <main id="main">
-    <section class="page-hero" data-tone="night">
-      <div class="container page-hero__grid">
-        <div>
-          <p class="eyebrow">Portal de clientes</p>
-          <h1 class="h1 page-hero__title mt-m">Tu proyecto, al día.</h1>
-        </div>
-        <div class="page-hero__aside">
-          <p class="lead">Avance, entregables, pagos y datos de facturación en un solo lugar. Entras con un enlace que te llega al correo: sin contraseñas.</p>
-        </div>
-      </div>
-    </section>
+    <section class="cabina cabina--portal" data-portal>
+      <div class="cabina__fondo" aria-hidden="true"><canvas data-topo="soft"></canvas></div>
+      <div class="container">
+        <div class="cabina__grid">
+          <div class="cabina__intro">
+            <p class="eyebrow" data-reveal>Portal de clientes</p>
+            <h1 class="h1 cabina__titulo" data-split>Tu proyecto, <span class="green">al día.</span></h1>
+            <p class="lead solo-entrada" data-reveal style="--d:300ms">Avance, entregables, pagos y datos de facturación en un solo lugar. Entras con un enlace que te llega al correo: sin contraseñas.</p>
+          </div>
 
-    <section class="section" data-tone="paper">
-      <div class="container" data-portal>
-          <div class="aviso aviso--alerta oculto" data-sin-api>El portal de clientes se está activando. Mientras tanto, pide el estado de tu proyecto por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a>.</div>
-        <div class="aviso aviso--error oculto" data-error role="alert"></div>
+          <div>
+            <div class="aviso aviso--alerta oculto" data-sin-api>El portal de clientes se está activando. Mientras tanto, pide el estado de tu proyecto por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a>.</div>
+            <div class="aviso aviso--error oculto" data-error role="alert"></div>
+            <p class="muted cargando oculto" data-cargando><span class="spinner" aria-hidden="true"></span> Abriendo tu portal…</p>
 
-        <!-- Entrada -->
-        <div class="panel panel--narrow stack oculto" data-entrar>
-          <p class="h3">Entrar al portal</p>
-          <p class="muted">Escribe el correo con el que contrataste. Te enviamos un enlace de acceso que dura 15 minutos y sirve una sola vez.</p>
-          <form class="form stack" data-form-acceso novalidate>
-            <div class="field">
-              <label for="p-email">Correo electrónico</label>
-              <input id="p-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+            <!-- Entrada -->
+            <div class="panel stack mt-s oculto" data-entrar>
+              <p class="h2">Entrar</p>
+              <p class="muted">Escribe el correo con el que contrataste. Te enviamos un enlace de acceso que dura 15 minutos y sirve una sola vez.</p>
+              <form class="form" data-form-acceso novalidate>
+                <div class="field">
+                  <label for="p-email">Correo electrónico</label>
+                  <input id="p-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+                </div>
+                <div data-turnstile></div>
+                <button class="btn btn--primary btn--pago" type="submit">Enviarme el enlace</button>
+              </form>
+              <div class="aviso oculto" data-enviado></div>
+              <p class="note">¿No te llega? Revisa spam o pídenos el enlace por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a>.</p>
             </div>
-            <div data-turnstile></div>
-            <button class="btn btn--primary" type="submit">Enviarme el enlace</button>
-          </form>
-          <div class="aviso oculto" data-enviado></div>
-          <p class="note">¿No te llega? Revisa spam o pídenos el enlace por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a>.</p>
+          </div>
         </div>
-
-        <p class="muted oculto" data-cargando><span class="spinner" aria-hidden="true"></span> Abriendo tu portal…</p>
 
         <!-- Panel del cliente -->
-        <div class="stack oculto" data-panel>
-          <div class="flex wrap gap-s" style="justify-content:space-between;align-items:baseline">
+        <div class="portal__panel oculto" data-panel>
+          <div class="portal__cab">
             <div>
-              <p class="h2" data-hola></p>
+              <p class="h3" data-hola></p>
               <p class="muted" data-cuenta></p>
             </div>
             <div class="flex wrap gap-s no-print">
@@ -72,7 +79,7 @@
             </div>
           </div>
 
-          <div class="stack" data-proyectos></div>
+          <div class="portal__proyectos" data-proyectos></div>
 
           <div class="panel stack" id="facturacion">
             <p class="h3">Datos para tu factura (CFDI 4.0)</p>

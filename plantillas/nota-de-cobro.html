@@ -7,20 +7,21 @@
   <title>Nota de cobro — Integrity Research Program</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="documento.css">
+  <script src="fondo.js" defer></script>
 </head>
-<body>
+<body class="tone-night">
 <main class="hoja">
-  <div class="aviso-borrador no-print"><strong>Nota de cobro / cotización.</strong> Úsala para cotizar o para cobrar por transferencia. <strong>No es una factura fiscal (CFDI)</strong>: el CFDI se timbra aparte, ver <span class="mono">facturacion-cfdi.md</span>. Llena los campos amarillos e imprime con Ctrl+P → “Guardar como PDF”.</div>
+  <div class="aviso-borrador no-print"><strong>Nota de cobro / cotización.</strong> Úsala para cotizar o para cobrar por transferencia. <strong>No es una factura fiscal (CFDI)</strong>: el CFDI se timbra aparte, ver <span class="mono">facturacion-cfdi.md</span>. Llena los campos verdes e imprime con Ctrl+P → “Guardar como PDF”.</div>
   <div class="membrete">
-    <div class="marca">INTEGRITY<small>RESEARCH PROGRAM</small></div>
-    <div class="mono">Colima, México · integrity.innovate@gmail.com · +52 312 200 7068</div>
+    <div class="marca"><span>INTEGRITY<small>RESEARCH PROGRAM</small></span></div>
+    <div class="mono">Colima, México<br>integrity.innovate@gmail.com<br>+52 312 200 7068</div>
   </div>
-  <div style="display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap">
+  <div class="encabezado">
     <div>
       <h1><span class="campo">[Cotización / Nota de cobro]</span></h1>
       <p class="mono">Folio <span class="campo">[IRP-AAMM-XXXX-01]</span> · Fecha <span class="campo">[dd/mm/aaaa]</span> · Vigencia 15 días</p>
     </div>
-    <div style="text-align:right">
+    <div>
       <p class="mono">Emisor</p>
       <p><strong>Víctor Quintero</strong><br>Integrity Research Program<br>RFC <span class="campo">[RFC]</span></p>
     </div>
@@ -32,7 +33,7 @@
   <h2>Proyecto</h2>
   <p><span class="campo">[IRP-AAMM-XXXX]</span> · <span class="campo">[Título del proyecto]</span></p>
 
-  <table>
+  <table class="tabla-conceptos">
     <thead><tr><th>Concepto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Importe</th></tr></thead>
     <tbody>
       <tr><td><span class="campo">[Microensayo MIRA: diseño experimental, análisis y reporte técnico]</span></td><td class="num">1</td><td class="num"><span class="campo">[$0.00]</span></td><td class="num"><span class="campo">[$0.00]</span></td></tr>

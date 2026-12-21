@@ -112,6 +112,9 @@
 
   /* ---------- Proyectos y pagos ---------- */
   const ESTADOS = ['cotizado', 'activo', 'en_revision', 'entregado', 'cerrado', 'cancelado'];
+  const ESTADO_TXT = { cotizado: ['Cotizado', ''], activo: ['Activo', 'ok'], en_revision: ['En revisión', 'espera'], entregado: ['Entregado', 'ok'], cerrado: ['Cerrado', ''], cancelado: ['Cancelado', 'mal'] };
+  const PAGO_TXT = { pendiente: ['Pendiente', 'espera'], esperando_oxxo: ['Espera OXXO', 'espera'], pagado: ['Pagado', 'ok'], fallido: ['Fallido', 'mal'], cancelado: ['Cancelado', ''] };
+  const pill = ([txt, tipo]) => el('span', { class: 'pill' + (tipo ? ' pill--' + tipo : ''), text: txt });
   const PUB = { pendiente: 'Pendiente', coautoria: 'Coautoría', anonimizado: 'Anonimizado', no_publicar: 'No publicar' };
 
   function tarjeta(p) {
@@ -122,7 +125,7 @@
     }));
     const form = el('form', { class: 'form stack' }, [
       el('div', { class: 'form-row' }, [
-        el('div', { class: 'field' }, [el('label', { text: 'Estado' }), sel('estado', ESTADOS.map(e => [e, e]), p.estado)]),
+        el('div', { class: 'field' }, [el('label', { text: 'Estado' }), sel('estado', ESTADOS.map(e => [e, ESTADO_TXT[e][0]]), p.estado)]),
         el('div', { class: 'field' }, [el('label', { text: 'Publicación' }), sel('publicacion', Object.entries(PUB), p.publicacion)])
       ]),
       el('div', { class: 'form-row' }, [
@@ -149,11 +152,11 @@
       } catch (e) { error(e.message); }
     });
 
-    const pagos = el('table', { class: 'tabla' }, [
+    const pagos = el('table', { class: 'tabla tabla--fichas' }, [
       el('thead', {}, el('tr', {}, ['Concepto', 'Monto', 'Estado', 'Método', ''].map(t => el('th', { text: t })))),
       el('tbody', {}, p.pagos.map(x => el('tr', {}, [
-        el('td', { text: x.concepto }), el('td', { class: 'num', text: x.monto }), el('td', { text: x.estado }),
-        el('td', { text: x.metodo || '—' }),
+        el('td', { text: x.concepto }), el('td', { class: 'num', 'data-t': 'Monto', text: x.monto }), el('td', { 'data-t': 'Estado' }, pill(PAGO_TXT[x.estado] || [x.estado, ''])),
+        el('td', { 'data-t': 'Método', text: x.metodo || '—' }),
         el('td', {}, ['pendiente', 'fallido'].includes(x.estado) ? el('div', { class: 'flex wrap gap-s' }, [
           el('button', { class: 'copy-btn mono', type: 'button', text: 'Copiar liga', onclick: (e) => copiar(x.liga, e.currentTarget) }),
           el('button', { class: 'copy-btn mono', type: 'button', text: 'Marcar pagado (transferencia)', onclick: async () => {
@@ -161,18 +164,18 @@
             try { await api('/api/admin/pagos/' + x.id + '/manual', { metodo: 'POST', datos: { metodo: 'transferencia' } }); cargarProyectos(); }
             catch (e) { error(e.message); }
           } })
-        ]) : (x.factura_stripe_url && /^https:\/\//.test(x.factura_stripe_url) ? el('a', { href: x.factura_stripe_url, target: '_blank', rel: 'noopener', text: 'Comprobante' }) : ''))
+        ]) : (x.factura_stripe_url && /^https:\/\//.test(x.factura_stripe_url) ? el('a', { class: 'link-arrow', href: x.factura_stripe_url, target: '_blank', rel: 'noopener', text: 'Comprobante' }) : ''))
       ])))
     ]);
 
-    return el('article', { class: 'panel stack' }, [
+    return el('article', { class: 'panel proy' }, [
       el('div', { class: 'proy__head' }, [
         el('div', {}, [
-          el('p', { class: 'mono muted', text: p.codigo + ' · ' + p.servicio + ' · ' + (p.creado || '').slice(0, 10) }),
+          el('p', { class: 'etiqueta', text: p.codigo + ' · ' + p.servicio + ' · ' + (p.creado || '').slice(0, 10) }),
           el('p', { class: 'h3', text: p.titulo }),
           el('p', { class: 'muted', text: p.cliente_nombre + ' · ' + p.cliente_email + (p.cliente_org ? ' · ' + p.cliente_org : '') })
         ]),
-        el('span', { class: 'pill', text: p.estado })
+        pill(ESTADO_TXT[p.estado] || [p.estado, ''])
       ]),
       el('div', { class: 'tabla-scroll' }, pagos),
       el('details', {}, [el('summary', { text: 'Editar estado, avance y entregables' }), form])
@@ -207,6 +210,7 @@
   };
   async function cargarMetricas(dias) {
     const box = $('[data-metricas]', raiz);
+    $$('[data-dias]', raiz).forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.dias) === dias)));
     box.replaceChildren(el('p', { class: 'muted', text: 'Cargando…' }));
     let m;
     try { m = await api('/api/admin/metricas?dias=' + dias); } catch (e) { error(e.message); return box.replaceChildren(); }
@@ -231,8 +235,10 @@
         kpi('Cobrado', m.ingresos.cobrado), kpi('Por cobrar', m.ingresos.por_cobrar), kpi('Pagos recibidos', m.ingresos.pagos),
         kpi('Vistas', ev.vista || 0), kpi('Contactos', contactos), kpi('Vista → contacto', conv)
       ]),
-      el('div', { class: 'panel stack' }, [el('p', { class: 'h4', text: 'Últimos ' + m.dias + ' días' }), serie]),
-      el('div', { class: 'cols-2', style: 'display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))' }, [
+      el('div', { class: 'panel stack' }, [el('p', { class: 'h4', text: 'Últimos ' + m.dias + ' días' }),
+        el('p', { class: 'leyenda' }, [el('span', { text: 'Vistas (máx. ' + max + ' en un día)' }), el('span', { text: 'Contactos' })]), serie,
+        el('p', { class: 'serie__eje mono muted' }, m.serie.length ? [el('span', { text: m.serie[0].dia }), el('span', { text: m.serie[m.serie.length - 1].dia })] : [])]),
+      el('div', { class: 'tablas' }, [
         tabla('Eventos', m.eventos.map(x => [NOMBRES[x.evento] || x.evento, x.total])),
         tabla('Páginas más vistas', m.paginas.map(x => [x.pagina, x.total])),
         tabla('Cobrado por servicio', m.por_servicio.map(x => [x.servicio, x.cobrado])),

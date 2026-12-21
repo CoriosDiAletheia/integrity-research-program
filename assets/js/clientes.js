@@ -195,11 +195,11 @@
       else if (ficha) accion = el('a', { class: 'link-arrow', href: ficha, target: '_blank', rel: 'noopener', text: 'Ver ficha' });
       else if (comp) accion = el('a', { class: 'link-arrow', href: comp, target: '_blank', rel: 'noopener', text: 'Comprobante' });
       return el('tr', {}, [
-        el('td', { text: x.concepto }), el('td', { class: 'num', text: x.monto }),
-        el('td', {}, pill(PAGOS[x.estado] || [x.estado, ''])), el('td', {}, accion)
+        el('td', { text: x.concepto }), el('td', { class: 'num', 'data-t': 'Monto', text: x.monto }),
+        el('td', { 'data-t': 'Estado' }, pill(PAGOS[x.estado] || [x.estado, ''])), el('td', {}, accion)
       ]);
     });
-    const tabla = el('div', { class: 'tabla-scroll' }, el('table', { class: 'tabla' }, [
+    const tabla = el('div', { class: 'tabla-scroll' }, el('table', { class: 'tabla tabla--fichas' }, [
       el('thead', {}, el('tr', {}, ['Concepto', 'Monto', 'Estado', ''].map(t => el('th', { text: t })))),
       el('tbody', {}, filas)
     ]));
@@ -213,23 +213,26 @@
 
     return el('article', { class: 'panel proy' }, [
       el('div', { class: 'proy__head' }, [
-        el('div', {}, [el('p', { class: 'mono muted', text: p.codigo + ' · ' + p.servicio }), el('p', { class: 'h3', text: p.titulo })]),
+        el('div', {}, [el('p', { class: 'etiqueta', text: p.codigo + ' · ' + p.servicio }), el('p', { class: 'h3', text: p.titulo })]),
         pill(ESTADOS[p.estado] || [p.estado, ''])
       ]),
       p.descripcion ? el('p', { class: 'muted', text: p.descripcion }) : null,
-      el('div', { class: 'stack', style: 'gap:8px' }, [
-        el('div', { class: 'flex wrap', style: 'justify-content:space-between;gap:8px' }, [
-          el('span', { text: 'Etapa: ' + (p.etapa || 'Por iniciar') }), el('span', { class: 'mono', text: avance + ' %' })
+      el('div', { class: 'proy__avance' }, [
+        el('div', { class: 'proy__etapa' }, [
+          el('div', {}, [el('span', { class: 'etiqueta', text: 'Etapa' }), el('b', { text: p.etapa || 'Por iniciar' })]),
+          el('span', { class: 'proy__pct', text: avance + ' %' })
         ]),
         barra
       ]),
-      el('dl', { class: 'kv' }, [
-        el('dt', { text: 'Total' }), el('dd', { text: p.total }),
-        el('dt', { text: 'Actualizado' }), el('dd', { text: fecha(p.actualizado) || '—' }),
-        el('dt', { text: 'Publicación' }), el('dd', { text: PUBLICACION[p.publicacion] || PUBLICACION.pendiente })
+      el('div', { class: 'proy__cols' }, [
+        el('dl', { class: 'kv' }, [
+          el('dt', { text: 'Total' }), el('dd', { text: p.total }),
+          el('dt', { text: 'Actualizado' }), el('dd', { text: fecha(p.actualizado) || '—' }),
+          el('dt', { text: 'Publicación' }), el('dd', { text: PUBLICACION[p.publicacion] || PUBLICACION.pendiente })
+        ]),
+        el('div', {}, [el('p', { class: 'etiqueta', text: 'Entregables' }), entregables])
       ]),
-      el('div', {}, [el('p', { class: 'mono muted', style: 'margin-bottom:8px', text: 'Entregables' }), entregables]),
-      el('div', {}, [el('p', { class: 'mono muted', style: 'margin-bottom:8px', text: 'Pagos' }), tabla])
+      el('div', {}, [el('p', { class: 'etiqueta', text: 'Pagos' }), tabla])
     ]);
   }
 
@@ -237,7 +240,7 @@
     if (!CFG.turnstileSiteKey || !contenedor) return Promise.resolve(null);
     return new Promise((res) => {
       window.irpTurnstile = () => {
-        const id = window.turnstile.render(contenedor, { sitekey: CFG.turnstileSiteKey, language: 'es', theme: 'light' });
+        const id = window.turnstile.render(contenedor, { sitekey: CFG.turnstileSiteKey, language: 'es', theme: 'dark' });
         res(id);
       };
       const s = document.createElement('script');
