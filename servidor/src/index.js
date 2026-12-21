@@ -165,12 +165,12 @@ export async function crearCheckout(env, stripe, request) {
     metadata,
     // receipt_email: Stripe manda su recibo al cliente aunque nuestro correo aún no esté configurado.
     payment_intent_data: { metadata, description: `${proyecto.codigo} · ${pago.concepto}`, receipt_email: cliente.email },
-    // Métodos explícitos: así OXXO aparece aunque esté apagado en el panel de Stripe.
-    payment_method_types: metodosPago(env),
+    // Filtro sobre los métodos activos en Stripe (Configuración > Métodos de pago): OXXO debe estar encendido ahí.
+    allowed_payment_method_types: metodosPago(env),
     success_url: `${env.SITE_URL}/pago-recibido.html?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${ligaPago(env, pago.id)}&cancelado=1`
   };
-  if (params.payment_method_types.includes('oxxo')) params.payment_method_options = { oxxo: { expires_after_days: dias } };
+  if (params.allowed_payment_method_types.includes('oxxo')) params.payment_method_options = { oxxo: { expires_after_days: dias } };
   // Comprobante tipo factura de Stripe (no es CFDI). Apagado por defecto: Stripe puede cobrar
   // una comisión extra por cada una. El cliente igual recibe el recibo normal de Stripe.
   if (env.FACTURAS_STRIPE === '1') {

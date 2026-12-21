@@ -112,7 +112,8 @@ test('checkout: el monto sale de la base, con OXXO y factura de Stripe; CORS sol
   assert.equal(p.line_items[0].price_data.unit_amount, 750_000, 'ignora el monto que manda el navegador');
   assert.equal(p.line_items[0].price_data.currency, 'mxn');
   assert.equal(p.payment_method_options.oxxo.expires_after_days, 3);
-  assert.deepEqual(p.payment_method_types, ['card', 'oxxo'], 'OXXO explícito aunque esté apagado en el panel');
+  assert.deepEqual(p.allowed_payment_method_types, ['card', 'oxxo'], 'solo tarjeta y OXXO');
+  assert.equal(p.payment_method_types, undefined, 'Stripe ya no acepta payment_method_types');
   assert.equal(p.payment_intent_data.receipt_email, 'cliente@ejemplo.test', 'Stripe manda su recibo');
   assert.equal(p.invoice_creation, undefined, 'facturas de Stripe apagadas por defecto');
   assert.equal(p.metadata.pago_id, pagoId);

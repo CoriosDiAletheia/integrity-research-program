@@ -32,7 +32,7 @@ Necesitas Node.js 22 o más nuevo.
 ```bash
 cd servidor
 npm install
-npm test        # 7 pruebas: firmas, webhook, cobro, portal, medición
+npm test        # 11 pruebas: firmas, webhook, cobro, portal, medición
 ```
 
 ## 2. Cuenta de Cloudflare (gratis)
@@ -83,7 +83,7 @@ npx wrangler secret put STRIPE_WEBHOOK_SECRET
 ```
 
 ## 7. Ajustes en Stripe
-- **Métodos de pago:** el servidor pide tarjeta y OXXO de forma explícita (`METODOS_PAGO` en `wrangler.toml`), así que funcionan aunque en el panel de Stripe OXXO aparezca apagado (así está hoy). Tu cuenta tiene OXXO aprobado.
+- **Métodos de pago:** el servidor limita el cobro a tarjeta y OXXO (`METODOS_PAGO` en `wrangler.toml`), pero Stripe solo ofrece los que estén encendidos. Enciende OXXO en Configuración → Métodos de pago, en modo real y en el entorno de prueba.
 - **Recibos:** el servidor le pide a Stripe que mande su recibo al correo del cliente en cada pago, aunque nuestros correos (paso 9) todavía no funcionen. Para la ficha de OXXO, activa en Configuración → Correos “instrucciones de pago” (vouchers).
 - **Comprobantes tipo factura de Stripe** (`FACTURAS_STRIPE`): apagados. Stripe puede cobrar una comisión extra por cada uno y no son CFDI. Actívalos solo si los quieres después de revisar tus tarifas en Stripe.
 - **Portal del cliente** (Configuración → Billing → Portal del cliente): activa historial de facturas y guarda.

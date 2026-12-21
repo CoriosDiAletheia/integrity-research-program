@@ -36,7 +36,7 @@ FACTURAS_STRIPE = "0"
 [[d1_databases]]
 binding = "DB"
 database_name = "integrity"
-database_id = "PEGA-AQUI-EL-ID-QUE-TE-DA-wrangler-d1-create"
+database_id = "65e0c2f5-b250-4398-bad0-e1d6d6c03383"
 
 # Límite de peticiones por IP para login y pagos (evita abuso).
 [[ratelimits]]
