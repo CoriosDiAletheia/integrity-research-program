@@ -18,7 +18,7 @@
     city: 'Colima, México',
     // Sistema de clientes y cobros (ver IMPLEMENTAR.md). Mientras apiBase esté vacío,
     // las páginas de pago y portal muestran un aviso y no se envía ninguna medición.
-    apiBase: '',                                   // p. ej. 'https://integrity-api.TU-SUBDOMINIO.workers.dev'
+    apiBase: 'https://integrity-api.integrity-servidor.workers.dev',
     turnstileSiteKey: '',                          // llave pública de Cloudflare Turnstile (anti-spam)
     whatsappClientes: '523122007068'               // WhatsApp para pagos y portal (contenido nuevo)
   };
