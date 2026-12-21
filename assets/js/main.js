@@ -9,12 +9,12 @@
   /* ---------- Configuración editable (datos de contacto de ejemplo) ---------- */
   const CONFIG = {
     email: 'integrity.innovate@gmail.com',
-    phone: '+52 624 191 6867',
-    phoneHref: '+526241916867',
-    whatsappNumber: '526241916867',               // formato internacional sin "+" para wa.me
+    phone: '+52 312 200 7068',
+    phoneHref: '+523122007068',
+    whatsappNumber: '523122007068',               // formato internacional sin "+" para wa.me
     // Gmail en la web: funciona dentro de vistas incrustadas, donde mailto: suele fallar
     emailHref: 'https://mail.google.com/mail/?view=cm&fs=1&to=integrity.innovate@gmail.com',
-    whatsapp: 'https://wa.me/526241916867?text=' + encodeURIComponent('Hola, Integrity Research Program. Me gustaría más información.'),
+    whatsapp: 'https://wa.me/523122007068?text=' + encodeURIComponent('Hola, Integrity Research Program. Me gustaría más información.'),
     city: 'Colima, México',
     // Sistema de clientes y cobros (ver IMPLEMENTAR.md). Mientras apiBase esté vacío,
     // las páginas de pago y portal muestran un aviso y no se envía ninguna medición.
