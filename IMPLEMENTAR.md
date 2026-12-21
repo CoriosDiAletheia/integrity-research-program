@@ -1,0 +1,149 @@
+# Cómo poner en marcha el sistema de clientes y cobros
+
+Pasos en orden. Lo marcado con 🔑 solo lo puedes hacer tú. Tiempo aproximado: una tarde.
+Explicación técnica en [`docs/STRIPE.md`](docs/STRIPE.md) y [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md); plantillas en [`plantillas/`](plantillas/README.md).
+
+## Qué hay en esta rama
+| Pieza | Archivo |
+|---|---|
+| Página de pago (tarjeta y OXXO) | `pagar.html` |
+| Confirmación de pago | `pago-recibido.html` |
+| Portal de clientes (avance, entregables, pagos, datos fiscales) | `portal.html` |
+| Panel interno (cotizaciones con ligas de pago, proyectos, métricas) | `admin.html` |
+| Guía de inicio para clientes | `guia-de-inicio.html` |
+| Términos del servicio y Aviso de privacidad (borradores) | `terminos.html`, `aviso-de-privacidad.html` |
+| Servidor (API, Stripe, webhook, correos, medición) | `servidor/` |
+| Contrato, nota de cobro, correos, estrategia, calendario, analítica | `plantillas/` |
+| Enlaces nuevos en el pie de página y medición anónima | `assets/js/main.js` |
+
+Mientras `apiBase` esté vacío en `assets/js/main.js`, las páginas nuevas muestran “se está activando, escríbenos por WhatsApp” y no se mide nada. Así que fusionar esta rama sin configurar nada **no rompe el sitio**.
+
+---
+
+## 0. Antes de todo 🔑
+1. **Stripe → identidad y depósitos:** ✅ ya verificada (revisado el 21 de diciembre): la cuenta puede cobrar y depositar a tu banco.
+2. **Stripe → depósitos automáticos:** hoy están en **manual**, así que el dinero se queda en Stripe hasta que tú pidas el depósito. Si prefieres que llegue solo: Configuración → Depósitos → Diario o Semanal.
+3. **Stripe → datos públicos:** logotipo, colores, teléfono y sitio ✅ ya están. Falta el **correo de soporte** (Configuración → Datos públicos). Aparece en los recibos que reciben tus clientes.
+4. **Abogado:** revisa `plantillas/contrato-prestacion-servicios.html`, `terminos.html` y `aviso-de-privacidad.html`. El domicilio para notificaciones ya está en los términos y el aviso; al publicar, cambia `[FECHA DE PUBLICACIÓN]` en ambos. En el contrato faltan `[DOMICILIO]`, `[RFC]` y el régimen.
+5. **Contador:** confirma régimen, IVA, retenciones y cómo facturar el anticipo (`plantillas/facturacion-cfdi.md`).
+
+## 1. Probar el código en tu PC (opcional, 5 min)
+Necesitas Node.js 22 o más nuevo.
+```bash
+cd servidor
+npm install
+npm test        # 11 pruebas: firmas, webhook, cobro, portal, medición
+```
+
+## 2. Cuenta de Cloudflare (gratis)
+1. Crea la cuenta en dash.cloudflare.com.
+2. En la terminal, dentro de `servidor/`:
+```bash
+npx wrangler login
+```
+
+## 3. Base de datos
+```bash
+npx wrangler d1 create integrity
+```
+Copia el `database_id` que imprime y pégalo en `servidor/wrangler.toml` (línea `database_id`). Luego:
+```bash
+npm run db:remoto
+```
+
+## 4. Llaves secretas 🔑
+Empieza **en modo de prueba** de Stripe (interruptor “Modo de prueba” o un *sandbox*). Las llaves de prueba empiezan con `sk_test_`.
+
+Genera dos claves aleatorias (córrelo dos veces):
+```bash
+node -e "console.log(require('crypto').randomBytes(36).toString('base64url'))"
+```
+Súbelas, cada comando te pide pegar el valor (no aparece en pantalla y no queda en ningún archivo):
+```bash
+npx wrangler secret put STRIPE_SECRET_KEY      # sk_test_… (Stripe → Desarrolladores → Llaves de API)
+npx wrangler secret put SESSION_SECRET         # la primera clave aleatoria
+npx wrangler secret put ADMIN_TOKEN            # la segunda: es la contraseña de admin.html, guárdala en tu gestor de contraseñas
+```
+Nunca pegues estas llaves en un chat ni las subas a GitHub.
+
+## 5. Publicar el servidor
+```bash
+npm run deploy
+```
+Te da una dirección como `https://integrity-api.TU-SUBDOMINIO.workers.dev`. Ábrela con `/api/salud` al final: debe decir `{"ok":true,…}`.
+
+## 6. Webhook de Stripe 🔑
+Stripe → Desarrolladores → Webhooks → **Añadir destino**:
+- URL: `https://integrity-api.TU-SUBDOMINIO.workers.dev/api/stripe/webhook`
+- Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`
+
+Copia el **secreto de firma** (`whsec_…`) y:
+```bash
+npx wrangler secret put STRIPE_WEBHOOK_SECRET
+```
+
+## 7. Ajustes en Stripe
+- **Métodos de pago:** el servidor limita el cobro a tarjeta y OXXO (`METODOS_PAGO` en `wrangler.toml`), pero Stripe solo ofrece los que estén encendidos. Enciende OXXO en Configuración → Métodos de pago, en modo real y en el entorno de prueba.
+- **Recibos:** el servidor le pide a Stripe que mande su recibo al correo del cliente en cada pago, aunque nuestros correos (paso 9) todavía no funcionen. Para la ficha de OXXO, activa en Configuración → Correos “instrucciones de pago” (vouchers).
+- **Comprobantes tipo factura de Stripe** (`FACTURAS_STRIPE`): apagados. Stripe puede cobrar una comisión extra por cada uno y no son CFDI. Actívalos solo si los quieres después de revisar tus tarifas en Stripe.
+- **Portal del cliente** (Configuración → Billing → Portal del cliente): activa historial de facturas y guarda.
+- **Términos en el pago (opcional):** pon la URL de `terminos.html` en Datos públicos y cambia `EXIGIR_TERMINOS = "1"` en `wrangler.toml`.
+
+## 8. Conectar el sitio con el servidor
+En `assets/js/main.js`, dentro de `CONFIG`:
+```js
+apiBase: 'https://integrity-api.TU-SUBDOMINIO.workers.dev',
+```
+Si usas una dirección que no sea `*.workers.dev` ni `api.integrity.com.mx`, agrégala también a `connect-src` en la etiqueta `Content-Security-Policy` de las 7 páginas nuevas.
+
+### Anti-spam del portal (recomendado, gratis)
+Cloudflare → Turnstile → Añadir widget, dominio `coriosdialetheia.github.io`. Pega la llave pública en `turnstileSiteKey` (en `main.js`) y la secreta con:
+```bash
+npx wrangler secret put TURNSTILE_SECRET
+```
+
+## 9. Correos automáticos
+Usan Resend (gratis hasta 3,000 correos al mes y 100 al día) y **necesitan un dominio propio verificado**. Hasta que compres `integrity.com.mx`, el sistema funciona igual pero no manda correos: desde `admin.html` copias la liga de pago y el enlace al portal y los mandas por WhatsApp.
+
+Cuando tengas dominio: crea la cuenta en resend.com, verifica el dominio (te da registros DNS), y:
+```bash
+npx wrangler secret put RESEND_API_KEY
+```
+En `portal.html`, quita `oculto` del formulario de acceso y de su nota; hoy el enlace se pide por WhatsApp. Revisa también los textos de `pago-recibido.html` y `guia-de-inicio.html`.
+Revisa que `EMAIL_FROM` en `wrangler.toml` use ese dominio y vuelve a correr `npm run deploy`.
+
+## 10. Prueba completa en modo de prueba
+1. Abre `admin.html`, entra con tu `ADMIN_TOKEN`.
+2. Crea una cotización con **tu** correo, servicio MIRA, total 1500.
+3. Abre la liga del anticipo, acepta términos y paga con `4242 4242 4242 4242`.
+4. Debes llegar a “Pago confirmado”. En el panel, el pago aparece pagado y el proyecto activo.
+5. Repite con una cotización cuyo correo sea `succeed_immediately@test.com` y elige OXXO.
+6. Genera el enlace al portal desde el panel y ábrelo: ve el proyecto, los pagos y guarda datos fiscales de prueba.
+7. Panel → Métricas: deben aparecer vistas y pagos.
+
+Si algo falla: `npx wrangler tail` muestra en vivo los errores del servidor. Stripe → Webhooks muestra cada entrega y su respuesta.
+
+## 11. Pasar a cobros reales 🔑
+1. Stripe en **modo real**: crea un nuevo webhook con la misma URL y los mismos 4 eventos.
+2. Sube las llaves reales (reemplazan a las de prueba):
+```bash
+npx wrangler secret put STRIPE_SECRET_KEY       # sk_live_…
+npx wrangler secret put STRIPE_WEBHOOK_SECRET   # whsec_… del webhook real
+```
+3. Las cotizaciones de prueba tienen clientes de Stripe de prueba. Antes del primer cliente real, vacía la base: `npx wrangler d1 execute integrity --remote --command "DELETE FROM pagos; DELETE FROM proyectos; DELETE FROM datos_fiscales; DELETE FROM clientes; DELETE FROM accesos_usados; DELETE FROM eventos_stripe; DELETE FROM metricas;"`
+4. Si quieres, haz un pago real pequeño con tu tarjeta y reembólsalo desde Stripe (las comisiones de Stripe no se devuelven).
+
+## 12. Publicar 🔑
+Fusiona el pull request en `main`. GitHub Pages publica en uno o dos minutos. Las páginas de pago, portal y panel no aparecen en buscadores (`noindex`).
+
+---
+
+## Ojo: el repositorio es público
+Todo lo que está en este repositorio se ve en GitHub (las plantillas, la guía y el código del servidor; ninguna llave). Además, al publicar, GitHub Pages también sirve esos archivos como páginas. No hay nada secreto, pero si prefieres que el contrato, el calendario y la analítica no sean públicos, muévelos a un repositorio privado antes de publicar.
+
+## Decisiones pendientes tuyas
+- **WhatsApp del pie de página:** el pie que comparten todas las páginas sigue mostrando +52 624 191 6867, porque acordamos no cambiar contenido existente. Las páginas nuevas usan +52 312 200 7068. Si quieres el nuevo en todo el sitio, cambia `phone`, `phoneHref`, `whatsappNumber` y `whatsapp` en `CONFIG` de `main.js`.
+- **Plazos de la guía de inicio** (respuesta en 1–2 días hábiles, estrategia en 5 días hábiles, dos rondas de ajustes): ajústalos si no son los que quieres prometer.
+- **Política de cancelación** de `terminos.html`: es una propuesta razonable, no algo que hayas decidido.
+- **Dominio propio:** con `integrity.com.mx` puedes mover el servidor a `api.integrity.com.mx` (línea `routes` en `wrangler.toml`) y activar los correos.
+- **Librerías de animación:** GSAP y Lenis están copiadas en `assets/vendor/` (sin CDN, por la CSP). Para actualizarlas: cambia la versión en `package.json`, `npm install --ignore-scripts` y `npm run vendor`. El movimiento de estas páginas vive en `assets/js/clientes-fx.js` y no toca la lógica de cobro.

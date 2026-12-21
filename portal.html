@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es" data-lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-g5F8MWMcFnvH3FOMgcR64dc7oXJfFx2MoLMJcnZuKrQ=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.workers.dev https://api.integrity.com.mx; frame-src https://challenges.cloudflare.com; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Portal de clientes — Integrity Research Program</title>
+  <meta name="description" content="Portal de clientes de Integrity Research Program: avance, entregables, pagos y facturación.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0c100e">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="assets/css/styles.css?v=12">
+  <link rel="stylesheet" href="assets/css/clientes.css?v=2">
+  <script>(function(d){d.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('irp-lang')||'es';if(l!=='en')l='es';d.setAttribute('data-lang',l);d.lang=l}catch(e){}})(document.documentElement)</script>
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/SplitText.min.js" defer></script>
+  <script src="assets/vendor/DrawSVGPlugin.min.js" defer></script>
+  <script src="assets/vendor/lenis.min.js" defer></script>
+  <script src="assets/js/main.js?v=14" defer></script>
+  <script src="assets/js/space.js?v=13" defer></script>
+  <script src="assets/js/word.js?v=13" defer></script>
+  <script src="assets/js/topo.js?v=13" defer></script>
+  <script src="assets/js/clientes.js?v=2" defer></script>
+  <script src="assets/js/clientes-fx.js?v=1" defer></script>
+</head>
+<body class="tone-night" data-page="portal" data-tone="night" data-orbita=".5">
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="site-header" data-site-header></header>
+
+  <main id="main">
+    <section class="cabina cabina--portal" data-portal>
+      <div class="cabina__fondo" aria-hidden="true"><canvas data-topo="soft"></canvas></div>
+      <div class="container">
+        <div class="cabina__grid">
+          <div class="cabina__intro">
+            <p class="eyebrow" data-reveal>Portal de clientes</p>
+            <h1 class="h1 cabina__titulo" data-split>Tu proyecto, <span class="green">al día.</span></h1>
+            <p class="lead solo-entrada" data-reveal style="--d:300ms">Avance, entregables, pagos y datos de facturación en un solo lugar. Entras con un enlace que te mandamos por WhatsApp: sin contraseñas.</p>
+          </div>
+
+          <div>
+            <div class="aviso aviso--alerta oculto" data-sin-api>El portal de clientes se está activando. Mientras tanto, pide el estado de tu proyecto por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a>.</div>
+            <div class="aviso aviso--error oculto" data-error role="alert"></div>
+            <p class="muted cargando oculto" data-cargando><span class="spinner" aria-hidden="true"></span> Abriendo tu portal…</p>
+
+            <!-- Entrada -->
+            <div class="panel stack mt-s oculto" data-entrar>
+              <p class="h2">Entrar</p>
+              <p class="muted">Pídenos tu enlace de acceso por WhatsApp. Dura 72 horas y sirve una sola vez; después, tu sesión queda abierta 7 días en ese dispositivo.</p>
+              <a class="btn btn--primary btn--pago" data-pedir-enlace href="https://wa.me/523122007068?text=Hola%2C%20quiero%20mi%20enlace%20al%20portal%20de%20clientes." target="_blank" rel="noopener">Pedir mi enlace por WhatsApp</a>
+              <!-- Acceso por correo: necesita RESEND_API_KEY y dominio propio (IMPLEMENTAR.md, paso 9).
+                   Al activarlo, quita "oculto" del formulario y de la nota, y ajusta el texto de arriba. -->
+              <form class="form oculto" data-form-acceso novalidate>
+                <div class="field">
+                  <label for="p-email">Correo electrónico</label>
+                  <input id="p-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+                </div>
+                <div data-turnstile></div>
+                <button class="btn btn--primary btn--pago" type="submit">Enviarme el enlace</button>
+              </form>
+              <div class="aviso oculto" data-enviado></div>
+              <p class="note oculto">¿No te llega? Revisa spam o pídenos el enlace por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel del cliente -->
+        <div class="portal__panel oculto" data-panel>
+          <div class="portal__cab">
+            <div>
+              <p class="h3" data-hola></p>
+              <p class="muted" data-cuenta></p>
+            </div>
+            <div class="flex wrap gap-s no-print">
+              <button class="btn btn--ghost btn--sm oculto" type="button" data-facturacion>Métodos de pago y recibos</button>
+              <button class="btn btn--ghost btn--sm" type="button" data-salir>Salir</button>
+            </div>
+          </div>
+
+          <div class="portal__proyectos" data-proyectos></div>
+
+          <div class="panel stack" id="facturacion">
+            <p class="h3">Datos para tu factura (CFDI 4.0)</p>
+            <p class="muted">Cópialos tal como aparecen en tu Constancia de Situación Fiscal. Emitimos el CFDI después de cada pago confirmado.</p>
+            <form class="form stack" data-form-fiscal novalidate>
+              <div class="form-row">
+                <div class="field"><label for="f-rfc">RFC</label><input id="f-rfc" name="rfc" maxlength="13" autocomplete="off" required style="text-transform:uppercase"></div>
+                <div class="field"><label for="f-cp">Código postal fiscal</label><input id="f-cp" name="codigo_postal" maxlength="5" inputmode="numeric" required></div>
+              </div>
+              <div class="field"><label for="f-rs">Nombre o razón social</label><input id="f-rs" name="razon_social" maxlength="254" required style="text-transform:uppercase"></div>
+              <div class="form-row">
+                <div class="field"><label for="f-reg">Régimen fiscal</label>
+                  <select id="f-reg" name="regimen_fiscal" required>
+                    <option value="">Elige…</option>
+                    <option value="601">601 · General de Ley Personas Morales</option>
+                    <option value="603">603 · Personas Morales con Fines no Lucrativos</option>
+                    <option value="605">605 · Sueldos y Salarios</option>
+                    <option value="606">606 · Arrendamiento</option>
+                    <option value="612">612 · Personas Físicas con Actividades Empresariales y Profesionales</option>
+                    <option value="616">616 · Sin obligaciones fiscales</option>
+                    <option value="621">621 · Incorporación Fiscal</option>
+                    <option value="625">625 · Plataformas Tecnológicas</option>
+                    <option value="626">626 · Régimen Simplificado de Confianza (RESICO)</option>
+                  </select></div>
+                <div class="field"><label for="f-uso">Uso del CFDI</label>
+                  <select id="f-uso" name="uso_cfdi" required>
+                    <option value="">Elige…</option>
+                    <option value="G03">G03 · Gastos en general</option>
+                    <option value="G01">G01 · Adquisición de mercancías</option>
+                    <option value="I04">I04 · Equipo de cómputo y accesorios</option>
+                    <option value="D10">D10 · Pagos por servicios educativos (colegiaturas)</option>
+                    <option value="S01">S01 · Sin efectos fiscales</option>
+                    <option value="CP01">CP01 · Pagos</option>
+                  </select></div>
+              </div>
+              <div class="field"><label for="f-cf">Correo para recibir la factura (opcional)</label><input id="f-cf" name="correo_factura" type="email" inputmode="email"></div>
+              <button class="btn btn--primary" type="submit">Guardar datos fiscales</button>
+              <div class="aviso oculto" data-fiscal-ok role="status">Listo, guardamos tus datos fiscales.</div>
+            </form>
+          </div>
+
+          <p class="note">Tu sesión dura 7 días en este navegador. Para cualquier cambio de alcance o fechas, escríbenos por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer data-tone="night"></footer>
+</body>
+</html>
