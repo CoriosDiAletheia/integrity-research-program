@@ -1,0 +1,19 @@
+# Cabeceras de seguridad para Cloudflare Pages (GitHub Pages ignora este archivo).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+/admin.html
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+/portal.html
+  X-Robots-Tag: noindex, nofollow
+/pagar.html
+  X-Robots-Tag: noindex, nofollow
+/pago-recibido.html
+  X-Robots-Tag: noindex, nofollow
+/servidor/*
+  X-Robots-Tag: noindex

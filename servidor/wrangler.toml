@@ -1,0 +1,40 @@
+# Configuración del Worker de Integrity Research Program.
+# AQUÍ NO VA NINGUNA LLAVE. Las llaves se suben con `npx wrangler secret put NOMBRE`
+# (ver IMPLEMENTAR.md). Este archivo sí se puede subir a GitHub.
+
+name = "integrity-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Ruta propia cuando tengas dominio (descomenta y ajusta):
+# routes = [{ pattern = "api.integrity.com.mx", custom_domain = true }]
+
+[vars]
+# Dirección pública del sitio, sin diagonal final. Solo esta dirección puede llamar a la API (CORS).
+SITE_URL = "https://coriosdialetheia.github.io/integrity-research-program"
+SITE_ORIGIN = "https://coriosdialetheia.github.io"
+# Correo que recibe los avisos internos (pagos recibidos).
+ADMIN_EMAIL = "integrity.innovate@gmail.com"
+# Remitente de los correos a clientes. Necesita dominio verificado en Resend.
+EMAIL_FROM = "Integrity Research Program <hola@integrity.com.mx>"
+WHATSAPP = "523122007068"
+# Días que dura una ficha OXXO (1 a 7).
+OXXO_DIAS = "3"
+# "1" para exigir que el cliente acepte los términos en Stripe Checkout
+# (antes hay que poner la URL de términos en el panel de Stripe: Configuración > Datos públicos).
+EXIGIR_TERMINOS = "0"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "integrity"
+database_id = "PEGA-AQUI-EL-ID-QUE-TE-DA-wrangler-d1-create"
+
+# Límite de peticiones por IP para login y pagos (evita abuso).
+[[ratelimits]]
+name = "LIMITE"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
+[observability]
+enabled = true

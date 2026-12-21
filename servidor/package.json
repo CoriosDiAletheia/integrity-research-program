@@ -1,0 +1,24 @@
+{
+  "name": "integrity-servidor",
+  "private": true,
+  "version": "1.0.0",
+  "description": "API de cobros, portal de clientes y medición de Integrity Research Program (Cloudflare Worker + D1 + Stripe).",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 execute integrity --local --file=./schema.sql",
+    "db:remoto": "wrangler d1 execute integrity --remote --file=./schema.sql",
+    "test": "node --test --no-warnings test/*.test.js"
+  },
+  "dependencies": {
+    "stripe": "23.4.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

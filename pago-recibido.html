@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es" data-lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-g5F8MWMcFnvH3FOMgcR64dc7oXJfFx2MoLMJcnZuKrQ=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.workers.dev https://api.integrity.com.mx; frame-src https://challenges.cloudflare.com; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Pago recibido — Integrity Research Program</title>
+  <meta name="description" content="Confirmación de pago de Integrity Research Program.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f5f3ee">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="assets/css/styles.css?v=12">
+  <link rel="stylesheet" href="assets/css/clientes.css?v=1">
+  <script>(function(d){d.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('irp-lang')||'es';if(l!=='en')l='es';d.setAttribute('data-lang',l);d.lang=l}catch(e){}})(document.documentElement)</script>
+  <script src="assets/js/main.js?v=13" defer></script>
+  <script src="assets/js/clientes.js?v=1" defer></script>
+</head>
+<body data-page="pago-recibido">
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="site-header" data-site-header></header>
+
+  <main id="main">
+    <section class="page-hero" data-tone="night">
+      <div class="container page-hero__grid">
+        <div>
+          <p class="eyebrow">Confirmación</p>
+          <h1 class="h1 page-hero__title mt-m">Gracias por tu confianza.</h1>
+        </div>
+        <div class="page-hero__aside">
+          <p class="lead">Estamos confirmando tu pago con Stripe. Esto toma unos segundos.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" data-tone="paper">
+      <div class="container">
+        <div class="panel panel--narrow stack" data-recibido>
+          <div class="aviso aviso--alerta oculto" data-sin-api>
+            Los pagos en línea se están activando. Mientras tanto, escríbenos por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp (+52 312 200 7068)</a> y te damos los datos para transferencia.
+          </div>
+          <div class="aviso aviso--error oculto" data-error role="alert"></div>
+          <p class="muted" data-cargando><span class="spinner" aria-hidden="true"></span> Confirmando…</p>
+
+          <div class="stack oculto" data-ok>
+            <span class="pill pill--ok">Pago confirmado</span>
+            <p class="h3"><span data-concepto></span> · <span data-monto></span></p>
+            <p class="mono muted" data-codigo></p>
+            <p>Te enviamos un correo con tu comprobante y los siguientes pasos. Si es tu anticipo, también recibirás tu acceso al portal de clientes.</p>
+            <div class="flex wrap gap-s">
+              <a class="btn btn--primary oculto" data-comprobante href="#" target="_blank" rel="noopener">Ver comprobante</a>
+              <a class="btn btn--ghost" href="guia-de-inicio.html">Qué sigue: guía de inicio</a>
+              <a class="btn btn--ghost" href="portal.html">Portal de clientes</a>
+            </div>
+            <p class="note">El comprobante de Stripe no es una factura fiscal (CFDI). Si necesitas CFDI, captura tus datos fiscales en el portal.</p>
+          </div>
+
+          <div class="stack oculto" data-oxxo>
+            <span class="pill pill--espera">Ficha OXXO generada</span>
+            <p>Paga en cualquier OXXO con la ficha antes de su fecha límite. Confirmamos el pago el siguiente día hábil y te avisamos por correo.</p>
+            <a class="btn btn--primary" data-ficha href="#" target="_blank" rel="noopener">Ver ficha de pago</a>
+          </div>
+
+          <div class="stack oculto" data-pendiente>
+            <span class="pill pill--espera">En proceso</span>
+            <p>Stripe todavía no nos confirma el pago. No vuelvas a pagar: en cuanto se confirme te llega un correo. Si en una hora no recibes nada, escríbenos por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer data-tone="night"></footer>
+</body>
+</html>

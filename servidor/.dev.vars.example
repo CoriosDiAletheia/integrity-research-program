@@ -1,0 +1,17 @@
+# Copia este archivo como .dev.vars SOLO en tu PC para pruebas locales (`npm run dev`).
+# .dev.vars está en .gitignore: nunca lo subas.
+# En producción cada valor se sube con: npx wrangler secret put NOMBRE
+
+# Stripe: usa llaves de PRUEBA (sk_test_...) mientras pruebas.
+STRIPE_SECRET_KEY=sk_test_xxx
+# Secreto de firma del webhook (whsec_...). Con Stripe CLI: `stripe listen` te lo imprime.
+STRIPE_WEBHOOK_SECRET=whsec_xxx
+# Secreto largo y aleatorio para firmar enlaces de acceso al portal.
+# Genera uno con: node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+SESSION_SECRET=cambia-esto-por-un-valor-aleatorio-largo
+# Contraseña larga para el panel admin.html (genérala igual que la de arriba).
+ADMIN_TOKEN=cambia-esto-tambien
+# Resend (correos). Opcional: sin esta llave no se mandan correos y el panel te da el enlace para mandarlo por WhatsApp.
+RESEND_API_KEY=re_xxx
+# Cloudflare Turnstile (anti-spam). Llave de prueba que siempre pasa:
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA

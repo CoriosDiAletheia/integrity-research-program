@@ -1,0 +1,142 @@
+# Cómo poner en marcha el sistema de clientes y cobros
+
+Pasos en orden. Lo marcado con 🔑 solo lo puedes hacer tú. Tiempo aproximado: una tarde.
+Explicación técnica en [`docs/STRIPE.md`](docs/STRIPE.md) y [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md); plantillas en [`plantillas/`](plantillas/README.md).
+
+## Qué hay en esta rama
+| Pieza | Archivo |
+|---|---|
+| Página de pago (tarjeta, OXXO, Link) | `pagar.html` |
+| Confirmación de pago | `pago-recibido.html` |
+| Portal de clientes (avance, entregables, pagos, datos fiscales) | `portal.html` |
+| Panel interno (cotizaciones con ligas de pago, proyectos, métricas) | `admin.html` |
+| Guía de inicio para clientes | `guia-de-inicio.html` |
+| Términos del servicio y Aviso de privacidad (borradores) | `terminos.html`, `aviso-de-privacidad.html` |
+| Servidor (API, Stripe, webhook, correos, medición) | `servidor/` |
+| Contrato, nota de cobro, correos, estrategia, calendario, analítica | `plantillas/` |
+| Enlaces nuevos en el pie de página y medición anónima | `assets/js/main.js` |
+
+Mientras `apiBase` esté vacío en `assets/js/main.js`, las páginas nuevas muestran “se está activando, escríbenos por WhatsApp” y no se mide nada. Así que fusionar esta rama sin configurar nada **no rompe el sitio**.
+
+---
+
+## 0. Antes de todo 🔑
+1. **Stripe → verificación de identidad.** Tu cuenta tiene los depósitos desactivados hasta que Stripe verifique tu identificación. Sin esto puedes cobrar, pero el dinero no llega a tu banco. Dashboard → aviso amarillo de “Información requerida”.
+2. **Stripe → datos públicos:** correo de soporte, teléfono (+52 312 200 7068), sitio web, logotipo y color `#1f4b35` (Configuración → Datos públicos y Configuración → Marca).
+3. **Abogado:** revisa `plantillas/contrato-prestacion-servicios.html`, `terminos.html` y `aviso-de-privacidad.html`. Completa `[DOMICILIO]`, `[RFC]` y `[FECHA DE PUBLICACIÓN]` (búscalos con Ctrl+F).
+4. **Contador:** confirma régimen, IVA, retenciones y cómo facturar el anticipo (`plantillas/facturacion-cfdi.md`).
+
+## 1. Probar el código en tu PC (opcional, 5 min)
+Necesitas Node.js 22 o más nuevo.
+```bash
+cd servidor
+npm install
+npm test        # 7 pruebas: firmas, webhook, cobro, portal, medición
+```
+
+## 2. Cuenta de Cloudflare (gratis)
+1. Crea la cuenta en dash.cloudflare.com.
+2. En la terminal, dentro de `servidor/`:
+```bash
+npx wrangler login
+```
+
+## 3. Base de datos
+```bash
+npx wrangler d1 create integrity
+```
+Copia el `database_id` que imprime y pégalo en `servidor/wrangler.toml` (línea `database_id`). Luego:
+```bash
+npm run db:remoto
+```
+
+## 4. Llaves secretas 🔑
+Empieza **en modo de prueba** de Stripe (interruptor “Modo de prueba” o un *sandbox*). Las llaves de prueba empiezan con `sk_test_`.
+
+Genera dos claves aleatorias (córrelo dos veces):
+```bash
+node -e "console.log(require('crypto').randomBytes(36).toString('base64url'))"
+```
+Súbelas, cada comando te pide pegar el valor (no aparece en pantalla y no queda en ningún archivo):
+```bash
+npx wrangler secret put STRIPE_SECRET_KEY      # sk_test_… (Stripe → Desarrolladores → Llaves de API)
+npx wrangler secret put SESSION_SECRET         # la primera clave aleatoria
+npx wrangler secret put ADMIN_TOKEN            # la segunda: es la contraseña de admin.html, guárdala en tu gestor de contraseñas
+```
+Nunca pegues estas llaves en un chat ni las subas a GitHub.
+
+## 5. Publicar el servidor
+```bash
+npm run deploy
+```
+Te da una dirección como `https://integrity-api.TU-SUBDOMINIO.workers.dev`. Ábrela con `/api/salud` al final: debe decir `{"ok":true,…}`.
+
+## 6. Webhook de Stripe 🔑
+Stripe → Desarrolladores → Webhooks → **Añadir destino**:
+- URL: `https://integrity-api.TU-SUBDOMINIO.workers.dev/api/stripe/webhook`
+- Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`
+
+Copia el **secreto de firma** (`whsec_…`) y:
+```bash
+npx wrangler secret put STRIPE_WEBHOOK_SECRET
+```
+
+## 7. Ajustes en Stripe
+- **Métodos de pago:** tarjeta, OXXO y Link activados (ya lo están).
+- **Correos a clientes** (Configuración → Correos): activa recibos de pagos exitosos e instrucciones de pago de OXXO.
+- **Portal del cliente** (Configuración → Billing → Portal del cliente): activa historial de facturas y guarda.
+- **Términos en el pago (opcional):** pon la URL de `terminos.html` en Datos públicos y cambia `EXIGIR_TERMINOS = "1"` en `wrangler.toml`.
+
+## 8. Conectar el sitio con el servidor
+En `assets/js/main.js`, dentro de `CONFIG`:
+```js
+apiBase: 'https://integrity-api.TU-SUBDOMINIO.workers.dev',
+```
+Si usas una dirección que no sea `*.workers.dev` ni `api.integrity.com.mx`, agrégala también a `connect-src` en la etiqueta `Content-Security-Policy` de las 7 páginas nuevas.
+
+### Anti-spam del portal (recomendado, gratis)
+Cloudflare → Turnstile → Añadir widget, dominio `coriosdialetheia.github.io`. Pega la llave pública en `turnstileSiteKey` (en `main.js`) y la secreta con:
+```bash
+npx wrangler secret put TURNSTILE_SECRET
+```
+
+## 9. Correos automáticos
+Usan Resend (gratis hasta 3,000 correos al mes y 100 al día) y **necesitan un dominio propio verificado**. Hasta que compres `integrity.com.mx`, el sistema funciona igual pero no manda correos: desde `admin.html` copias la liga de pago y el enlace al portal y los mandas por WhatsApp.
+
+Cuando tengas dominio: crea la cuenta en resend.com, verifica el dominio (te da registros DNS), y:
+```bash
+npx wrangler secret put RESEND_API_KEY
+```
+Revisa que `EMAIL_FROM` en `wrangler.toml` use ese dominio y vuelve a correr `npm run deploy`.
+
+## 10. Prueba completa en modo de prueba
+1. Abre `admin.html`, entra con tu `ADMIN_TOKEN`.
+2. Crea una cotización con **tu** correo, servicio MIRA, total 1500.
+3. Abre la liga del anticipo, acepta términos y paga con `4242 4242 4242 4242`.
+4. Debes llegar a “Pago confirmado”. En el panel, el pago aparece pagado y el proyecto activo.
+5. Repite con una cotización cuyo correo sea `succeed_immediately@test.com` y elige OXXO.
+6. Genera el enlace al portal desde el panel y ábrelo: ve el proyecto, los pagos y guarda datos fiscales de prueba.
+7. Panel → Métricas: deben aparecer vistas y pagos.
+
+Si algo falla: `npx wrangler tail` muestra en vivo los errores del servidor. Stripe → Webhooks muestra cada entrega y su respuesta.
+
+## 11. Pasar a cobros reales 🔑
+1. Stripe en **modo real**: crea un nuevo webhook con la misma URL y los mismos 4 eventos.
+2. Sube las llaves reales (reemplazan a las de prueba):
+```bash
+npx wrangler secret put STRIPE_SECRET_KEY       # sk_live_…
+npx wrangler secret put STRIPE_WEBHOOK_SECRET   # whsec_… del webhook real
+```
+3. Las cotizaciones de prueba tienen clientes de Stripe de prueba. Antes del primer cliente real, vacía la base: `npx wrangler d1 execute integrity --remote --command "DELETE FROM pagos; DELETE FROM proyectos; DELETE FROM datos_fiscales; DELETE FROM clientes; DELETE FROM accesos_usados; DELETE FROM eventos_stripe; DELETE FROM metricas;"`
+4. Si quieres, haz un pago real pequeño con tu tarjeta y reembólsalo desde Stripe (las comisiones de Stripe no se devuelven).
+
+## 12. Publicar 🔑
+Fusiona el pull request en `main`. GitHub Pages publica en uno o dos minutos. Las páginas de pago, portal y panel no aparecen en buscadores (`noindex`).
+
+---
+
+## Decisiones pendientes tuyas
+- **WhatsApp del pie de página:** el pie que comparten todas las páginas sigue mostrando +52 624 191 6867, porque acordamos no cambiar contenido existente. Las páginas nuevas usan +52 312 200 7068. Si quieres el nuevo en todo el sitio, cambia `phone`, `phoneHref`, `whatsappNumber` y `whatsapp` en `CONFIG` de `main.js`.
+- **Plazos de la guía de inicio** (respuesta en 1–2 días hábiles, estrategia en 5 días hábiles, dos rondas de ajustes): ajústalos si no son los que quieres prometer.
+- **Política de cancelación** de `terminos.html`: es una propuesta razonable, no algo que hayas decidido.
+- **Dominio propio:** con `integrity.com.mx` puedes mover el servidor a `api.integrity.com.mx` (línea `routes` en `wrangler.toml`) y activar los correos.

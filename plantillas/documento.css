@@ -1,0 +1,29 @@
+/* Estilo de documentos imprimibles (contrato, nota de cobro). Imprimir con Ctrl+P → "Guardar como PDF". */
+:root { --ink:#101210; --muted:#5b6058; --line:rgba(16,18,16,.18); --green:#1f4b35; --paper:#fff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #ece9e1; color: var(--ink); font: 15px/1.6 Inter, system-ui, sans-serif; }
+.hoja { max-width: 820px; margin: 32px auto; background: var(--paper); padding: 56px 64px; box-shadow: 0 2px 24px rgba(0,0,0,.08); }
+.membrete { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--ink); padding-bottom: 14px; margin-bottom: 28px; gap: 24px; }
+.marca { font-family: "Big Shoulders Display", sans-serif; font-weight: 600; font-size: 28px; letter-spacing: .04em; line-height: 1; }
+.marca small { display: block; font-family: "IBM Plex Mono", monospace; font-size: 10px; letter-spacing: .3em; color: var(--muted); margin-top: 4px; }
+.mono { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--muted); }
+h1 { font-family: "Big Shoulders Display", sans-serif; font-size: 30px; line-height: 1.1; margin: 0 0 6px; }
+h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; margin: 26px 0 8px; color: var(--green); }
+p, li { margin: 0 0 8px; } ol, ul { padding-left: 22px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: "IBM Plex Mono", monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 500; }
+td.num, th.num { text-align: right; font-family: "IBM Plex Mono", monospace; white-space: nowrap; }
+.total td { font-weight: 600; border-bottom: 2px solid var(--ink); }
+.campo { background: #fff6d6; padding: 0 4px; border-radius: 2px; }
+.aviso-borrador { background: #fff6d6; border: 1px solid #e3cf8a; padding: 12px 16px; margin-bottom: 24px; font-size: 13px; }
+.firmas { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 56px; }
+.firma { border-top: 1px solid var(--ink); padding-top: 8px; font-size: 13px; }
+.casilla { display: inline-block; width: 13px; height: 13px; border: 1.5px solid var(--ink); margin-right: 8px; vertical-align: -2px; }
+.pie { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 12px; color: var(--muted); }
+@media print {
+  body { background: none; } .hoja { margin: 0; box-shadow: none; padding: 0; max-width: none; }
+  .aviso-borrador, .no-print { display: none; } .campo { background: none; }
+  @page { size: letter; margin: 18mm 18mm 20mm; }
+}
+@media (max-width: 700px) { .hoja { padding: 28px 22px; margin: 0; } .firmas { grid-template-columns: 1fr; } }

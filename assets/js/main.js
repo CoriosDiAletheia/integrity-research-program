@@ -15,7 +15,12 @@
     // Gmail en la web: funciona dentro de vistas incrustadas, donde mailto: suele fallar
     emailHref: 'https://mail.google.com/mail/?view=cm&fs=1&to=integrity.innovate@gmail.com',
     whatsapp: 'https://wa.me/526241916867?text=' + encodeURIComponent('Hola, Integrity Research Program. Me gustaría más información.'),
-    city: 'Colima, México'
+    city: 'Colima, México',
+    // Sistema de clientes y cobros (ver IMPLEMENTAR.md). Mientras apiBase esté vacío,
+    // las páginas de pago y portal muestran un aviso y no se envía ninguna medición.
+    apiBase: '',                                   // p. ej. 'https://integrity-api.TU-SUBDOMINIO.workers.dev'
+    turnstileSiteKey: '',                          // llave pública de Cloudflare Turnstile (anti-spam)
+    whatsappClientes: '523122007068'               // WhatsApp para pagos y portal (contenido nuevo)
   };
   window.IRP_CONFIG = CONFIG;
 
@@ -151,6 +156,7 @@
         <div class="footer-bottom muted">
           <span>© ${year} Integrity Research Program · ${t('Uniendo mentes, conectando saberes, expandiendo horizontes.', 'Uniting minds, connecting knowledge, expanding horizons.')}</span>
           <span>${t('Fotografías: Unsplash (uso no comercial) y NASA', 'Photography: Unsplash (non-commercial use) and NASA')}</span>
+          <span class="footer-legal"><a href="portal.html">${t('Portal de clientes', 'Client portal')}</a> · <a href="guia-de-inicio.html">${t('Guía de inicio', 'Onboarding guide')}</a> · <a href="terminos.html">${t('Términos', 'Terms')}</a> · <a href="aviso-de-privacidad.html">${t('Aviso de privacidad', 'Privacy notice')}</a></span>
         </div>
       </div>`;
   }
@@ -436,4 +442,29 @@
   bindScrollLoop();
 
   window.IRP = { onScrollFrame, splitWords, reduceMotion, canHover, t };
+
+  /* ---------- Medición anónima (sin cookies ni datos personales) ----------
+     Cuenta vistas y clics de contacto en el servidor propio (Cloudflare Worker).
+     Solo se activa cuando CONFIG.apiBase tiene valor. */
+  (function medir() {
+    if (!CONFIG.apiBase || !navigator.sendBeacon) return;
+    if (navigator.doNotTrack === '1' || window.globalPrivacyControl) return;
+    const enviar = (e) => {
+      try {
+        const p = location.pathname.split('/').pop() || 'index.html';
+        navigator.sendBeacon(CONFIG.apiBase + '/api/e', new Blob([JSON.stringify({ e, p: '/' + p })], { type: 'text/plain' }));
+      } catch (_) { /* nunca romper la página por una métrica */ }
+    };
+    window.IRP_MEDIR = enviar;
+    enviar('vista');
+    document.addEventListener('click', (ev) => {
+      const a = ev.target.closest && ev.target.closest('a, button');
+      if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (href.includes('wa.me/')) enviar('clic_whatsapp');
+      else if (href.startsWith('mailto:') || href.includes('mail.google.com')) enviar('clic_correo');
+      else if (/servicios\.html#/.test(href)) enviar('clic_servicio');
+      else if (/contacto\.html/.test(href)) enviar('clic_diagnostico');
+    }, { capture: true, passive: true });
+  })();
 })();
