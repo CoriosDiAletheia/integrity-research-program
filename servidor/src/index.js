@@ -476,8 +476,10 @@ async function exigirAdmin(env, request) {
 
 async function adminListar(env) {
   const { results } = await env.DB.prepare(`
-    SELECT p.*, c.nombre AS cliente_nombre, c.email AS cliente_email, c.organizacion AS cliente_org
-    FROM proyectos p JOIN clientes c ON c.id = p.cliente_id ORDER BY p.creado DESC LIMIT 200`).all();
+    SELECT p.*, c.nombre AS cliente_nombre, c.email AS cliente_email, c.organizacion AS cliente_org, c.telefono AS cliente_tel,
+      df.rfc AS fiscal_rfc, df.razon_social AS fiscal_razon, df.regimen_fiscal AS fiscal_regimen, df.codigo_postal AS fiscal_cp
+    FROM proyectos p JOIN clientes c ON c.id = p.cliente_id LEFT JOIN datos_fiscales df ON df.cliente_id = c.id
+    ORDER BY p.creado DESC LIMIT 200`).all();
   const salida = [];
   for (const p of results) {
     const { results: pagos } = await env.DB.prepare('SELECT * FROM pagos WHERE proyecto_id = ? ORDER BY orden').bind(p.id).all();

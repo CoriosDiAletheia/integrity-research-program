@@ -186,6 +186,9 @@ test('portal: enlace de un solo uso, sesión, datos del cliente y datos fiscales
   assert.equal(mal.status, 400);
   const bien = await manejar(req('/api/portal/datos-fiscales', { metodo: 'POST', token: sesion, body: { rfc: 'PEPA800101AB1', razon_social: 'Ana Pérez', regimen_fiscal: '612', codigo_postal: '28000', uso_cfdi: 'G03' } }), env, null, { stripe });
   assert.equal(bien.status, 200);
+  const lista = await (await manejar(req('/api/admin/proyectos', { token: env.ADMIN_TOKEN }), env, null, { stripe })).json();
+  assert.equal(lista.proyectos[0].fiscal_rfc, 'PEPA800101AB1', 'el panel recibe el RFC para los documentos');
+  assert.equal(lista.proyectos[0].fiscal_razon, 'ANA PÉREZ');
 
   const acceso = await (await manejar(req('/api/portal/acceso', { metodo: 'POST', body: { email: 'nadie@ejemplo.test' } }), env, null, { stripe })).json();
   assert.equal(acceso.ok, true, 'misma respuesta aunque el correo no exista');

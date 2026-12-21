@@ -72,11 +72,12 @@
     tab('nuevo');
   }
 
-  function tab(nombre) {
+  function tab(nombre, idDoc) {
     $$('[data-vista]', raiz).forEach(v => mostrar(v, v.dataset.vista === nombre));
     $$('[data-tab]', raiz).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === nombre)));
     if (nombre === 'proyectos') cargarProyectos();
     if (nombre === 'metricas') cargarMetricas(30);
+    if (nombre === 'documentos') cargarDocs(idDoc);
   }
 
   /* ---------- Nueva cotización ---------- */
@@ -180,6 +181,7 @@
         pill(ESTADO_TXT[p.estado] || [p.estado, ''])
       ]),
       el('div', { class: 'tabla-scroll' }, pagos),
+      el('div', { class: 'flex wrap gap-s' }, [el('button', { class: 'copy-btn mono', type: 'button', text: 'Contrato y notas', onclick: () => tab('documentos', p.id) })]),
       el('details', {}, [el('summary', { text: 'Editar estado, avance y entregables' }), form])
     ]);
   }
@@ -203,6 +205,167 @@
       mostrar(box);
     } catch (e) { error(e.message); }
   });
+
+  /* ---------- Documentos (contrato, cotización, nota de cobro) ---------- */
+  const SERVICIO_TXT = { mira: 'Microensayo MIRA', ibe: 'Investigación bajo encargo', prototipado: 'Diseño y prototipado', datos: 'Análisis de datos avanzado', web: 'Desarrollo web', campo: 'Exploración técnica de campo', consultoria: 'Consultoría científica' };
+  const PUB_LETRA = { coautoria: 'A', anonimizado: 'B', no_publicar: 'C' };
+  const MIS_DATOS = 'irp-prestador';
+  const fDoc = $('[data-form-doc]', raiz);
+  let docsProyectos = [];
+  const dinero = (c) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(c / 100);
+  const aCentavos = (s) => { const t = String(s ?? '').replace(/[$,\s]|MXN/gi, ''); if (!t) return NaN; const n = Number(t); return Number.isFinite(n) ? Math.round(n * 100) : NaN; };
+  const sinCentavos = (c) => String(c / 100);
+  const hoyISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const campoDoc = (n) => fDoc.elements[n];
+  const valDoc = (n) => (campoDoc(n)?.value || '').trim();
+  const ponerDoc = (n, v) => { if (campoDoc(n)) campoDoc(n).value = v == null ? '' : String(v); };
+
+  // Mis datos: se guardan en este navegador para no capturarlos cada vez.
+  try {
+    const mios = JSON.parse(localStorage.getItem(MIS_DATOS) || '{}');
+    for (const [k, v] of Object.entries(mios)) if (campoDoc(k)?.hasAttribute('data-mio') && v) ponerDoc(k, v);
+  } catch (_) { /* nada */ }
+  $$('[data-mio]', fDoc).forEach(i => i.addEventListener('change', () => {
+    const mios = Object.fromEntries($$('[data-mio]', fDoc).map(x => [x.name, x.value.trim()]));
+    try { localStorage.setItem(MIS_DATOS, JSON.stringify(mios)); } catch (_) { /* nada */ }
+  }));
+  // Limpia documentos que nunca se abrieron (más de un día).
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('irp-doc:')) { const v = JSON.parse(localStorage.getItem(k) || '{}'); if (!v.creado || Date.now() - v.creado > 864e5) localStorage.removeItem(k); }
+    }
+  } catch (_) { /* nada */ }
+  ponerDoc('fecha', hoyISO());
+
+  function cuandoPago(i, n) {
+    if (i === 0) return 'a la firma, para iniciar';
+    if (i === n - 1) return 'a la entrega de resultados, antes de liberar los archivos finales';
+    return 'según el calendario del Anexo B';
+  }
+
+  function llenarDesdeProyecto(p) {
+    if (!p) return;
+    const moral = p.fiscal_rfc ? p.fiscal_rfc.length === 12 : Boolean(p.cliente_org);
+    ponerDoc('codigo', p.codigo);
+    ponerDoc('cliente_nombre', p.fiscal_razon || p.cliente_org || p.cliente_nombre);
+    ponerDoc('cliente_tipo', moral ? 'moral' : 'fisica');
+    ponerDoc('cliente_representante', moral ? p.cliente_nombre : '');
+    ponerDoc('cliente_rfc', p.fiscal_rfc || '');
+    ponerDoc('cliente_domicilio', p.fiscal_cp ? 'C.P. ' + p.fiscal_cp : '');
+    ponerDoc('cliente_correo', p.cliente_email);
+    ponerDoc('cliente_tel', p.cliente_tel || '');
+    ponerDoc('servicio', SERVICIO_TXT[p.servicio] || p.servicio);
+    ponerDoc('titulo', p.titulo);
+    ponerDoc('total', sinCentavos(p.total_centavos));
+    ponerDoc('pagos', p.pagos.map((x, i) => x.concepto + ' | ' + sinCentavos(x.monto_centavos) + ' | ' + cuandoPago(i, p.pagos.length)).join('\n'));
+    ponerDoc('conceptos', (SERVICIO_TXT[p.servicio] || p.servicio) + ': ' + p.titulo + ' | 1 | ' + sinCentavos(p.total_centavos));
+    let ent = [];
+    try { ent = JSON.parse(p.entregables || '[]').map(e => e.nombre).filter(Boolean); } catch (_) { /* nada */ }
+    ponerDoc('entregables', (ent.length ? ent : ['Reporte técnico en PDF con métodos, resultados y recomendaciones', 'Datos y figuras del análisis']).join('\n'));
+    ponerDoc('publicacion', PUB_LETRA[p.publicacion] || '');
+  }
+
+  async function cargarDocs(idElegido) {
+    const sel = campoDoc('proyecto');
+    try {
+      const r = await api('/api/admin/proyectos');
+      docsProyectos = r.proyectos;
+      const actual = idElegido || sel.value;
+      sel.replaceChildren(el('option', { value: '', text: 'Sin proyecto: llenar a mano' }),
+        ...docsProyectos.map(p => el('option', { value: p.id, text: p.codigo + ' · ' + p.titulo + ' · ' + p.cliente_nombre })));
+      if (actual && docsProyectos.some(p => p.id === actual)) { sel.value = actual; if (idElegido) llenarDesdeProyecto(docsProyectos.find(p => p.id === actual)); }
+    } catch (e) { error(e.message); }
+  }
+  campoDoc('proyecto').addEventListener('change', (ev) => llenarDesdeProyecto(docsProyectos.find(p => p.id === ev.currentTarget.value)));
+
+  const lineas = (n) => valDoc(n).split('\n').map(l => l.trim()).filter(Boolean).map(l => l.split('|').map(s => s.trim()));
+
+  function armarDocumento(tipo) {
+    const avisos = [];
+    const total = aCentavos(valDoc('total'));
+    const pagos = lineas('pagos').map(([concepto, monto, cuando], i, todos) => ({ concepto: concepto || 'Pago ' + (i + 1), monto: aCentavos(monto), cuando: cuando || cuandoPago(i, todos.length) }));
+    if (pagos.some(x => !(x.monto > 0))) avisos.push('Revisa los montos de los pagos (formato: concepto | monto | cuándo).');
+    else if (total > 0 && pagos.length && pagos.reduce((a, x) => a + x.monto, 0) !== total) avisos.push('Los pagos suman ' + dinero(pagos.reduce((a, x) => a + x.monto, 0)) + ' y el total es ' + dinero(total) + '.');
+    const conceptos = lineas('conceptos').map(([concepto, cant, precio]) => {
+      const c = Number(String(cant || '1').replace(',', '.')); const p = aCentavos(precio);
+      return { concepto: concepto || '', cant: c > 0 ? c : 1, precio: p };
+    });
+    if (conceptos.some(x => !(x.precio >= 0))) avisos.push('Revisa los precios de los conceptos (formato: concepto | cantidad | precio).');
+    const sumaConceptos = conceptos.reduce((a, x) => a + Math.round(x.cant * x.precio), 0);
+    if (tipo !== 'contrato' && conceptos.length && total > 0 && sumaConceptos !== total) avisos.push('Los conceptos suman ' + dinero(sumaConceptos) + ' y el total es ' + dinero(total) + '.');
+    const totalDoc = tipo === 'contrato' ? total : (conceptos.length ? sumaConceptos : total);
+    if (!(totalDoc > 0)) avisos.push('Falta el total.');
+
+    const proyecto = docsProyectos.find(p => p.id === valDoc('proyecto'));
+    const conIva = valDoc('iva') === 'incluido';
+    const retenciones = aCentavos(valDoc('retenciones')) || 0;
+    const subtotal = conIva ? Math.round(totalDoc / 1.16) : totalDoc;
+    const fecha = valDoc('fecha') ? new Date(valDoc('fecha') + 'T12:00:00') : new Date();
+    const moral = valDoc('cliente_tipo') === 'moral';
+    const representante = moral ? valDoc('cliente_representante') : '';
+    const banco = valDoc('banco'), clabe = valDoc('clabe').replace(/\s/g, '');
+    if (clabe && !/^\d{18}$/.test(clabe)) avisos.push('La CLABE debe tener 18 dígitos.');
+    const pend = (proyecto?.pagos || []).filter(x => ['pendiente', 'fallido'].includes(x.estado) && x.liga);
+    const nombres = { contrato: 'Contrato', cotizacion: 'Cotización', nota: 'Nota de cobro' };
+    const codigo = valDoc('codigo');
+    const pub = valDoc('publicacion');
+
+    const d = {
+      creado: Date.now(),
+      titulo_doc: nombres[tipo] + (codigo ? ' ' + codigo : '') + ' — Integrity Research Program',
+      doc_titulo: nombres[tipo], es_cotizacion: tipo === 'cotizacion',
+      folio: codigo, codigo, cotizacion_folio: codigo,
+      fecha_larga: fecha.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }),
+      fecha_corta: fecha.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+      lugar: valDoc('lugar'),
+      prestador_nombre: valDoc('prestador_nombre'), prestador_rfc: valDoc('prestador_rfc').toUpperCase(),
+      prestador_regimen: valDoc('prestador_regimen'), prestador_domicilio: valDoc('prestador_domicilio'),
+      prestador_correo: valDoc('prestador_correo'),
+      cliente_nombre: valDoc('cliente_nombre'), cliente_representante: representante,
+      cliente_tipo_txt: moral ? 'ser una sociedad constituida conforme a las leyes mexicanas' : 'ser persona física mayor de edad',
+      cliente_rfc: valDoc('cliente_rfc').toUpperCase(), cliente_domicilio: valDoc('cliente_domicilio'),
+      cliente_correo: valDoc('cliente_correo'), cliente_tel: valDoc('cliente_tel'),
+      cliente_contacto: representante || (moral ? '' : valDoc('cliente_nombre')),
+      telefonos: [valDoc('prestador_tel'), valDoc('cliente_tel')].filter(Boolean).join(' y '),
+      firma_cliente: representante || valDoc('cliente_nombre'), firma_cliente_org: representante ? valDoc('cliente_nombre') : '',
+      servicio: valDoc('servicio'), titulo: valDoc('titulo'),
+      entregables: lineas('entregables').map(x => x.join(' | ')),
+      entregables_txt: lineas('entregables').map(x => x.join(' | ')).join('; '),
+      plazo: valDoc('plazo'), dias_inicio: valDoc('dias_inicio'), dias_revision: valDoc('dias_revision'), anios_conf: valDoc('anios_conf'),
+      monto_c: aCentavos(valDoc('monto_c')) > 0 ? dinero(aCentavos(valDoc('monto_c'))) + ' MXN' : '',
+      marcas: pub ? ['pub-' + pub] : [],
+      total: totalDoc > 0 ? dinero(totalDoc) : '',
+      iva_txt: conIva ? 'IVA incluido' : '',
+      subtotal: conIva ? dinero(subtotal) : '', iva: conIva ? dinero(totalDoc - subtotal) : '',
+      retenciones: retenciones > 0 ? '−' + dinero(retenciones) : '',
+      pagos_txt: pagos.length && pagos.every(x => x.monto > 0)
+        ? pagos.map((x, i) => '(' + 'abcdef'[i] + ') ' + x.concepto + ', ' + dinero(x.monto) + ', ' + x.cuando).join('; ') : '',
+      pagos: pagos.every(x => x.monto > 0) ? pagos.map(x => [x.concepto, x.cuando.charAt(0).toUpperCase() + x.cuando.slice(1), dinero(x.monto)]) : [],
+      conceptos: conceptos.every(x => x.precio >= 0) ? conceptos.map(x => [x.concepto, String(x.cant), dinero(x.precio), dinero(Math.round(x.cant * x.precio))]) : [],
+      ligas_txt: pend.length ? pend.map(x => x.concepto + ': ' + x.liga).join(' · ') : 'la liga segura que te enviamos por WhatsApp',
+      banco: banco && clabe ? banco : '', clabe: banco && clabe ? clabe : '', beneficiario: valDoc('beneficiario'),
+      banco_txt: banco && clabe ? banco + ', CLABE ' + clabe + ', a nombre de ' + (valDoc('beneficiario') || valDoc('prestador_nombre')) : ''
+    };
+    if (retenciones > 0 && tipo !== 'contrato') d.total = dinero(totalDoc - retenciones);
+    return { d, avisos };
+  }
+
+  $$('[data-generar]', fDoc).forEach(b => b.addEventListener('click', () => {
+    error('');
+    const tipo = b.dataset.generar;
+    const { d, avisos } = armarDocumento(tipo);
+    const caja = $('[data-doc-aviso]', fDoc);
+    caja.textContent = avisos.join(' ');
+    mostrar(caja, avisos.length > 0);
+    if (avisos.some(a => a.startsWith('Falta el total') || a.startsWith('Revisa') || a.startsWith('La CLABE'))) return;
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), n => (n % 36).toString(36)).join('');
+    try { localStorage.setItem('irp-doc:' + id, JSON.stringify(d)); }
+    catch (_) { return error('El navegador no permitió guardar el documento. Revisa que no estés en modo privado.'); }
+    const pagina = tipo === 'contrato' ? 'plantillas/contrato-prestacion-servicios.html' : 'plantillas/nota-de-cobro.html';
+    const v = window.open(pagina + '?doc=' + id, '_blank');
+    if (!v) { localStorage.removeItem('irp-doc:' + id); error('El navegador bloqueó la ventana nueva. Permite ventanas emergentes para este sitio y vuelve a intentarlo.'); }
+  }));
 
   /* ---------- Métricas ---------- */
   const NOMBRES = {
