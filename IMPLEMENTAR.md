@@ -6,7 +6,7 @@ Explicación técnica en [`docs/STRIPE.md`](docs/STRIPE.md) y [`docs/SEGURIDAD.m
 ## Qué hay en esta rama
 | Pieza | Archivo |
 |---|---|
-| Página de pago (tarjeta, OXXO, Link) | `pagar.html` |
+| Página de pago (tarjeta y OXXO) | `pagar.html` |
 | Confirmación de pago | `pago-recibido.html` |
 | Portal de clientes (avance, entregables, pagos, datos fiscales) | `portal.html` |
 | Panel interno (cotizaciones con ligas de pago, proyectos, métricas) | `admin.html` |
@@ -21,10 +21,11 @@ Mientras `apiBase` esté vacío en `assets/js/main.js`, las páginas nuevas mues
 ---
 
 ## 0. Antes de todo 🔑
-1. **Stripe → verificación de identidad.** Tu cuenta tiene los depósitos desactivados hasta que Stripe verifique tu identificación. Sin esto puedes cobrar, pero el dinero no llega a tu banco. Dashboard → aviso amarillo de “Información requerida”.
-2. **Stripe → datos públicos:** correo de soporte, teléfono (+52 312 200 7068), sitio web, logotipo y color `#1f4b35` (Configuración → Datos públicos y Configuración → Marca).
-3. **Abogado:** revisa `plantillas/contrato-prestacion-servicios.html`, `terminos.html` y `aviso-de-privacidad.html`. Completa `[DOMICILIO]`, `[RFC]` y `[FECHA DE PUBLICACIÓN]` (búscalos con Ctrl+F).
-4. **Contador:** confirma régimen, IVA, retenciones y cómo facturar el anticipo (`plantillas/facturacion-cfdi.md`).
+1. **Stripe → identidad y depósitos:** ✅ ya verificada (revisado el 21 de diciembre): la cuenta puede cobrar y depositar a tu banco.
+2. **Stripe → depósitos automáticos:** hoy están en **manual**, así que el dinero se queda en Stripe hasta que tú pidas el depósito. Si prefieres que llegue solo: Configuración → Depósitos → Diario o Semanal.
+3. **Stripe → datos públicos:** logotipo, colores, teléfono y sitio ✅ ya están. Falta el **correo de soporte** (Configuración → Datos públicos). Aparece en los recibos que reciben tus clientes.
+4. **Abogado:** revisa `plantillas/contrato-prestacion-servicios.html`, `terminos.html` y `aviso-de-privacidad.html`. Completa `[DOMICILIO]`, `[RFC]` y `[FECHA DE PUBLICACIÓN]` (búscalos con Ctrl+F).
+5. **Contador:** confirma régimen, IVA, retenciones y cómo facturar el anticipo (`plantillas/facturacion-cfdi.md`).
 
 ## 1. Probar el código en tu PC (opcional, 5 min)
 Necesitas Node.js 22 o más nuevo.
@@ -82,8 +83,9 @@ npx wrangler secret put STRIPE_WEBHOOK_SECRET
 ```
 
 ## 7. Ajustes en Stripe
-- **Métodos de pago:** tarjeta, OXXO y Link activados (ya lo están).
-- **Correos a clientes** (Configuración → Correos): activa recibos de pagos exitosos e instrucciones de pago de OXXO.
+- **Métodos de pago:** el servidor pide tarjeta y OXXO de forma explícita (`METODOS_PAGO` en `wrangler.toml`), así que funcionan aunque en el panel de Stripe OXXO aparezca apagado (así está hoy). Tu cuenta tiene OXXO aprobado.
+- **Recibos:** el servidor le pide a Stripe que mande su recibo al correo del cliente en cada pago, aunque nuestros correos (paso 9) todavía no funcionen. Para la ficha de OXXO, activa en Configuración → Correos “instrucciones de pago” (vouchers).
+- **Comprobantes tipo factura de Stripe** (`FACTURAS_STRIPE`): apagados. Stripe puede cobrar una comisión extra por cada uno y no son CFDI. Actívalos solo si los quieres después de revisar tus tarifas en Stripe.
 - **Portal del cliente** (Configuración → Billing → Portal del cliente): activa historial de facturas y guarda.
 - **Términos en el pago (opcional):** pon la URL de `terminos.html` en Datos públicos y cambia `EXIGIR_TERMINOS = "1"` en `wrangler.toml`.
 
@@ -134,6 +136,9 @@ npx wrangler secret put STRIPE_WEBHOOK_SECRET   # whsec_… del webhook real
 Fusiona el pull request en `main`. GitHub Pages publica en uno o dos minutos. Las páginas de pago, portal y panel no aparecen en buscadores (`noindex`).
 
 ---
+
+## Ojo: el repositorio es público
+Todo lo que está en este repositorio se ve en GitHub (las plantillas, la guía y el código del servidor; ninguna llave). Además, al publicar, GitHub Pages también sirve esos archivos como páginas. No hay nada secreto, pero si prefieres que el contrato, el calendario y la analítica no sean públicos, muévelos a un repositorio privado antes de publicar.
 
 ## Decisiones pendientes tuyas
 - **WhatsApp del pie de página:** el pie que comparten todas las páginas sigue mostrando +52 624 191 6867, porque acordamos no cambiar contenido existente. Las páginas nuevas usan +52 312 200 7068. Si quieres el nuevo en todo el sitio, cambia `phone`, `phoneHref`, `whatsappNumber` y `whatsapp` en `CONFIG` de `main.js`.

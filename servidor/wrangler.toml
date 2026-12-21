@@ -24,6 +24,14 @@ OXXO_DIAS = "3"
 # "1" para exigir que el cliente acepte los términos en Stripe Checkout
 # (antes hay que poner la URL de términos en el panel de Stripe: Configuración > Datos públicos).
 EXIGIR_TERMINOS = "0"
+# Métodos de pago en Stripe Checkout (separados por coma): card, oxxo, link.
+METODOS_PAGO = "card,oxxo"
+# "1" para que Stripe genere un comprobante tipo factura en cada pago y el cliente pueda verlos
+# en el portal de facturación de Stripe. Stripe puede cobrar una comisión extra por cada uno;
+# revisa tus tarifas antes de activarlo. Con "0" el cliente recibe el recibo normal de Stripe.
+FACTURAS_STRIPE = "0"
+# Opcional, solo con FACTURAS_STRIPE = "1": id del portal de facturación (bpc_...).
+# STRIPE_PORTAL_CONFIG = ""
 
 [[d1_databases]]
 binding = "DB"

@@ -17,11 +17,11 @@ API /api/stripe/webhook ◄──────────── aviso firmado de
 1. En `admin.html` creas la cotización: cliente, servicio, total y plan (por defecto 50 % / 50 %). El sistema crea el proyecto `IRP-AAMM-XXXX` y una **liga de pago** por cada parte.
 2. Mandas la primera liga por WhatsApp (el panel arma el mensaje).
 3. El cliente abre `pagar.html?p=pay_…`, ve concepto y monto, acepta términos y pasa a Stripe.
-4. Paga con tarjeta, Link u OXXO.
-   - **Tarjeta / Link:** Stripe confirma al instante → webhook `checkout.session.completed` con `payment_status = paid`.
+4. Paga con tarjeta u OXXO (los métodos salen de `METODOS_PAGO`; se puede agregar `link`).
+   - **Tarjeta:** Stripe confirma al instante → webhook `checkout.session.completed` con `payment_status = paid`.
    - **OXXO:** primero llega `checkout.session.completed` con `payment_status = unpaid` → el pago queda “esperando OXXO” y el cliente recibe su ficha. Cuando paga, llega `checkout.session.async_payment_succeeded` (el siguiente día hábil). Si la ficha vence, llega `checkout.session.async_payment_failed` y la liga vuelve a quedar disponible.
 5. Con el primer pago, el proyecto pasa a **activo** y el cliente recibe la bienvenida con acceso al portal. Con los siguientes, un correo de “pago recibido”.
-6. Stripe genera un **comprobante de pago** (invoice pagada) que el cliente ve en el portal. No es CFDI.
+6. Stripe manda su **recibo** al correo del cliente (`receipt_email`) y el portal muestra la liga al recibo. No es CFDI. Si activas `FACTURAS_STRIPE = "1"`, además se genera un comprobante tipo factura de Stripe (puede tener comisión extra).
 
 ## Eventos del webhook que hay que activar
 - `checkout.session.completed`
@@ -55,7 +55,7 @@ El webhook verifica la firma de Stripe, ignora eventos repetidos (Stripe a veces
 Para OXXO, crea la cotización de prueba con ese correo como correo del cliente.
 
 ## Portal de facturación de Stripe
-El botón “Métodos de pago y recibos” del portal abre el portal de Stripe, donde el cliente ve sus comprobantes y actualiza datos de contacto. Se configura en Stripe → Configuración → Billing → Portal del cliente.
+Solo aparece con `FACTURAS_STRIPE = "1"`. El botón “Métodos de pago y recibos” abre el portal de Stripe, donde el cliente ve sus comprobantes. Antes hay que guardar la configuración en Stripe → Configuración → Billing → Portal del cliente (hoy no existe ninguna), o poner su id en `STRIPE_PORTAL_CONFIG`.
 
 ## Archivos
 - `servidor/src/index.js` · rutas de la API, checkout, webhook, portal y panel.

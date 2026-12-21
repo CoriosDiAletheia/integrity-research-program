@@ -70,6 +70,12 @@ async function verificarTurnstile(env, tokenTurnstile, ip) {
   if (!d.success) throw new ErrorHttp(400, 'No pudimos verificar que eres una persona. Recarga la página e inténtalo de nuevo.');
 }
 
+const METODOS_VALIDOS = new Set(['card', 'oxxo', 'link']);
+export function metodosPago(env) {
+  const lista = String(env.METODOS_PAGO || 'card,oxxo').split(',').map(x => x.trim()).filter(x => METODOS_VALIDOS.has(x));
+  return lista.length ? lista : ['card'];
+}
+
 function ligaPago(env, pagoId) {
   return `${env.SITE_URL}/pagar.html?p=${encodeURIComponent(pagoId)}`;
 }
@@ -157,19 +163,26 @@ export async function crearCheckout(env, stripe, request) {
       }
     }],
     metadata,
-    payment_intent_data: { metadata, description: `${proyecto.codigo} · ${pago.concepto}` },
-    invoice_creation: {
+    // receipt_email: Stripe manda su recibo al cliente aunque nuestro correo aún no esté configurado.
+    payment_intent_data: { metadata, description: `${proyecto.codigo} · ${pago.concepto}`, receipt_email: cliente.email },
+    // Métodos explícitos: así OXXO aparece aunque esté apagado en el panel de Stripe.
+    payment_method_types: metodosPago(env),
+    success_url: `${env.SITE_URL}/pago-recibido.html?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${ligaPago(env, pago.id)}&cancelado=1`
+  };
+  if (params.payment_method_types.includes('oxxo')) params.payment_method_options = { oxxo: { expires_after_days: dias } };
+  // Comprobante tipo factura de Stripe (no es CFDI). Apagado por defecto: Stripe puede cobrar
+  // una comisión extra por cada una. El cliente igual recibe el recibo normal de Stripe.
+  if (env.FACTURAS_STRIPE === '1') {
+    params.invoice_creation = {
       enabled: true,
       invoice_data: {
         description: `Integrity Research Program · ${proyecto.codigo}`,
         metadata,
         footer: 'Comprobante de pago. No es una factura fiscal (CFDI). Para CFDI captura tus datos fiscales en el portal de clientes.'
       }
-    },
-    payment_method_options: { oxxo: { expires_after_days: dias } },
-    success_url: `${env.SITE_URL}/pago-recibido.html?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${ligaPago(env, pago.id)}&cancelado=1`
-  };
+    };
+  }
   if (env.EXIGIR_TERMINOS === '1') params.consent_collection = { terms_of_service: 'required' };
 
   const sesion = await stripe.checkout.sessions.create(params, {
@@ -230,8 +243,10 @@ export async function webhook(env, stripe, request, ctx) {
           fichaUrl = pi.next_action?.oxxo_display_details?.hosted_voucher_url || null;
           metodo = pi.payment_method_types?.[0] || metodo;
         }
-        await env.DB.prepare('UPDATE pagos SET estado = ?, metodo = ?, ficha_oxxo_url = ?, payment_intent_id = ? WHERE id = ?')
+        // "estado != 'pagado'": si el aviso de pago llegó antes que este, no se regresa a "esperando".
+        const r = await env.DB.prepare("UPDATE pagos SET estado = ?, metodo = ?, ficha_oxxo_url = ?, payment_intent_id = ? WHERE id = ? AND estado != 'pagado'")
           .bind('esperando_oxxo', metodo, fichaUrl, s.payment_intent ? String(s.payment_intent) : null, pago.id).run();
+        if (!r.meta?.changes) break;
         const proyecto = await bd.proyecto(env, pago.proyecto_id);
         const cliente = await bd.cliente(env, proyecto.cliente_id);
         const c = correoFichaOxxo(env, { nombre: cliente.nombre, proyecto, pago, fichaUrl, dias: Number(env.OXXO_DIAS) || 3 });
@@ -248,7 +263,8 @@ export async function webhook(env, stripe, request, ctx) {
     case 'checkout.session.expired': {
       const pago = await pagoDeSesion(env, s);
       if (pago && pago.estado !== 'pagado') {
-        await env.DB.prepare("UPDATE pagos SET estado = 'pendiente', checkout_session_id = NULL, ficha_oxxo_url = NULL WHERE id = ?").bind(pago.id).run();
+        // Solo si sigue ligado a ESTA sesión: una sesión vieja que caduca no debe borrar una nueva.
+        await env.DB.prepare("UPDATE pagos SET estado = 'pendiente', checkout_session_id = NULL, ficha_oxxo_url = NULL WHERE id = ? AND estado != 'pagado' AND (checkout_session_id IS NULL OR checkout_session_id = ?)").bind(pago.id, s.id).run();
         if (evento.type === 'checkout.session.async_payment_failed') {
           tareas.push(avisoInterno(env, 'Ficha OXXO vencida sin pagar', [`Pago ${pago.id}`, pago.concepto]));
         }
@@ -387,14 +403,16 @@ async function yo(env, request) {
     cliente: { nombre: cliente.nombre, email: cliente.email, organizacion: cliente.organizacion },
     proyectos: salida,
     datos_fiscales: fiscales || null,
-    puede_facturacion_stripe: Boolean(cliente.stripe_customer_id)
+    puede_facturacion_stripe: env.FACTURAS_STRIPE === '1' && Boolean(cliente.stripe_customer_id)
   });
 }
 
 async function portalFacturacion(env, stripe, request) {
   const cliente = await clienteDeSesion(env, request);
-  if (!cliente.stripe_customer_id) throw new ErrorHttp(400, 'Aún no tienes pagos registrados en Stripe.');
-  const s = await stripe.billingPortal.sessions.create({ customer: cliente.stripe_customer_id, return_url: `${env.SITE_URL}/portal.html`, locale: 'es-419' });
+  if (env.FACTURAS_STRIPE !== '1' || !cliente.stripe_customer_id) throw new ErrorHttp(400, 'Aún no tienes comprobantes disponibles aquí. Pídelos por WhatsApp.');
+  const params = { customer: cliente.stripe_customer_id, return_url: `${env.SITE_URL}/portal.html`, locale: 'es-419' };
+  if (env.STRIPE_PORTAL_CONFIG) params.configuration = env.STRIPE_PORTAL_CONFIG;
+  const s = await stripe.billingPortal.sessions.create(params);
   return json({ ok: true, url: s.url });
 }
 
@@ -431,6 +449,8 @@ async function guardarFiscales(env, request) {
 const EVENTOS = new Set(['vista', 'clic_whatsapp', 'clic_correo', 'clic_pagar', 'checkout_iniciado', 'pago_exitoso', 'portal_acceso', 'clic_servicio', 'clic_diagnostico']);
 
 async function medir(env, request) {
+  // Límite suave: si alguien manda miles de avisos, se ignoran en silencio.
+  try { await limitar(env, `e:${ipDe(request)}`); } catch { return new Response(null, { status: 204 }); }
   // sendBeacon manda text/plain para evitar la verificación previa de CORS.
   const t = (await request.text()).slice(0, 400);
   let d; try { d = JSON.parse(t); } catch { return new Response(null, { status: 204 }); }
@@ -538,7 +558,8 @@ async function adminPagoManual(env, request, id, ctx) {
   if (!pago) throw new ErrorHttp(404, 'Pago no encontrado.');
   if (pago.estado === 'pagado') throw new ErrorHttp(409, 'Ya estaba pagado.');
   const metodo = ['transferencia', 'efectivo', 'otro'].includes(b.metodo) ? b.metodo : 'transferencia';
-  await env.DB.prepare("UPDATE pagos SET estado='pagado', metodo=?, pagado_en=datetime('now') WHERE id=?").bind(metodo, id).run();
+  const r = await env.DB.prepare("UPDATE pagos SET estado='pagado', metodo=?, pagado_en=datetime('now') WHERE id=? AND estado != 'pagado'").bind(metodo, id).run();
+  if (!r.meta?.changes) throw new ErrorHttp(409, 'Ya estaba pagado.');
   const tareas = await trasPago(env, { ...pago, metodo });
   const todo = Promise.allSettled(tareas);
   if (ctx?.waitUntil) ctx.waitUntil(todo); else await todo;

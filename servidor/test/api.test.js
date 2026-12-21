@@ -112,7 +112,9 @@ test('checkout: el monto sale de la base, con OXXO y factura de Stripe; CORS sol
   assert.equal(p.line_items[0].price_data.unit_amount, 750_000, 'ignora el monto que manda el navegador');
   assert.equal(p.line_items[0].price_data.currency, 'mxn');
   assert.equal(p.payment_method_options.oxxo.expires_after_days, 3);
-  assert.equal(p.invoice_creation.enabled, true);
+  assert.deepEqual(p.payment_method_types, ['card', 'oxxo'], 'OXXO explícito aunque esté apagado en el panel');
+  assert.equal(p.payment_intent_data.receipt_email, 'cliente@ejemplo.test', 'Stripe manda su recibo');
+  assert.equal(p.invoice_creation, undefined, 'facturas de Stripe apagadas por defecto');
   assert.equal(p.metadata.pago_id, pagoId);
   const ajeno = await manejar(req('/api/pagos/' + pagoId, { headers: { origin: 'https://malo.test' } }), env, null, { stripe });
   assert.equal(ajeno.headers.get('access-control-allow-origin'), null);
@@ -145,6 +147,7 @@ test('webhook: rechaza firma falsa; OXXO queda en espera y luego se paga; activa
   fila = env.DB._db.prepare('SELECT * FROM pagos WHERE id = ?').get(pagoId);
   assert.equal(fila.estado, 'pagado');
   assert.equal(fila.factura_stripe_url, 'https://invoice.stripe.com/i/x');
+  assert.equal(fila.metodo, 'card');
   assert.equal(env.DB._db.prepare('SELECT estado FROM proyectos').get().estado, 'activo');
 
   // El mismo evento repetido no se procesa dos veces.
@@ -199,4 +202,52 @@ test('medición: solo eventos conocidos, sin datos personales', async () => {
   assert.equal(filas[0].pagina, '/servicios.html');
   const m = await (await manejar(req('/api/admin/metricas', { token: env.ADMIN_TOKEN }), env, null, {})).json();
   assert.equal(m.eventos[0].total, 2);
+});
+
+test('webhook: avisos en desorden no regresan un pago ya pagado a "esperando OXXO"', async () => {
+  const env = entorno();
+  const stripe = stripeFalso();
+  const d = await crearProyecto(env, stripe);
+  const pagoId = d.pagos[0].id;
+  const sesion = { id: 'cs_test_abc', amount_total: 750_000, payment_intent: 'pi_1', metadata: { pago_id: pagoId } };
+  await enviarWebhook(env, stripe, { id: 'evt_a', object: 'event', type: 'checkout.session.async_payment_succeeded', data: { object: { ...sesion, payment_status: 'paid' } } });
+  await enviarWebhook(env, stripe, { id: 'evt_b', object: 'event', type: 'checkout.session.completed', data: { object: { ...sesion, payment_status: 'unpaid' } } });
+  await enviarWebhook(env, stripe, { id: 'evt_c', object: 'event', type: 'checkout.session.expired', data: { object: sesion } });
+  assert.equal(env.DB._db.prepare('SELECT estado FROM pagos WHERE id = ?').get(pagoId).estado, 'pagado');
+});
+
+test('webhook: una sesión vieja que caduca no borra la sesión nueva', async () => {
+  const env = entorno();
+  const stripe = stripeFalso();
+  const d = await crearProyecto(env, stripe);
+  const pagoId = d.pagos[0].id;
+  await manejar(req('/api/checkout', { metodo: 'POST', body: { pago_id: pagoId } }), env, null, { stripe });
+  await enviarWebhook(env, stripe, { id: 'evt_v', object: 'event', type: 'checkout.session.expired', data: { object: { id: 'cs_test_viejo', metadata: { pago_id: pagoId } } } });
+  assert.equal(env.DB._db.prepare('SELECT checkout_session_id FROM pagos WHERE id = ?').get(pagoId).checkout_session_id, 'cs_test_abc');
+});
+
+test('admin: marcar un pago a mano dos veces no duplica avisos', async () => {
+  const env = entorno();
+  const stripe = stripeFalso();
+  const d = await crearProyecto(env, stripe);
+  const pagoId = d.pagos[0].id;
+  const r1 = await manejar(req(`/api/admin/pagos/${pagoId}/manual`, { metodo: 'POST', token: env.ADMIN_TOKEN, body: { metodo: 'transferencia' } }), env, null, { stripe });
+  assert.equal(r1.status, 200);
+  const r2 = await manejar(req(`/api/admin/pagos/${pagoId}/manual`, { metodo: 'POST', token: env.ADMIN_TOKEN, body: {} }), env, null, { stripe });
+  assert.equal(r2.status, 409);
+  assert.equal(env.DB._db.prepare('SELECT estado FROM proyectos').get().estado, 'activo');
+});
+
+test('portal: el botón de facturación de Stripe solo aparece si está activado', async () => {
+  const env = entorno();
+  const stripe = stripeFalso();
+  await crearProyecto(env, stripe);
+  env.DB._db.prepare("UPDATE clientes SET stripe_customer_id = 'cus_123'").run();
+  const e = await (await manejar(req('/api/admin/enlace-portal', { metodo: 'POST', token: env.ADMIN_TOKEN, body: { email: 'cliente@ejemplo.test' } }), env, null, { stripe })).json();
+  const { sesion } = await (await manejar(req('/api/portal/sesion', { metodo: 'POST', body: { token: e.enlace.split('#t=')[1] } }), env, null, { stripe })).json();
+  let yo = await (await manejar(req('/api/portal/yo', { token: sesion }), env, null, { stripe })).json();
+  assert.equal(yo.puede_facturacion_stripe, false);
+  env.FACTURAS_STRIPE = '1';
+  yo = await (await manejar(req('/api/portal/yo', { token: sesion }), env, null, { stripe })).json();
+  assert.equal(yo.puede_facturacion_stripe, true);
 });
