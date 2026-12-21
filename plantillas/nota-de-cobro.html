@@ -6,63 +6,66 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Nota de cobro — Integrity Research Program</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="documento.css">
+  <link rel="stylesheet" href="documento.css?v=2">
   <script src="fondo.js" defer></script>
+  <script src="rellenar.js?v=1" defer></script>
 </head>
 <body class="tone-night">
 <main class="hoja">
-  <div class="aviso-borrador no-print"><strong>Nota de cobro / cotización.</strong> Úsala para cotizar o para cobrar por transferencia. <strong>No es una factura fiscal (CFDI)</strong>: el CFDI se timbra aparte, ver <span class="mono">facturacion-cfdi.md</span>. Llena los campos verdes e imprime con Ctrl+P → “Guardar como PDF”.</div>
+  <div class="aviso-borrador no-print"><strong>Nota de cobro / cotización.</strong> Lo más fácil es generarla desde el panel (pestaña Documentos). <strong>No es una factura fiscal (CFDI)</strong>: el CFDI se timbra aparte. Para llenarla a mano, completa los campos verdes e imprime con Ctrl+P → “Guardar como PDF”.</div>
   <div class="membrete">
     <div class="marca"><span>INTEGRITY<small>RESEARCH PROGRAM</small></span></div>
     <div class="mono">Colima, México<br>integrity.innovate@gmail.com<br>+52 312 200 7068</div>
   </div>
   <div class="encabezado">
     <div>
-      <h1><span class="campo">[Cotización / Nota de cobro]</span></h1>
-      <p class="mono">Folio <span class="campo">[IRP-AAMM-XXXX-01]</span> · Fecha <span class="campo">[dd/mm/aaaa]</span> · Vigencia 15 días</p>
+      <h1><span class="campo" data-c="doc_titulo">[Cotización / Nota de cobro]</span></h1>
+      <p class="mono">Folio <span class="campo" data-c="folio">[IRP-AAMM-XXXX-01]</span> · Fecha <span class="campo" data-c="fecha_corta">[dd/mm/aaaa]</span><span data-si="es_cotizacion"> · Vigencia 15 días</span></p>
     </div>
     <div>
       <p class="mono">Emisor</p>
-      <p><strong>Víctor Quintero</strong><br>Integrity Research Program<br>RFC <span class="campo">[RFC]</span></p>
+      <p><strong data-c="prestador_nombre">Víctor Quintero</strong><br>Integrity Research Program<br>RFC <span class="campo" data-c="prestador_rfc">[RFC]</span></p>
     </div>
   </div>
 
   <h2>Cliente</h2>
-  <p><span class="campo">[Nombre o razón social]</span><br><span class="campo">[Contacto]</span> · <span class="campo">[correo]</span> · <span class="campo">[teléfono]</span></p>
+  <p><span class="campo" data-c="cliente_nombre">[Nombre o razón social]</span><span data-si="cliente_rfc"> · RFC <span data-c="cliente_rfc"></span></span><br><span class="campo" data-c="cliente_contacto">[Contacto]</span> · <span class="campo" data-c="cliente_correo">[correo]</span> · <span class="campo" data-c="cliente_tel">[teléfono]</span></p>
 
   <h2>Proyecto</h2>
-  <p><span class="campo">[IRP-AAMM-XXXX]</span> · <span class="campo">[Título del proyecto]</span></p>
+  <p><span class="campo" data-c="codigo">[IRP-AAMM-XXXX]</span> · <span class="campo" data-c="titulo">[Título del proyecto]</span></p>
 
   <table class="tabla-conceptos">
     <thead><tr><th>Concepto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Importe</th></tr></thead>
-    <tbody>
+    <tbody data-filas="conceptos">
       <tr><td><span class="campo">[Microensayo MIRA: diseño experimental, análisis y reporte técnico]</span></td><td class="num">1</td><td class="num"><span class="campo">[$0.00]</span></td><td class="num"><span class="campo">[$0.00]</span></td></tr>
       <tr><td><span class="campo">[Concepto adicional]</span></td><td class="num">1</td><td class="num"><span class="campo">[$0.00]</span></td><td class="num"><span class="campo">[$0.00]</span></td></tr>
     </tbody>
     <tfoot>
-      <tr><td colspan="3">Subtotal</td><td class="num"><span class="campo">[$0.00]</span></td></tr>
-      <tr><td colspan="3">IVA 16 %</td><td class="num"><span class="campo">[$0.00]</span></td></tr>
-      <tr><td colspan="3">Retenciones (solo si el cliente es persona moral; confirmar con tu contador)</td><td class="num"><span class="campo">[−$0.00]</span></td></tr>
-      <tr class="total"><td colspan="3">Total MXN</td><td class="num"><span class="campo">[$0.00]</span></td></tr>
+      <tr data-si="iva"><td colspan="3">Subtotal</td><td class="num"><span class="campo" data-c="subtotal">[$0.00]</span></td></tr>
+      <tr data-si="iva"><td colspan="3">IVA 16 %</td><td class="num"><span class="campo" data-c="iva">[$0.00]</span></td></tr>
+      <tr data-si="retenciones"><td colspan="3">Retenciones (solo si el cliente es persona moral; confirmar con tu contador)</td><td class="num"><span class="campo" data-c="retenciones">[−$0.00]</span></td></tr>
+      <tr class="total"><td colspan="3">Total MXN</td><td class="num"><span class="campo" data-c="total">[$0.00]</span></td></tr>
     </tfoot>
   </table>
 
   <h2>Forma de pago</h2>
   <table>
     <thead><tr><th>Pago</th><th>Cuándo</th><th class="num">Monto</th></tr></thead>
-    <tbody>
+    <tbody data-filas="pagos">
       <tr><td>Anticipo 50 %</td><td>Para iniciar</td><td class="num"><span class="campo">[$0.00]</span></td></tr>
       <tr><td>Liquidación 50 %</td><td>A la entrega, antes de liberar archivos finales</td><td class="num"><span class="campo">[$0.00]</span></td></tr>
     </tbody>
   </table>
   <ul>
-    <li><strong>Tarjeta u OXXO:</strong> liga segura <span class="campo">[https://…/pagar.html?p=pay_…]</span></li>
-    <li><strong>Transferencia:</strong> <span class="campo">[Banco]</span> · CLABE <span class="campo">[000 000 0000000000 0]</span> · Beneficiario Víctor Quintero · Referencia <span class="campo">[IRP-AAMM-XXXX]</span></li>
+    <li><strong>Tarjeta, Google Pay u OXXO:</strong> <span data-c="ligas_txt">liga segura <span class="campo">[https://…/pagar.html?p=pay_…]</span></span></li>
+    <li data-si="banco"><strong>Transferencia:</strong> <span class="campo" data-c="banco">[Banco]</span> · CLABE <span class="campo" data-c="clabe">[000 000 0000000000 0]</span> · Beneficiario <span data-c="beneficiario">Víctor Quintero</span> · Referencia <span class="campo" data-c="codigo">[IRP-AAMM-XXXX]</span></li>
   </ul>
 
   <h2>Incluye</h2>
-  <ul>
+  <ul data-lista="entregables">
     <li><span class="campo">[Entregables principales]</span></li>
+  </ul>
+  <ul>
     <li>Sesión de explicación de resultados y hasta dos rondas de ajustes dentro del alcance.</li>
     <li>Confidencialidad. Publicación de resultados según la opción elegida en el contrato.</li>
   </ul>

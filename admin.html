@@ -25,7 +25,7 @@
   <script src="assets/js/space.js?v=13" defer></script>
   <script src="assets/js/word.js?v=13" defer></script>
   <script src="assets/js/topo.js?v=13" defer></script>
-  <script src="assets/js/admin.js?v=3" defer></script>
+  <script src="assets/js/admin.js?v=4" defer></script>
   <script src="assets/js/clientes-fx.js?v=1" defer></script>
 </head>
 <body class="tone-night" data-page="admin" data-tone="night" data-orbita=".72">
@@ -56,6 +56,7 @@
           <nav class="pestanas no-print" aria-label="Secciones">
             <button type="button" data-tab="nuevo">Nueva cotización</button>
             <button type="button" data-tab="proyectos">Proyectos y pagos</button>
+            <button type="button" data-tab="documentos">Documentos</button>
             <button type="button" data-tab="metricas">Métricas</button>
           </nav>
 
@@ -111,6 +112,106 @@ Liquidación 50 % | 50</textarea></div>
               <div class="stack oculto" data-enlace></div>
             </div>
             <div data-lista></div>
+          </section>
+
+          <section class="panel stack oculto" data-vista="documentos">
+            <div>
+              <p class="h3">Contrato, cotización y nota de cobro</p>
+              <p class="muted">Elige un proyecto para llenar casi todo solo. Revisa lo que falte y genera el documento: se abre listo para imprimir o guardar como PDF.</p>
+            </div>
+            <form class="form stack" data-form-doc novalidate>
+              <div class="form-row">
+                <div class="field"><label for="d-proyecto">Proyecto</label>
+                  <select id="d-proyecto" name="proyecto"><option value="">Sin proyecto: llenar a mano</option></select></div>
+                <div class="field"><label>Folio o código del proyecto</label><input name="codigo" placeholder="IRP-2701-K3QF"></div>
+              </div>
+
+              <p class="etiqueta">Cliente</p>
+              <div class="form-row">
+                <div class="field"><label>Nombre o razón social</label><input name="cliente_nombre"></div>
+                <div class="field"><label>Tipo de cliente</label>
+                  <select name="cliente_tipo"><option value="fisica">Persona física</option><option value="moral">Empresa (persona moral)</option></select></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label>Representante (solo empresas)</label><input name="cliente_representante"></div>
+                <div class="field"><label>RFC del cliente</label><input name="cliente_rfc" maxlength="13" autocapitalize="characters"></div>
+              </div>
+              <div class="field"><label>Domicilio del cliente</label><input name="cliente_domicilio" placeholder="Calle y número, colonia, C.P., ciudad, estado"></div>
+              <div class="form-row">
+                <div class="field"><label>Correo del cliente</label><input name="cliente_correo" type="email"></div>
+                <div class="field"><label>WhatsApp del cliente</label><input name="cliente_tel" inputmode="tel"></div>
+              </div>
+
+              <p class="etiqueta">Proyecto y cobro</p>
+              <div class="form-row">
+                <div class="field"><label>Servicio</label><input name="servicio"></div>
+                <div class="field"><label>Título del proyecto</label><input name="titulo"></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label>Total en pesos (MXN)</label><input name="total" inputmode="decimal" placeholder="15000"></div>
+                <div class="field"><label>IVA</label>
+                  <select name="iva"><option value="incluido">El total ya incluye IVA (se desglosa)</option><option value="no">Sin IVA desglosado</option></select></div>
+              </div>
+              <div class="field"><label>Pagos (una línea por pago: concepto | monto | cuándo)</label><textarea name="pagos" rows="3"></textarea>
+                <p class="help">Si eliges un proyecto se llenan con sus ligas de pago. Los montos deben sumar el total.</p></div>
+              <div class="field"><label>Conceptos de la nota (una línea: concepto | cantidad | precio)</label><textarea name="conceptos" rows="3"></textarea></div>
+              <div class="field"><label>Entregables (uno por línea)</label><textarea name="entregables" rows="3"></textarea></div>
+
+              <details>
+                <summary>Plazos, publicación y fecha</summary>
+                <div class="stack">
+                  <div class="form-row">
+                    <div class="field"><label>Plazo estimado</label><input name="plazo" placeholder="6 semanas"></div>
+                    <div class="field"><label>Publicación de resultados</label>
+                      <select name="publicacion"><option value="">Que el cliente la marque al firmar</option><option value="A">A. Coautoría</option><option value="B">B. Anonimizado</option><option value="C">C. No publicar</option></select></div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field"><label>Días hábiles para iniciar</label><input name="dias_inicio" inputmode="numeric" value="5"></div>
+                    <div class="field"><label>Días hábiles para revisar entregables</label><input name="dias_revision" inputmode="numeric" value="5"></div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field"><label>Años de confidencialidad</label><input name="anios_conf" inputmode="numeric" value="3"></div>
+                    <div class="field"><label>Honorarios si elige «No publicar» (opcional)</label><input name="monto_c" inputmode="decimal"></div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field"><label>Fecha</label><input name="fecha" type="date"></div>
+                    <div class="field"><label>Lugar de firma</label><input name="lugar" value="Colima, Colima"></div>
+                  </div>
+                  <div class="field"><label>Retenciones en pesos (nota de cobro; pregunta a tu contador)</label><input name="retenciones" inputmode="decimal" placeholder="0"></div>
+                </div>
+              </details>
+
+              <details data-mis-datos>
+                <summary>Mis datos (se guardan solo en este navegador)</summary>
+                <div class="stack">
+                  <div class="form-row">
+                    <div class="field"><label>Tu nombre completo, como en tu INE</label><input name="prestador_nombre" data-mio value="Víctor Quintero"></div>
+                    <div class="field"><label>Tu RFC</label><input name="prestador_rfc" data-mio maxlength="13" autocapitalize="characters"></div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field"><label>Régimen fiscal</label><input name="prestador_regimen" data-mio placeholder="Simplificado de Confianza (626)"></div>
+                    <div class="field"><label>Domicilio para notificaciones</label><input name="prestador_domicilio" data-mio value="Onix 104, Residencial Esmeralda Nte., 28010 Colima, Colima, México"></div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field"><label>Correo</label><input name="prestador_correo" data-mio type="email" value="integrity.innovate@gmail.com"></div>
+                    <div class="field"><label>WhatsApp</label><input name="prestador_tel" data-mio value="+52 312 200 7068"></div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field"><label>Banco para transferencias (opcional)</label><input name="banco" data-mio></div>
+                    <div class="field"><label>CLABE (18 dígitos)</label><input name="clabe" data-mio inputmode="numeric" maxlength="22"></div>
+                  </div>
+                  <div class="field"><label>Beneficiario de la cuenta</label><input name="beneficiario" data-mio value="Víctor Quintero"></div>
+                </div>
+              </details>
+
+              <div class="aviso aviso--alerta oculto" data-doc-aviso></div>
+              <div class="flex wrap gap-s">
+                <button class="btn btn--primary" type="button" data-generar="contrato">Generar contrato</button>
+                <button class="btn btn--ghost" type="button" data-generar="cotizacion">Generar cotización</button>
+                <button class="btn btn--ghost" type="button" data-generar="nota">Generar nota de cobro</button>
+              </div>
+              <p class="note">Los datos del cliente pasan al documento dentro de tu navegador; no se suben a ningún lado. El documento no es factura (CFDI) ni asesoría legal.</p>
+            </form>
           </section>
 
           <section class="oculto" data-vista="metricas">
