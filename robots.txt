@@ -1,0 +1,13 @@
+# Reglas para buscadores. El panel, los pagos y las plantillas no deben aparecer en Google.
+# Si cambias de dominio, actualiza la línea Sitemap.
+User-agent: *
+Disallow: /admin.html
+Disallow: /pagar.html
+Disallow: /pago-recibido.html
+Disallow: /portal.html
+Disallow: /plantillas/
+Disallow: /servidor/
+Disallow: /docs/
+Disallow: /IMPLEMENTAR.md
+
+Sitemap: https://coriosdialetheia.github.io/integrity-research-program/sitemap.xml

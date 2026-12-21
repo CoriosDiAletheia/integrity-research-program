@@ -142,7 +142,7 @@ Fusiona el pull request en `main`. GitHub Pages publica en uno o dos minutos. La
 Todo lo que está en este repositorio se ve en GitHub (las plantillas, la guía y el código del servidor; ninguna llave). Además, al publicar, GitHub Pages también sirve esos archivos como páginas. No hay nada secreto, pero si prefieres que el contrato, el calendario y la analítica no sean públicos, muévelos a un repositorio privado antes de publicar.
 
 ## Decisiones pendientes tuyas
-- **WhatsApp del pie de página:** el pie que comparten todas las páginas sigue mostrando +52 624 191 6867, porque acordamos no cambiar contenido existente. Las páginas nuevas usan +52 312 200 7068. Si quieres el nuevo en todo el sitio, cambia `phone`, `phoneHref`, `whatsappNumber` y `whatsapp` en `CONFIG` de `main.js`.
+- **WhatsApp:** todo el sitio usa +52 312 200 7068 (el número anterior, 624 191 6867, se retiró el 21 dic 2026). Para cambiarlo, edita `phone`, `phoneHref`, `whatsappNumber` y `whatsapp` en `CONFIG` de `main.js`.
 - **Plazos de la guía de inicio** (respuesta en 1–2 días hábiles, estrategia en 5 días hábiles, dos rondas de ajustes): ajústalos si no son los que quieres prometer.
 - **Política de cancelación** de `terminos.html`: es una propuesta razonable, no algo que hayas decidido.
 - **Dominio propio:** con `integrity.com.mx` puedes mover el servidor a `api.integrity.com.mx` (línea `routes` en `wrangler.toml`) y activar los correos.

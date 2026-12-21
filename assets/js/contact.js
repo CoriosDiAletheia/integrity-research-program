@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   const C = window.IRP_CONFIG || {};
-  const WA_NUMBER = C.whatsappNumber || '526241916867';
+  const WA_NUMBER = C.whatsappNumber || '523122007068';
   const EMAIL = C.email || 'integrity.innovate@gmail.com';
 
   const form = document.getElementById('contact-form');
@@ -94,9 +94,9 @@
     if (channel === 'whatsapp') {
       statusTitle.textContent = en ? 'WhatsApp opened with your message.' : 'Abrimos WhatsApp con tu mensaje.';
       statusBody.textContent = en
-        ? 'Press Send in WhatsApp so it reaches us. If it did not open, copy the message and send it to +52 624 191 6867.'
-        : 'Presiona Enviar en WhatsApp para que nos llegue. Si no se abrió, copia el mensaje y mándalo al +52 624 191 6867.';
-      copyText.textContent = '+52 624 191 6867';
+        ? 'Press Send in WhatsApp so it reaches us. If it did not open, copy the message and send it to +52 312 200 7068.'
+        : 'Presiona Enviar en WhatsApp para que nos llegue. Si no se abrió, copia el mensaje y mándalo al +52 312 200 7068.';
+      copyText.textContent = '+52 312 200 7068';
     } else {
       statusTitle.textContent = en ? 'Gmail opened with your message.' : 'Abrimos Gmail con tu mensaje.';
       statusBody.textContent = en
