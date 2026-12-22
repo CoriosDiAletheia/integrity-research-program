@@ -125,16 +125,18 @@
     error('');
     const f = ev.currentTarget, v = (n) => f.elements[n].value.trim();
     const b = f.querySelector('button[type=submit]'); b.setAttribute('aria-busy', 'true');
+    const prueba = f.elements.es_prueba.checked;
+    if (prueba && !await capacidades()) { b.removeAttribute('aria-busy'); error(AVISO_VIEJO); return; }
     try {
       const r = await api('/api/admin/proyectos', { metodo: 'POST', datos: {
         cliente: { email: v('email'), nombre: v('nombre'), organizacion: v('organizacion'), telefono: v('telefono') },
         servicio: v('servicio'), titulo: v('titulo'), descripcion: v('descripcion'), total: v('total'),
-        pagos: leerPlan(f.elements.plan.value), publicacion: v('publicacion'), es_prueba: f.elements.es_prueba.checked
+        pagos: leerPlan(f.elements.plan.value), publicacion: v('publicacion'), es_prueba: prueba
       } });
       const nombre = v('nombre').split(' ')[0];
       const res = $('[data-resultado]', raiz);
       res.replaceChildren(
-        el('p', { class: 'aviso', text: 'Proyecto ' + r.proyecto.codigo + (f.elements.es_prueba.checked ? ' de prueba' : '') + ' creado. Manda la liga del primer pago al cliente.' }),
+        el('p', { class: 'aviso', text: 'Proyecto ' + r.proyecto.codigo + (prueba ? ' de prueba' : '') + ' creado. Manda la liga del primer pago al cliente.' }),
         ...r.pagos.map(p => filaLiga(p.concepto + ' (' + p.monto + ')', p.liga, v('telefono'),
           'Hola ' + nombre + ', te comparto la liga para el ' + p.concepto.toLowerCase() + ' de tu proyecto con Integrity (' + r.proyecto.codigo + '). Puedes pagar con tarjeta o en OXXO:'))
       );
