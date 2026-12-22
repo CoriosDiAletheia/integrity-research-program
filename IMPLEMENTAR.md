@@ -6,7 +6,7 @@ Explicación técnica en [`docs/STRIPE.md`](docs/STRIPE.md) y [`docs/SEGURIDAD.m
 ## Qué hay en esta rama
 | Pieza | Archivo |
 |---|---|
-| Página de pago (tarjeta y OXXO) | `pagar.html` |
+| Página de pago (tarjeta, Google Pay y Apple Pay; SPEI listo para encender) | `pagar.html` |
 | Confirmación de pago | `pago-recibido.html` |
 | Portal de clientes (avance, entregables, pagos, datos fiscales) | `portal.html` |
 | Panel interno (cotizaciones con ligas de pago, proyectos, métricas) | `admin.html` |
@@ -14,6 +14,7 @@ Explicación técnica en [`docs/STRIPE.md`](docs/STRIPE.md) y [`docs/SEGURIDAD.m
 | Términos del servicio y Aviso de privacidad (versión vigente) | `terminos.html`, `aviso-de-privacidad.html` |
 | Servidor (API, Stripe, webhook, correos, medición) | `servidor/` |
 | Contrato, nota de cobro, correos, estrategia, calendario, analítica | `plantillas/` |
+| Documentos PDF en LaTeX (cotización, contrato, anexo B, bienvenida, nota de cobro, entrega) | `documentos/`, `.github/workflows/documentos.yml` |
 | Enlaces nuevos en el pie de página y medición anónima | `assets/js/main.js` |
 
 Mientras `apiBase` esté vacío en `assets/js/main.js`, las páginas nuevas muestran “se está activando, escríbenos por WhatsApp” y no se mide nada. Así que fusionar esta rama sin configurar nada **no rompe el sitio**.
@@ -26,6 +27,21 @@ Mientras `apiBase` esté vacío en `assets/js/main.js`, las páginas nuevas mues
 3. **Stripe → datos públicos:** logotipo, colores, teléfono y sitio ✅ ya están. Falta el **correo de soporte** (Configuración → Datos públicos). Aparece en los recibos que reciben tus clientes.
 4. **Textos legales:** ✅ términos, aviso de privacidad y contrato revisados y aprobados (21 de diciembre de 2026). Tu RFC, régimen y domicilio se ponen una vez en el panel → Documentos → Mis datos.
 5. **Contador:** confirma régimen, IVA, retenciones y cómo facturar el anticipo (`plantillas/facturacion-cfdi.md`).
+
+## Avisos al celular y documentos PDF 🔑
+Tres pasos, una sola vez. Ninguna llave va en el chat ni en GitHub como texto: solo en los cuadros de secretos.
+
+**Avisos instantáneos (gratis, sin dominio):**
+1. Instala la app **ntfy** en tu celular y suscríbete a un tema con nombre largo e imposible de adivinar (por ejemplo, genera uno con el comando de abajo). Quien sepa el nombre puede leer los avisos, por eso no lleva datos de clientes.
+2. `npx wrangler secret put NTFY_TOPIC` y pega ese nombre.
+3. Panel → Ajustes → **Mandar aviso de prueba**.
+
+**PDF automáticos (LaTeX, se compilan en GitHub Actions):**
+1. GitHub → Settings → Developer settings → Fine-grained tokens → nuevo token solo para `integrity-research-program`, permiso **Actions: Read and write**. `npx wrangler secret put GH_TOKEN` y pégalo.
+2. Genera una clave con `node -e "console.log(require('crypto').randomBytes(36).toString('base64url'))"` y guárdala **en dos lugares**: `npx wrangler secret put DOCS_SECRET` y GitHub → repositorio → Settings → Secrets and variables → Actions → New repository secret `DOCS_SECRET`.
+3. El flujo solo se puede disparar cuando `.github/workflows/documentos.yml` está en `main`. Después de fusionar, crea un proyecto de prueba: en un minuto aparecen sus PDF en el panel.
+
+El servidor le dice a GitHub su propia dirección en cada pedido, así que si cambias de dominio no hay que tocar nada. Si algún día quieres fijarla, pon `API_URL` en `wrangler.toml`.
 
 ## Actualizar un servidor que ya funciona
 Doble clic en `servidor/herramientas/PUBLICAR SERVIDOR.cmd`: corre las pruebas, pide confirmar, publica y comprueba que responda. No cambia llaves, clientes ni pagos, y la tabla nueva de ajustes se crea sola.
@@ -104,8 +120,8 @@ npx wrangler secret put STRIPE_WEBHOOK_SECRET
 ```
 
 ## 7. Ajustes en Stripe
-- **Métodos de pago:** el servidor limita el cobro a tarjeta y OXXO (`METODOS_PAGO` en `wrangler.toml`), pero Stripe solo ofrece los que estén encendidos. Enciende OXXO en Configuración → Métodos de pago, en modo real y en el entorno de prueba.
-- **Recibos:** el servidor le pide a Stripe que mande su recibo al correo del cliente en cada pago, aunque nuestros correos (paso 9) todavía no funcionen. Para la ficha de OXXO, activa en Configuración → Correos “instrucciones de pago” (vouchers).
+- **Métodos de pago:** el servidor cobra con tarjeta (`METODOS_PAGO = "card"`); Google Pay y Apple Pay salen solos si están encendidos en Configuración → Métodos de pago. OXXO está apagado. Para SPEI, ver `docs/STRIPE.md`.
+- **Recibos:** el servidor le pide a Stripe que mande su recibo al correo del cliente en cada pago, aunque nuestros correos (paso 9) todavía no funcionen. Si enciendes SPEI, activa en Configuración → Correos “instrucciones de pago”.
 - **Comprobantes tipo factura de Stripe** (`FACTURAS_STRIPE`): apagados. Stripe puede cobrar una comisión extra por cada uno y no son CFDI. Actívalos solo si los quieres después de revisar tus tarifas en Stripe.
 - **Portal del cliente** (Configuración → Billing → Portal del cliente): activa historial de facturas y guarda.
 - **Términos en el pago (opcional):** pon la URL de `terminos.html` en Datos públicos y cambia `EXIGIR_TERMINOS = "1"` en `wrangler.toml`.
@@ -138,7 +154,7 @@ Revisa que `EMAIL_FROM` en `wrangler.toml` use ese dominio y vuelve a correr `np
 2. Crea una cotización con **tu** correo, servicio MIRA, total 1500.
 3. Abre la liga del anticipo, acepta términos y paga con `4242 4242 4242 4242`.
 4. Debes llegar a “Pago confirmado”. En el panel, el pago aparece pagado y el proyecto activo.
-5. Repite con una cotización cuyo correo sea `succeed_immediately@test.com` y elige OXXO.
+5. Paga la liquidación: el proyecto debe pasar solo a **Entregado** y en el proyecto → Documentos PDF deben aparecer bienvenida, notas de cobro y entrega.
 6. Genera el enlace al portal desde el panel y ábrelo: ve el proyecto, los pagos y guarda datos fiscales de prueba.
 7. Panel → Métricas: deben aparecer vistas y pagos.
 

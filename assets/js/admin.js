@@ -31,7 +31,16 @@
   };
   const error = (msg) => { const e = $('[data-error]', raiz); e.textContent = msg || ''; mostrar(e, Boolean(msg)); };
 
-  const METODOS = { card: 'Tarjeta', oxxo: 'OXXO', link: 'Link', transferencia: 'Transferencia', efectivo: 'Efectivo', otro: 'Otro' };
+  const METODOS = { card: 'Tarjeta / Google Pay / Apple Pay', customer_balance: 'SPEI', oxxo: 'OXXO', link: 'Link', transferencia: 'Transferencia', efectivo: 'Efectivo', otro: 'Otro' };
+
+  // Cómo pagar, dicho para el cliente. SPEI solo aparece si el servidor lo tiene encendido.
+  function formasDePago(metodos) {
+    const m = Array.isArray(metodos) && metodos.length ? metodos : ['card'];
+    const n = [];
+    if (m.includes('card')) n.push('con tarjeta, Google Pay o Apple Pay');
+    if (m.includes('customer_balance')) n.push('por transferencia SPEI');
+    return n.length > 1 ? n.slice(0, -1).join(', ') + ' o ' + n[n.length - 1] : n[0] || 'con tarjeta';
+  }
 
   const SIN_RED = 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
   async function api(ruta, { metodo = 'GET', datos } = {}) {
@@ -122,7 +131,7 @@
       res.replaceChildren(
         el('p', { class: 'aviso', text: 'Proyecto ' + r.proyecto.codigo + ' creado. Manda la liga del primer pago al cliente.' }),
         ...r.pagos.map(p => filaLiga(p.concepto + ' (' + p.monto + ')', p.liga, v('telefono'),
-          'Hola ' + nombre + ', te comparto la liga para el ' + p.concepto.toLowerCase() + ' de tu proyecto con Integrity (' + r.proyecto.codigo + '). Puedes pagar con tarjeta o en OXXO:'))
+          'Hola ' + nombre + ', te comparto la liga para el ' + p.concepto.toLowerCase() + ' de tu proyecto con Integrity (' + r.proyecto.codigo + '). Puedes pagar ' + formasDePago(r.metodos) + ':'))
       );
       mostrar(res);
       f.reset();
@@ -134,7 +143,7 @@
   /* ---------- Proyectos y pagos ---------- */
   const ESTADOS = ['cotizado', 'activo', 'en_revision', 'entregado', 'cerrado', 'cancelado'];
   const ESTADO_TXT = { cotizado: ['Cotizado', ''], activo: ['Activo', 'ok'], en_revision: ['En revisión', 'espera'], entregado: ['Entregado', 'ok'], cerrado: ['Cerrado', ''], cancelado: ['Cancelado', 'mal'] };
-  const PAGO_TXT = { pendiente: ['Pendiente', 'espera'], esperando_oxxo: ['Espera OXXO', 'espera'], pagado: ['Pagado', 'ok'], fallido: ['Fallido', 'mal'], cancelado: ['Cancelado', ''] };
+  const PAGO_TXT = { pendiente: ['Pendiente', 'espera'], esperando_pago: ['Espera transferencia', 'espera'], esperando_oxxo: ['Espera OXXO', 'espera'], pagado: ['Pagado', 'ok'], fallido: ['Fallido', 'mal'], cancelado: ['Cancelado', ''] };
   const pill = ([txt, tipo]) => el('span', { class: 'pill' + (tipo ? ' pill--' + tipo : ''), text: txt });
   const PUB = { pendiente: 'Pendiente', coautoria: 'Coautoría', anonimizado: 'Anonimizado', no_publicar: 'No publicar' };
 
@@ -155,6 +164,7 @@
       ]),
       el('div', { class: 'field' }, [
         el('label', { text: 'Entregables (una línea: nombre | https://liga)' }),
+        el('p', { class: 'help', text: 'Sube los archivos a la carpeta de Integrity en Drive (cuenta integrity.innovate), no a tu Drive personal, y comparte cada uno como «cualquiera con la liga puede ver». Al guardar, el cliente los ve en su portal.' }),
         el('textarea', { name: 'entregables', rows: '3' }, entregables.map(e => e.nombre + ' | ' + e.url).join('\n'))
       ]),
       el('button', { class: 'btn btn--primary btn--sm', type: 'submit', text: 'Guardar cambios' })
@@ -200,8 +210,61 @@
       ]),
       el('div', { class: 'tabla-scroll' }, pagos),
       el('div', { class: 'flex wrap gap-s' }, [el('button', { class: 'copy-btn mono', type: 'button', text: 'Contrato y notas', onclick: () => tab('documentos', p.id) })]),
+      cajaPdfs(p),
       el('details', {}, [el('summary', { text: 'Editar estado, avance y entregables' }), form])
     ]);
+  }
+
+  /* ---------- Documentos PDF (LaTeX) que arma el servidor en cada paso ---------- */
+  const TIPOS_PDF = { cotizacion: 'Cotización', contrato: 'Contrato', 'anexo-b': 'Anexo B', bienvenida: 'Bienvenida', 'nota-de-cobro': 'Nota de cobro', entrega: 'Entrega' };
+  const PDF_TXT = { listo: ['Listo', 'ok'], pendiente: ['Compilando', 'espera'], sin_compilador: ['Sin compilador', 'espera'], error: ['Error', 'mal'] };
+  async function abrirPdf(id, nombre) {
+    const r = await fetch(API + '/api/admin/documentos/' + id + '/pdf', { credentials: 'omit', headers: { authorization: 'Bearer ' + token } });
+    if (!r.ok) { let c = {}; try { c = await r.json(); } catch (_) { /* nada */ } throw new Error(c.error || 'Error ' + r.status); }
+    const url = URL.createObjectURL(await r.blob());
+    const a = el('a', { href: url, download: nombre || 'documento.pdf', target: '_blank', rel: 'noopener' });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  function cajaPdfs(p) {
+    const lista = el('div', { class: 'stack' }, el('p', { class: 'muted', text: 'Cargando…' }));
+    const pagosPagados = (p.pagos || []).filter(x => x.estado === 'pagado');
+    const tipo = el('select', { 'aria-label': 'Tipo de documento' }, Object.entries(TIPOS_PDF).map(([v, t]) => el('option', { value: v, text: t })));
+    const pago = el('select', { 'aria-label': 'Pago del documento' }, [el('option', { value: '', text: 'Sin pago' }), ...pagosPagados.map(x => el('option', { value: x.id, text: x.concepto + ' (' + x.monto + ')' }))]);
+    const cargar = async () => {
+      lista.replaceChildren(el('p', { class: 'muted', text: 'Cargando…' }));
+      try {
+        const r = await api('/api/admin/documentos?proyecto=' + encodeURIComponent(p.id));
+        const filas = r.documentos.map(d => el('li', {}, [
+          el('div', {}, [
+            el('p', { class: 'revision__t', text: d.titulo }),
+            el('p', { class: 'muted', text: (d.creado || '').slice(0, 16).replace('T', ' ') + (d.bytes ? ' · ' + Math.round(d.bytes / 1024) + ' KB' : '') + (d.enviado ? ' · enviado al cliente' : '') + (d.error ? ' · ' + d.error : '') })
+          ]),
+          el('div', { class: 'flex wrap gap-s' }, [
+            pill(PDF_TXT[d.estado] || [d.estado, '']),
+            d.estado === 'listo' ? el('button', { class: 'copy-btn mono', type: 'button', text: 'Abrir PDF', onclick: async () => { try { await abrirPdf(d.id, p.codigo + '-' + d.tipo + '.pdf'); } catch (e) { error(e.message); } } }) : ''
+          ])
+        ]));
+        const aviso = r.compilador && !r.compilador.compilador ? el('p', { class: 'aviso aviso--alerta', text: 'El compilador de PDF no está conectado todavía. Falta: ' + r.compilador.falta.join(', ') + '.' }) : '';
+        lista.replaceChildren(aviso, filas.length ? el('ul', { class: 'revision' }, filas) : el('p', { class: 'muted', text: 'Este proyecto todavía no tiene PDF.' }));
+      } catch (e) { lista.replaceChildren(el('p', { class: 'aviso aviso--alerta', text: e.message === 'Ruta no encontrada.' ? 'Tu servidor todavía es la versión anterior: publica la nueva para ver los PDF.' : e.message })); }
+    };
+    const pedir = el('button', { class: 'copy-btn mono', type: 'button', text: 'Generar PDF', onclick: async () => {
+      error('');
+      try { await api('/api/admin/documentos', { metodo: 'POST', datos: { proyecto_id: p.id, tipo: tipo.value, pago_id: pago.value || undefined } }); }
+      catch (e) { error(e.message); }
+      cargar();
+    } });
+    const caja = el('details', {}, [
+      el('summary', { text: 'Documentos PDF' }),
+      el('div', { class: 'stack' }, [
+        lista,
+        el('div', { class: 'flex wrap gap-s' }, [tipo, pago, pedir, el('button', { class: 'copy-btn mono', type: 'button', text: 'Actualizar', onclick: cargar })]),
+        el('p', { class: 'help', text: 'Los PDF se arman solos al crear el proyecto y con cada pago. Tardan alrededor de un minuto en aparecer.' })
+      ])
+    ]);
+    caja.addEventListener('toggle', () => { if (caja.open) cargar(); });
+    return caja;
   }
 
   async function cargarProyectos() {
@@ -238,14 +301,35 @@
   const valDoc = (n) => (campoDoc(n)?.value || '').trim();
   const ponerDoc = (n, v) => { if (campoDoc(n)) campoDoc(n).value = v == null ? '' : String(v); };
 
-  // Mis datos: se guardan en este navegador para no capturarlos cada vez.
+  // Mis datos: se guardan en el servidor (los usan los PDF automáticos); este navegador guarda una copia.
+  const notaMios = $('[data-mis-datos-nota]', raiz);
+  const leerMios = () => Object.fromEntries($$('[data-mio]', fDoc).map(x => [x.name, x.value.trim()]));
+  const avisarRfc = () => { if (notaMios) mostrar(notaMios, !valDoc('prestador_rfc')); };
   try {
     const mios = JSON.parse(localStorage.getItem(MIS_DATOS) || '{}');
     for (const [k, v] of Object.entries(mios)) if (campoDoc(k)?.hasAttribute('data-mio') && v) ponerDoc(k, v);
   } catch (_) { /* nada */ }
-  $$('[data-mio]', fDoc).forEach(i => i.addEventListener('change', () => {
-    const mios = Object.fromEntries($$('[data-mio]', fDoc).map(x => [x.name, x.value.trim()]));
+  let misDatosCargados = false;
+  async function cargarMisDatos() {
+    if (misDatosCargados) return;
+    try {
+      const r = await api('/api/admin/mis-datos');
+      misDatosCargados = true;
+      const servidor = r.datos || {};
+      if (Object.keys(servidor).length) {
+        for (const [k, v] of Object.entries(servidor)) if (campoDoc(k)?.hasAttribute('data-mio')) ponerDoc(k, v);
+      } else {
+        const locales = Object.fromEntries(Object.entries(leerMios()).filter(([, v]) => v));
+        if (Object.keys(locales).length) await api('/api/admin/mis-datos', { metodo: 'POST', datos: locales });
+      }
+    } catch (_) { /* servidor anterior: se queda la copia local */ }
+    avisarRfc();
+  }
+  $$('[data-mio]', fDoc).forEach(i => i.addEventListener('change', async () => {
+    const mios = leerMios();
     try { localStorage.setItem(MIS_DATOS, JSON.stringify(mios)); } catch (_) { /* nada */ }
+    avisarRfc();
+    try { await api('/api/admin/mis-datos', { metodo: 'POST', datos: mios }); } catch (e) { error(e.message); }
   }));
   // Limpia documentos que nunca se abrieron (más de un día).
   try {
@@ -286,6 +370,7 @@
   }
 
   async function cargarDocs(idElegido) {
+    cargarMisDatos();
     const sel = campoDoc('proyecto');
     try {
       const r = await api('/api/admin/proyectos');
@@ -502,20 +587,30 @@
     let s; try { s = await api('/api/admin/estado'); } catch (e) { nota.textContent = ''; caja.replaceChildren(el('p', { class: 'aviso aviso--alerta', text: e.message === 'Ruta no encontrada.' ? AVISO_VIEJO : e.message })); return; }
     nota.textContent = s.contrasena.propia ? 'Ya tienes contraseña propia, guardada el ' + new Date(s.contrasena.desde.replace(' ', 'T') + 'Z').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'Todavía entras con la llave inicial. Elige aquí tu contraseña.';
     const c = s.cobro, cta = c.cuenta, av = c.aviso, SI = ['Listo', 'ok'], OJO = ['Revisar', 'espera'], NO = ['Falta', 'mal'], OPC = ['Opcional', ''];
-    const nombres = { card: 'tarjeta', oxxo: 'OXXO', link: 'Link' }, lista = (x) => x.map(m => nombres[m] || m).join(', ');
+    const nombres = { card: 'tarjeta (con Google Pay y Apple Pay)', customer_balance: 'SPEI', oxxo: 'OXXO', link: 'Link' }, lista = (x) => x.map(m => nombres[m] || m).join(', ');
     const filas = [
       ['Base de datos', s.base.lista ? SI : NO, s.base.lista ? s.base.proyectos + (s.base.proyectos === 1 ? ' proyecto guardado.' : ' proyectos guardados.') : 'El servidor no pudo leer la base.'],
       ['Contraseña del panel', s.contrasena.propia ? SI : OJO, s.contrasena.propia ? 'Contraseña propia.' : 'Sigues usando la llave inicial.'],
       ['Llave de Stripe', !c.llave ? NO : c.modo === 'real' ? SI : OJO, !c.llave ? 'Sin ella no se puede cobrar.' : c.modo === 'real' ? 'Modo real: los cobros son de verdad.' : 'Modo de prueba: no se cobra dinero real.'],
       c.llave && ['Cuenta de Stripe', !cta ? OJO : cta.cobra && cta.deposita && !cta.pendientes ? SI : NO, !cta ? 'La llave no tiene permiso para revisarla.' : !cta.cobra ? 'Stripe todavía no te permite cobrar.' : cta.pendientes ? 'Stripe te pide ' + cta.pendientes + ' dato(s) más.' : 'Puede cobrar y depositar.' + (cta.deposito_manual ? ' Los depósitos a tu banco son manuales: tienes que pedirlos en Stripe.' : '')],
       ['Aviso de pagos (webhook)', !c.secreto_webhook ? NO : !av ? OJO : av.existe && av.activo && !av.faltan.length ? SI : NO, !c.secreto_webhook ? 'Falta el secreto de firma: los pagos no se marcarían solos.' : !av ? 'La llave no tiene permiso para revisarlo.' : !av.existe ? 'Stripe no tiene registrado este servidor.' : !av.activo ? 'Está apagado en Stripe.' : av.faltan.length ? 'Faltan eventos: ' + av.faltan.join(', ') : 'Stripe avisa a este servidor y los pagos se marcan solos.'],
-      ['Métodos de pago', !c.encendidos ? OJO : c.encendidos.length === c.metodos.length ? SI : OJO, !c.encendidos ? 'Se piden: ' + lista(c.metodos) + '. No pude confirmar cuáles están encendidos en Stripe.' : c.encendidos.length === c.metodos.length ? 'Encendidos: ' + lista(c.encendidos) + '. La ficha OXXO dura ' + c.oxxo_dias + ' días.' : 'Enciende en Stripe: ' + lista(c.metodos.filter(m => !c.encendidos.includes(m))) + '.'],
+      ['Métodos de pago', !c.encendidos ? OJO : c.encendidos.length === c.metodos.length ? SI : OJO, !c.encendidos ? 'Se piden: ' + lista(c.metodos) + '. No pude confirmar cuáles están encendidos en Stripe.' : c.encendidos.length === c.metodos.length ? 'Encendidos: ' + lista(c.encendidos) + '.' + (c.metodos.includes('oxxo') ? ' La ficha OXXO dura ' + c.oxxo_dias + ' días.' : '') : 'Enciende en Stripe: ' + lista(c.metodos.filter(m => !c.encendidos.includes(m))) + '.'],
+      s.notificaciones && ['Avisos al celular', s.notificaciones.celular ? SI : NO, s.notificaciones.celular ? 'Te llega un aviso con cada pago, acceso al portal y cambio.' : 'Falta el secreto NTFY_TOPIC en Cloudflare: todavía no te llegan avisos instantáneos.'],
+      s.documentos && ['Documentos PDF', s.documentos.compilador ? SI : NO, s.documentos.compilador ? 'Los PDF se compilan en GitHub (' + s.documentos.repo + ').' : 'Falta: ' + s.documentos.falta.join(', ') + '. Sin esto no se arman los PDF automáticos.'],
       ['Correos automáticos', s.correos ? SI : OPC, s.correos ? 'Encendidos.' : 'Apagados: necesitan dominio propio. Mientras tanto, mandas las ligas por WhatsApp.'],
       ['Anti-spam del portal', s.antispam ? SI : OPC, s.antispam ? 'Turnstile encendido.' : 'Sin configurar. Hace falta cuando los clientes pidan su enlace por correo.']
     ].filter(Boolean);
     caja.replaceChildren(el('ul', { class: 'revision' }, filas.map(([t, p, d]) => el('li', {}, [el('div', {}, [el('p', { class: 'revision__t', text: t }), el('p', { class: 'muted', text: d })]), pill(p)]))));
   }
   $('[data-revisar]', raiz).addEventListener('click', cargarEstado);
+  $('[data-aviso-prueba]', raiz)?.addEventListener('click', async () => {
+    error(''); const o = $('[data-aviso-ok]', raiz); mostrar(o, false);
+    try {
+      const r = await api('/api/admin/aviso-prueba', { metodo: 'POST', datos: {} });
+      o.textContent = r.celular?.enviado ? 'Mandé un aviso de prueba. Revisa tu celular.' : r.celular?.motivo === 'sin_tema' ? 'No salió ningún aviso: falta configurar NTFY_TOPIC en Cloudflare.' : 'ntfy no aceptó el aviso. Revisa el tema en Cloudflare.';
+      mostrar(o);
+    } catch (e) { error(e.message === 'Ruta no encontrada.' ? AVISO_VIEJO : e.message); }
+  });
   $('[data-ir-ajustes]', raiz).addEventListener('click', () => { tab('ajustes'); $('#c-actual').focus(); });
   $('[data-cerrar-sesiones]', raiz).addEventListener('click', async () => {
     error(''); const o = $('[data-sesiones-ok]', raiz); mostrar(o, false);

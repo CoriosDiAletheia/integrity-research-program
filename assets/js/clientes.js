@@ -11,6 +11,7 @@
   const API = (CFG.apiBase || '').replace(/\/+$/, '');
   const pagina = document.body.dataset.page;
   const $ = (sel, raiz = document) => raiz.querySelector(sel);
+  const $$ = (sel, raiz = document) => Array.from(raiz.querySelectorAll(sel));
   const mostrar = (el, si = true) => el && el.classList.toggle('oculto', !si);
   const medir = (e) => window.IRP_MEDIR && window.IRP_MEDIR(e);
 
@@ -75,9 +76,13 @@
       const estado = d.pago.estado;
       mostrar($('[data-pagable]', raiz), estado === 'pendiente' || estado === 'fallido');
       mostrar($('[data-ya-pagado]', raiz), estado === 'pagado');
-      if (estado === 'esperando_oxxo') {
-        const f = ligaStripe(d.pago.ficha_oxxo_url);
-        if (f) $('[data-ficha]', raiz).href = f;
+      // Métodos que el servidor tiene encendidos: lo apagado no se anuncia.
+      const metodos = Array.isArray(d.metodos) ? d.metodos : ['card'];
+      $$('[data-metodo]', raiz).forEach(m => mostrar(m, metodos.includes(m.dataset.metodo)));
+      if (estado === 'esperando_pago' || estado === 'esperando_oxxo') {
+        const f = ligaStripe(d.pago.instrucciones_url || d.pago.ficha_oxxo_url);
+        const a = $('[data-ficha]', raiz);
+        if (f) a.href = f; else mostrar(a, false);
         mostrar($('[data-esperando-oxxo]', raiz));
       }
       if (estado === 'cancelado') errorEn(raiz, 'Esta liga ya no está activa. Escríbenos para darte una nueva.');
@@ -135,8 +140,8 @@
         mostrar($('[data-ok]', raiz));
         return medir('pago_exitoso');
       }
-      if (d.estado === 'esperando_oxxo') {
-        const f = ligaStripe(d.ficha_oxxo_url);
+      if (d.estado === 'esperando_pago' || d.estado === 'esperando_oxxo') {
+        const f = ligaStripe(d.instrucciones_url || d.ficha_oxxo_url);
         if (f) $('[data-oxxo] [data-ficha]', raiz).href = f;
         mostrar($('[data-cargando]', raiz), false);
         return mostrar($('[data-oxxo]', raiz));
@@ -154,7 +159,7 @@
     entregado: ['Entregado', 'ok'], cerrado: ['Cerrado', ''], cancelado: ['Cancelado', 'mal']
   };
   const PAGOS = {
-    pendiente: ['Por pagar', 'espera'], esperando_oxxo: ['Ficha OXXO en espera', 'espera'], pagado: ['Pagado', 'ok'],
+    pendiente: ['Por pagar', 'espera'], esperando_pago: ['En espera de tu transferencia', 'espera'], esperando_oxxo: ['Ficha OXXO en espera', 'espera'], pagado: ['Pagado', 'ok'],
     fallido: ['No se completó', 'mal'], cancelado: ['Cancelado', '']
   };
   const PUBLICACION = {
@@ -183,16 +188,26 @@
     catch (_) { return null; }
   };
 
-  function tarjetaProyecto(p) {
+  // Abre un PDF del portal con la sesión, sin dejar la liga en el historial.
+  async function abrirPdf(doc, sesion) {
+    const r = await fetch(API + '/api/portal/documentos/' + doc.id, { credentials: 'omit', headers: { authorization: 'Bearer ' + sesion } });
+    if (!r.ok) throw new Error('No pudimos abrir el documento. Inténtalo de nuevo.');
+    const url = URL.createObjectURL(await r.blob());
+    const a = el('a', { href: url, download: doc.codigo + ' ' + doc.titulo + '.pdf', target: '_blank', rel: 'noopener' });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  function tarjetaProyecto(p, docs = [], sesion = null) {
     const avance = Math.max(0, Math.min(100, Number(p.avance) || 0));
     const barra = el('div', { class: 'barra', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(avance) }, el('span'));
     barra.firstChild.style.width = avance + '%';
 
     const filas = p.pagos.map(x => {
       let accion = el('span', { class: 'muted', text: x.pagado_en ? fecha(x.pagado_en) : '—' });
-      const pagar = ligaSitio(x.liga), ficha = ligaStripe(x.ficha_oxxo), comp = ligaStripe(x.comprobante);
+      const pagar = ligaSitio(x.liga), ficha = ligaStripe(x.instrucciones || x.ficha_oxxo), comp = ligaStripe(x.comprobante);
       if (pagar) accion = el('a', { class: 'btn btn--primary btn--sm', href: pagar, text: 'Pagar' });
-      else if (ficha) accion = el('a', { class: 'link-arrow', href: ficha, target: '_blank', rel: 'noopener', text: 'Ver ficha' });
+      else if (ficha) accion = el('a', { class: 'link-arrow', href: ficha, target: '_blank', rel: 'noopener', text: x.estado === 'esperando_oxxo' ? 'Ver ficha' : 'Ver instrucciones' });
       else if (comp) accion = el('a', { class: 'link-arrow', href: comp, target: '_blank', rel: 'noopener', text: 'Comprobante' });
       return el('tr', {}, [
         el('td', { text: x.concepto }), el('td', { class: 'num', 'data-t': 'Monto', text: x.monto }),
@@ -232,7 +247,14 @@
         ]),
         el('div', {}, [el('p', { class: 'etiqueta', text: 'Entregables' }), entregables])
       ]),
-      el('div', {}, [el('p', { class: 'etiqueta', text: 'Pagos' }), tabla])
+      el('div', {}, [el('p', { class: 'etiqueta', text: 'Pagos' }), tabla]),
+      docs.length && sesion ? el('div', {}, [
+        el('p', { class: 'etiqueta', text: 'Documentos' }),
+        el('ul', { class: 'check-list' }, docs.map(doc => el('li', {}, el('button', {
+          class: 'link-arrow', type: 'button', text: doc.titulo + (doc.creado ? ' · ' + fecha(doc.creado) : ''),
+          onclick: async (ev) => { const b = ev.currentTarget; b.setAttribute('aria-busy', 'true'); try { await abrirPdf(doc, sesion); } catch (e) { alert(e.message); } b.removeAttribute('aria-busy'); }
+        }))))
+      ]) : null
     ]);
   }
 
@@ -295,7 +317,7 @@
       $('[data-hola]', raiz).textContent = 'Hola, ' + String(d.cliente.nombre).split(' ')[0] + '.';
       $('[data-cuenta]', raiz).textContent = d.cliente.email + (d.cliente.organizacion ? ' · ' + d.cliente.organizacion : '');
       const cont = $('[data-proyectos]', raiz);
-      cont.replaceChildren(...(d.proyectos.length ? d.proyectos.map(tarjetaProyecto)
+      cont.replaceChildren(...(d.proyectos.length ? d.proyectos.map(p => tarjetaProyecto(p, (d.documentos || []).filter(x => x.codigo === p.codigo), sesion))
         : [el('p', { class: 'muted', text: 'Todavía no hay proyectos en tu cuenta.' })]));
       const f = $('[data-form-fiscal]', raiz);
       if (d.datos_fiscales) for (const [k, v] of Object.entries(d.datos_fiscales)) if (f.elements[k] && v) f.elements[k].value = v;

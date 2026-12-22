@@ -101,7 +101,7 @@ export function compilar(tipo, datos) {
 async function desdeApi(id, api) {
   const secreto = process.env.DOCS_SECRET;
   if (!secreto) throw new Error('Falta DOCS_SECRET.');
-  if (!/^doc_[A-Za-z0-9_-]{16,40}$/.test(id) || !/^https:\/\/[A-Za-z0-9.-]+(:\d+)?(\/[\w./-]*)?$/.test(api)) throw new Error('Documento o API no válidos.');
+  if (!/^doc_[A-Za-z0-9_-]{16,40}$/.test(id) || !(/^https:\/\/[A-Za-z0-9.-]+(:\d+)?(\/[\w./-]*)?$/.test(api) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(api))) throw new Error('Documento o API no válidos.');
   const base = api.replace(/\/+$/, '');
   const cab = { authorization: `Bearer ${secreto}` };
   const r = await fetch(`${base}/api/docs/${id}/datos`, { headers: cab });

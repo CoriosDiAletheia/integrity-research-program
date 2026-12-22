@@ -213,8 +213,9 @@ Liquidación 50 % | 50</textarea></div>
               </details>
 
               <details data-mis-datos>
-                <summary>Mis datos (se guardan solo en este navegador)</summary>
+                <summary>Mis datos (se guardan en el servidor)</summary>
                 <div class="stack">
+                  <p class="aviso aviso--alerta oculto" data-mis-datos-nota role="status">Falta tu RFC: los documentos salen sin él hasta que lo escribas.</p>
                   <div class="form-row">
                     <div class="field"><label>Tu nombre completo, como en tu INE</label><input name="prestador_nombre" data-mio value="Víctor Quintero"></div>
                     <div class="field"><label>Tu RFC</label><input name="prestador_rfc" data-mio maxlength="13" autocapitalize="characters"></div>
@@ -284,6 +285,12 @@ Liquidación 50 % | 50</textarea></div>
               </div>
               <p class="muted">Pregunta a tu servidor y a Stripe cómo están las cosas. Solo revisa, no cambia nada.</p>
               <div data-estado aria-live="polite"></div>
+            </div>
+            <div class="panel stack">
+              <p class="h3">Avisos al celular</p>
+              <p class="muted">Manda un aviso de prueba para confirmar que te llegan los avisos de pagos y accesos.</p>
+              <div><button class="btn btn--ghost" type="button" data-aviso-prueba>Mandar aviso de prueba</button></div>
+              <div class="aviso oculto" data-aviso-ok role="status"></div>
             </div>
             <div class="panel stack">
               <p class="h3">Sesiones abiertas</p>

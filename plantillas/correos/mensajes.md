@@ -1,10 +1,10 @@
 # Mensajes listos para clientes (correo y WhatsApp)
 
 Cambia lo que está entre corchetes. Usa siempre el WhatsApp nuevo **+52 312 200 7068** en mensajes nuevos.
-Los correos automáticos (acceso al portal, bienvenida, pago recibido, ficha OXXO) ya los manda el servidor; aquí están los que mandas tú.
+Los correos automáticos (acceso al portal, bienvenida, pago recibido, entrega, documentos PDF) ya los manda el servidor; aquí están los que mandas tú.
 
 ## 1. Envío de cotización (WhatsApp)
-> Hola [nombre], gracias por la llamada. Te comparto la cotización de [título] (folio [IRP-…]). Incluye [entregables principales] en [X semanas]. Si te late, el anticipo del 50 % se paga aquí con tarjeta o en OXXO: [liga de pago]. Cualquier duda, por aquí te leo.
+> Hola [nombre], gracias por la llamada. Te comparto la cotización de [título] (folio [IRP-…]). Incluye [entregables principales] en [X semanas]. Si te late, el anticipo del 50 % se paga aquí con tarjeta, Google Pay o Apple Pay: [liga de pago]. Cualquier duda, por aquí te leo.
 
 ## 2. Envío de cotización (correo)
 Asunto: Cotización [IRP-…] · [título]
@@ -16,7 +16,7 @@ Te comparto la cotización de [título]. En resumen:
 - Tiempo estimado: [X semanas] desde el anticipo y la entrega de muestras o datos
 - Inversión: [$ total] MXN [+ IVA], en dos pagos de 50 %
 
-Para arrancar solo falta el anticipo: [liga de pago] (tarjeta u OXXO). También puedes pagar por transferencia; te mando los datos si lo prefieres.
+Para arrancar solo falta el anticipo: [liga de pago] (tarjeta, Google Pay o Apple Pay).
 
 Víctor Quintero
 Integrity Research Program · +52 312 200 7068

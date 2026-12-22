@@ -28,5 +28,5 @@ Con el esquema 50/50 hay dos caminos comunes. Escoge uno con tu contador y úsal
 - **Procedimiento de anticipos:** un CFDI por el anticipo y, al final, un CFDI por el total relacionado con el del anticipo, más el CFDI de egreso que lo aplica.
 - **Pago en parcialidades:** un CFDI con método **PPD** por el total al inicio y un **complemento de pago (REP)** por cada pago recibido.
 
-## Pagos con OXXO y tarjeta
-Para el SAT la forma de pago es la que usó el cliente: `04` tarjeta de crédito, `28` tarjeta de débito, `01` efectivo (OXXO), `03` transferencia. El panel interno muestra el método de cada pago.
+## Forma de pago en el CFDI
+Para el SAT la forma de pago es la que usó el cliente: `04` tarjeta de crédito, `28` tarjeta de débito (Google Pay y Apple Pay cobran a una de las dos), `03` transferencia (SPEI, cuando lo enciendas). El panel interno muestra el método de cada pago.

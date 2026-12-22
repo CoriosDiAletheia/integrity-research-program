@@ -74,7 +74,8 @@
                   <p class="etiqueta">Formas de pago</p>
                   <div class="metodos">
                     <span class="chip"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.500" y="4" width="17" height="12" rx="1.500"/><path d="M1.500 8h17M4.500 12.500h4"/></svg>Tarjeta de crédito o débito</span>
-                    <span class="chip"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.500" y="5" width="17" height="10" rx="1"/><circle cx="10" cy="10" r="2.500"/><path d="M4.500 10h.01M15.500 10h.01"/></svg>Efectivo en OXXO</span>
+                    <span class="chip"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="1.500" width="10" height="17" rx="2"/><path d="M8.500 15.500h3"/></svg>Google Pay o Apple Pay</span>
+                    <span class="chip oculto" data-metodo="customer_balance"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8l8-5 8 5M3.500 8v7M8 8v7M12 8v7M16.500 8v7M2 17h16"/></svg>Transferencia SPEI</span>
                   </div>
                 </div>
                 <label class="check-row">
@@ -82,11 +83,11 @@
                   <span>Leí y acepto los <a href="terminos.html" target="_blank" rel="noopener">Términos del servicio</a> y el <a href="aviso-de-privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a>.</span>
                 </label>
                 <button class="btn btn--primary btn--pago" type="button" data-pagar disabled>Continuar al pago seguro</button>
-                <p class="note">Con OXXO recibes una ficha válida por unos días; el pago se confirma el siguiente día hábil y un pago en OXXO no se puede devolver al mismo medio (si procede un reembolso, se hace por transferencia).</p>
+                <p class="note">Google Pay y Apple Pay aparecen solos si tu celular o navegador los tiene listos. El pago lo procesa Stripe; Integrity nunca ve los datos de tu tarjeta.</p>
               </div>
 
               <div class="aviso oculto" data-ya-pagado>Este pago ya está registrado. ¡Gracias! Puedes ver tu comprobante en el <a href="portal.html">portal de clientes</a>.</div>
-              <div class="aviso aviso--alerta oculto" data-esperando-oxxo>Tu ficha de OXXO está generada y en espera de pago. <a data-ficha href="#" target="_blank" rel="noopener">Ver ficha</a>. Cuando pagues, se confirma el siguiente día hábil.</div>
+              <div class="aviso aviso--alerta oculto" data-esperando-oxxo>Tu pago está en espera. <a data-ficha href="#" target="_blank" rel="noopener">Ver instrucciones de pago</a>. En cuanto llegue, se confirma solo y te avisamos.</div>
             </div>
           </div>
           <p class="note boleto__pie">¿Prefieres transferencia o tienes dudas? Escríbenos por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a>.</p>

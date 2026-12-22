@@ -624,7 +624,8 @@ async function adminCrear(env, request, url) {
     ok: true,
     proyecto: { ...proyecto, titulo },
     pagos: pagos.map(p => ({ id: p.id, concepto: p.concepto, monto: pesos(p.monto), liga: ligaPago(env, p.id) })),
-    documentos: docs
+    documentos: docs,
+    metodos: metodosPago(env)
   }, 201);
 }
 

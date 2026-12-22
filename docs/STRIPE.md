@@ -17,9 +17,10 @@ API /api/stripe/webhook ◄──────────── aviso firmado de
 1. En `admin.html` creas la cotización: cliente, servicio, total y plan (por defecto 50 % / 50 %). El sistema crea el proyecto `IRP-AAMM-XXXX` y una **liga de pago** por cada parte.
 2. Mandas la primera liga por WhatsApp (el panel arma el mensaje).
 3. El cliente abre `pagar.html?p=pay_…`, ve concepto y monto, acepta términos y pasa a Stripe.
-4. Paga con tarjeta u OXXO (los métodos salen de `METODOS_PAGO`; se puede agregar `link`).
+4. Paga con tarjeta, Google Pay o Apple Pay (los métodos salen de `METODOS_PAGO`; `card` incluye las dos carteras si están encendidas en Stripe).
    - **Tarjeta:** Stripe confirma al instante → webhook `checkout.session.completed` con `payment_status = paid`.
-   - **OXXO:** primero llega `checkout.session.completed` con `payment_status = unpaid` → el pago queda “esperando OXXO” y el cliente recibe su ficha. Cuando paga, llega `checkout.session.async_payment_succeeded` (el siguiente día hábil). Si la ficha vence, llega `checkout.session.async_payment_failed` y la liga vuelve a quedar disponible.
+   - **SPEI (apagado por ahora; se enciende con `METODOS_PAGO = "card,spei"`):** igual que OXXO antes: primero llega `checkout.session.completed` con `payment_status = unpaid` → el pago queda “esperando pago” y el cliente recibe sus instrucciones de transferencia. Cuando llega el dinero, llega `checkout.session.async_payment_succeeded`.
+   - **OXXO (ya no se usa):** primero llega `checkout.session.completed` con `payment_status = unpaid` → el pago queda “esperando OXXO” y el cliente recibe su ficha. Cuando paga, llega `checkout.session.async_payment_succeeded` (el siguiente día hábil). Si la ficha vence, llega `checkout.session.async_payment_failed` y la liga vuelve a quedar disponible.
 5. Con el primer pago, el proyecto pasa a **activo** y el cliente recibe la bienvenida con acceso al portal. Con los siguientes, un correo de “pago recibido”.
 6. Stripe manda su **recibo** al correo del cliente (`receipt_email`) y el portal muestra la liga al recibo. No es CFDI. Si activas `FACTURAS_STRIPE = "1"`, además se genera un comprobante tipo factura de Stripe (puede tener comisión extra).
 
@@ -36,7 +37,14 @@ El webhook verifica la firma de Stripe, ignora eventos repetidos (Stripe a veces
 - Las llamadas a Stripe llevan *idempotency keys* (Stripe ignora la segunda vez la misma petición).
 - Un pago ya pagado no genera otra sesión.
 
-## OXXO: lo que hay que saber
+## OXXO (apagado desde el 22 de diciembre de 2026)
+Se quitó del cobro. El código sigue aceptándolo solo si se vuelve a poner `oxxo` en `METODOS_PAGO`.
+
+## SPEI: cómo encenderlo
+1. Stripe → Configuración → Métodos de pago → Transferencias bancarias (México). Stripe pide verificar identidad (INE y selfie).
+2. En `servidor/wrangler.toml` cambia `METODOS_PAGO = "card"` por `METODOS_PAGO = "card,spei"` y publica el servidor. Nada más: la página de pago y el panel lo anuncian solos.
+
+## OXXO: lo que había que saber
 - Solo para clientes en México y en pesos. La ficha dura `OXXO_DIAS` días (configurado en 3; Stripe permite 1 a 7).
 - **No tiene reembolsos ni contracargos en Stripe.** Si hay que devolver dinero de un pago OXXO, se hace por transferencia (así lo dicen los términos).
 - No funciona con suscripciones, Invoicing ni el portal de facturación de Stripe; por eso este sistema usa Checkout de pago único.
