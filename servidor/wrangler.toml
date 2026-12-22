@@ -32,6 +32,11 @@ METODOS_PAGO = "card,oxxo"
 FACTURAS_STRIPE = "0"
 # Opcional, solo con FACTURAS_STRIPE = "1": id del portal de facturación (bpc_...).
 # STRIPE_PORTAL_CONFIG = ""
+# "1" pide la casilla anti-robots de Turnstile para entrar al panel. Antes de encenderlo pon la llave
+# pública en assets/js/main.js (turnstileSiteKey) y el secreto TURNSTILE_SECRET en Cloudflare.
+PANEL_TURNSTILE = "0"
+# "1" manda un correo a ADMIN_EMAIL cada vez que alguien entra al panel (necesita los correos encendidos).
+AVISO_ENTRADAS = "1"
 
 [[d1_databases]]
 binding = "DB"

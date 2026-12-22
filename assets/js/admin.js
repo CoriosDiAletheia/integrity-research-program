@@ -21,6 +21,7 @@
   const el = (tag, props = {}, hijos = []) => {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
       if (k === 'text') n.textContent = v;
       else if (k === 'class') n.className = v;
       else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
@@ -68,7 +69,7 @@
   };
 
   function salir() {
-    token = '';
+    token = ''; v2 = null;
     try { sessionStorage.removeItem(CLAVE); } catch (_) { /* nada */ }
     mostrar($('[data-zona]', raiz), false);
     mostrar($('[data-salir]', raiz), false);
@@ -96,7 +97,20 @@
     if (nombre === 'metricas') cargarMetricas(30);
     if (nombre === 'documentos') cargarDocs(idDoc);
     if (nombre === 'ajustes') cargarEstado();
+    if (nombre === 'clientes') cargarClientes();
+    if (nombre === 'historial') cargarHistorial(filtroHist);
   }
+
+  /* El servidor nuevo trae gestión de datos e historial. Con el servidor anterior esas partes se
+     esconden y se avisa que hay que actualizarlo; todo lo demás funciona igual. */
+  let v2 = null;
+  async function capacidades() {
+    if (v2 !== null) return v2;
+    try { const s = await api('/api/admin/estado'); v2 = (s.version_api || 0) >= 2; }
+    catch (e) { if (e.message === 'Ruta no encontrada.') v2 = false; else return false; }
+    return v2;
+  }
+  const avisoViejo = () => el('p', { class: 'aviso aviso--alerta', text: AVISO_VIEJO });
 
   /* ---------- Nueva cotización ---------- */
   function leerPlan(texto) {
@@ -111,16 +125,18 @@
     error('');
     const f = ev.currentTarget, v = (n) => f.elements[n].value.trim();
     const b = f.querySelector('button[type=submit]'); b.setAttribute('aria-busy', 'true');
+    const prueba = f.elements.es_prueba.checked;
+    if (prueba && !await capacidades()) { b.removeAttribute('aria-busy'); error(AVISO_VIEJO); return; }
     try {
       const r = await api('/api/admin/proyectos', { metodo: 'POST', datos: {
         cliente: { email: v('email'), nombre: v('nombre'), organizacion: v('organizacion'), telefono: v('telefono') },
         servicio: v('servicio'), titulo: v('titulo'), descripcion: v('descripcion'), total: v('total'),
-        pagos: leerPlan(f.elements.plan.value), publicacion: v('publicacion')
+        pagos: leerPlan(f.elements.plan.value), publicacion: v('publicacion'), es_prueba: prueba
       } });
       const nombre = v('nombre').split(' ')[0];
       const res = $('[data-resultado]', raiz);
       res.replaceChildren(
-        el('p', { class: 'aviso', text: 'Proyecto ' + r.proyecto.codigo + ' creado. Manda la liga del primer pago al cliente.' }),
+        el('p', { class: 'aviso', text: 'Proyecto ' + r.proyecto.codigo + (prueba ? ' de prueba' : '') + ' creado. Manda la liga del primer pago al cliente.' }),
         ...r.pagos.map(p => filaLiga(p.concepto + ' (' + p.monto + ')', p.liga, v('telefono'),
           'Hola ' + nombre + ', te comparto la liga para el ' + p.concepto.toLowerCase() + ' de tu proyecto con Integrity (' + r.proyecto.codigo + '). Puedes pagar con tarjeta o en OXXO:'))
       );
@@ -144,7 +160,11 @@
     const sel = (nombre, opciones, actual) => el('select', { name: nombre }, opciones.map(([v, t]) => {
       const o = el('option', { value: v, text: t }); if (v === actual) o.selected = true; return o;
     }));
+    const casillaPrueba = el('input', { type: 'checkbox', name: 'es_prueba' });
+    casillaPrueba.checked = Boolean(p.es_prueba);
     const form = el('form', { class: 'form stack' }, [
+      v2 && el('div', { class: 'field' }, [el('label', { text: 'Título' }), el('input', { name: 'titulo', value: p.titulo || '', maxlength: '160' })]),
+      v2 && el('div', { class: 'field' }, [el('label', { text: 'Descripción (la ve el cliente)' }), el('textarea', { name: 'descripcion', rows: '2', maxlength: '2000' }, p.descripcion || '')]),
       el('div', { class: 'form-row' }, [
         el('div', { class: 'field' }, [el('label', { text: 'Estado' }), sel('estado', ESTADOS.map(e => [e, ESTADO_TXT[e][0]]), p.estado)]),
         el('div', { class: 'field' }, [el('label', { text: 'Publicación' }), sel('publicacion', Object.entries(PUB), p.publicacion)])
@@ -157,6 +177,7 @@
         el('label', { text: 'Entregables (una línea: nombre | https://liga)' }),
         el('textarea', { name: 'entregables', rows: '3' }, entregables.map(e => e.nombre + ' | ' + e.url).join('\n'))
       ]),
+      v2 && el('label', { class: 'check-row' }, [casillaPrueba, el('span', { text: 'Proyecto de prueba (no cuenta en métricas y se puede borrar)' })]),
       el('button', { class: 'btn btn--primary btn--sm', type: 'submit', text: 'Guardar cambios' })
     ]);
     form.addEventListener('submit', async (ev) => {
@@ -165,10 +186,11 @@
       const lista = String(fd.get('entregables')).split('\n').map(l => l.trim()).filter(Boolean).map(l => {
         const i = l.lastIndexOf('|'); return { nombre: l.slice(0, i).trim(), url: l.slice(i + 1).trim() };
       });
+      if (fd.get('estado') === 'cancelado' && p.estado !== 'cancelado' && !confirm('¿Cancelar ' + p.codigo + '? Las ligas sin pagar dejan de funcionar. Lo ya cobrado no se toca.')) return;
+      const datos = { estado: fd.get('estado'), publicacion: fd.get('publicacion'), etapa: fd.get('etapa'), avance: fd.get('avance'), entregables: lista };
+      if (v2) Object.assign(datos, { titulo: fd.get('titulo'), descripcion: fd.get('descripcion'), es_prueba: casillaPrueba.checked });
       try {
-        await api('/api/admin/proyectos/' + p.id, { metodo: 'POST', datos: {
-          estado: fd.get('estado'), publicacion: fd.get('publicacion'), etapa: fd.get('etapa'), avance: fd.get('avance'), entregables: lista
-        } });
+        await api('/api/admin/proyectos/' + p.id, { metodo: 'POST', datos });
         cargarProyectos();
       } catch (e) { error(e.message); }
     });
@@ -178,12 +200,16 @@
       el('tbody', {}, p.pagos.map(x => el('tr', {}, [
         el('td', { text: x.concepto }), el('td', { class: 'num', 'data-t': 'Monto', text: x.monto }), el('td', { 'data-t': 'Estado' }, pill(PAGO_TXT[x.estado] || [x.estado, ''])),
         el('td', { 'data-t': 'Método', text: METODOS[x.metodo] || x.metodo || '—' }),
-        el('td', {}, ['pendiente', 'fallido'].includes(x.estado) ? el('div', { class: 'flex wrap gap-s' }, [
+        el('td', {}, x.estado === 'cancelado' && v2 ? el('button', { class: 'copy-btn mono', type: 'button', text: 'Reactivar liga', onclick: () => accionPago(x, 'reactivar') })
+          : ['pendiente', 'fallido'].includes(x.estado) ? el('div', { class: 'flex wrap gap-s' }, [
           el('button', { class: 'copy-btn mono', type: 'button', text: 'Copiar liga', onclick: (e) => copiar(x.liga, e.currentTarget) }),
           el('button', { class: 'copy-btn mono', type: 'button', text: 'Marcar pagado (transferencia)', onclick: async () => {
             if (!confirm('¿Confirmas que ya ves ' + x.monto + ' en tu cuenta? Avísale tú al cliente: los correos automáticos todavía no están activos.')) return;
             try { await api('/api/admin/pagos/' + x.id + '/manual', { metodo: 'POST', datos: { metodo: 'transferencia' } }); cargarProyectos(); }
             catch (e) { error(e.message); }
+          } }),
+          v2 && el('button', { class: 'copy-btn mono', type: 'button', text: 'Cancelar liga', onclick: () => {
+            if (confirm('¿Cancelar la liga de ' + x.concepto + ' (' + x.monto + ')? Deja de funcionar al instante; puedes reactivarla después.')) accionPago(x, 'cancelar');
           } })
         ]) : (x.factura_stripe_url && /^https:\/\//.test(x.factura_stripe_url) ? el('a', { class: 'link-arrow', href: x.factura_stripe_url, target: '_blank', rel: 'noopener', text: 'Comprobante' }) : ''))
       ])))
@@ -192,7 +218,7 @@
     return el('article', { class: 'panel proy' }, [
       el('div', { class: 'proy__head' }, [
         el('div', {}, [
-          el('p', { class: 'etiqueta', text: p.codigo + ' · ' + p.servicio + ' · ' + (p.creado || '').slice(0, 10) }),
+          el('p', { class: 'etiqueta', text: p.codigo + ' · ' + p.servicio + ' · ' + (p.creado || '').slice(0, 10) + (p.es_prueba ? ' · PRUEBA' : '') }),
           el('p', { class: 'h3', text: p.titulo }),
           el('p', { class: 'muted', text: p.cliente_nombre + ' · ' + p.cliente_email + (p.cliente_org ? ' · ' + p.cliente_org : '') })
         ]),
@@ -200,13 +226,76 @@
       ]),
       el('div', { class: 'tabla-scroll' }, pagos),
       el('div', { class: 'flex wrap gap-s' }, [el('button', { class: 'copy-btn mono', type: 'button', text: 'Contrato y notas', onclick: () => tab('documentos', p.id) })]),
-      el('details', {}, [el('summary', { text: 'Editar estado, avance y entregables' }), form])
+      el('details', {}, [el('summary', { text: 'Editar datos, estado, avance y entregables' }), form]),
+      v2 ? el('details', {}, [el('summary', { text: 'Pagos: cambiar, agregar o borrar el proyecto' }), masAcciones(p)]) : null
     ]);
+  }
+
+  async function accionPago(x, que) {
+    error('');
+    try { await api('/api/admin/pagos/' + x.id + '/' + que, { metodo: 'POST', datos: {} }); cargarProyectos(); }
+    catch (e) { error(e.message); }
+  }
+
+  function masAcciones(p) {
+    const opciones = p.pagos.map(x => el('option', { value: x.id, text: x.concepto + ' · ' + x.monto + ' · ' + (PAGO_TXT[x.estado] || [x.estado])[0] }));
+    const fPago = el('form', { class: 'form stack' }, [
+      el('p', { class: 'etiqueta', text: 'Cambiar un pago' }),
+      el('div', { class: 'field' }, [el('label', { text: 'Pago' }), el('select', { name: 'pago' }, opciones)]),
+      el('div', { class: 'form-row' }, [
+        el('div', { class: 'field' }, [el('label', { text: 'Concepto nuevo (vacío = igual)' }), el('input', { name: 'concepto', maxlength: '80' })]),
+        el('div', { class: 'field' }, [el('label', { text: 'Monto nuevo en pesos (vacío = igual)' }), el('input', { name: 'monto', inputmode: 'decimal' })])
+      ]),
+      el('p', { class: 'help', text: 'El monto solo cambia en pagos pendientes; la liga anterior se cierra en Stripe y la misma liga cobra el monto nuevo. Lo ya cobrado no se modifica.' }),
+      el('button', { class: 'btn btn--ghost btn--sm', type: 'submit', text: 'Guardar pago' })
+    ]);
+    fPago.addEventListener('submit', async (ev) => {
+      ev.preventDefault(); error('');
+      const x = p.pagos.find(y => y.id === fPago.elements.pago.value), concepto = fPago.elements.concepto.value.trim(), monto = fPago.elements.monto.value.trim();
+      if (!concepto && !monto) { error('Escribe un concepto o un monto nuevo.'); return; }
+      const datos = {}; if (concepto) datos.concepto = concepto; if (monto) datos.monto = monto;
+      if (x.estado === 'pagado') {
+        if (monto) { error('Ese pago ya está cobrado: su monto no se cambia. Si hay que devolver dinero, hazlo desde Stripe.'); return; }
+        if (!confirm('Ese pago ya está cobrado. Solo se cambiará el texto del concepto. ¿Seguir?')) return;
+        datos.confirmar = true;
+      } else if (monto && !confirm('¿Cambiar ' + x.concepto + ' de ' + x.monto + ' a $' + monto + '? Si el cliente tenía la página de pago abierta, tendrá que recargarla.')) return;
+      try { await api('/api/admin/pagos/' + x.id, { metodo: 'POST', datos }); cargarProyectos(); } catch (e) { error(e.message); }
+    });
+    const fNuevo = el('form', { class: 'form stack' }, [
+      el('p', { class: 'etiqueta', text: 'Agregar un pago' }),
+      el('div', { class: 'form-row' }, [
+        el('div', { class: 'field' }, [el('label', { text: 'Concepto' }), el('input', { name: 'concepto', maxlength: '80', required: '' })]),
+        el('div', { class: 'field' }, [el('label', { text: 'Monto en pesos' }), el('input', { name: 'monto', inputmode: 'decimal', required: '' })])
+      ]),
+      el('button', { class: 'btn btn--ghost btn--sm', type: 'submit', text: 'Agregar y crear liga' })
+    ]);
+    fNuevo.addEventListener('submit', async (ev) => {
+      ev.preventDefault(); error('');
+      try { await api('/api/admin/proyectos/' + p.id + '/pagos', { metodo: 'POST', datos: { concepto: fNuevo.elements.concepto.value, monto: fNuevo.elements.monto.value } }); cargarProyectos(); }
+      catch (e) { error(e.message); }
+    });
+    const cobrado = p.pagos.some(x => ['pagado', 'esperando_oxxo'].includes(x.estado));
+    const borrar = el('div', { class: 'stack' }, [
+      el('p', { class: 'etiqueta', text: 'Borrar el proyecto' }),
+      el('p', { class: 'help', text: cobrado && !p.es_prueba ? 'Tiene pagos cobrados: no se puede borrar para no perder el registro. Cámbialo a Cancelado.' : 'Se borran el proyecto y sus ligas (se cierran en Stripe). Queda una copia en el Historial.' }),
+      el('div', {}, el('button', { class: 'btn btn--ghost btn--sm', type: 'button', text: 'Borrar proyecto', disabled: cobrado && !p.es_prueba ? '' : null, onclick: async () => {
+        const c = prompt('Para borrar escribe el código del proyecto: ' + p.codigo);
+        if (c == null) return;
+        error('');
+        try {
+          const r = await api('/api/admin/proyectos/' + p.id + '/borrar', { metodo: 'POST', datos: { confirmar: c.trim() } });
+          if (r.cobros_en_stripe) alert('Borrado. Tenía ' + r.cobros_en_stripe + ' cobro(s) en Stripe: siguen ahí; si era prueba con dinero real, reembólsalo desde Stripe.');
+          cargarProyectos();
+        } catch (e) { error(e.message); }
+      } }))
+    ]);
+    return el('div', { class: 'stack' }, [p.pagos.length ? fPago : null, fNuevo, borrar]);
   }
 
   async function cargarProyectos() {
     const lista = $('[data-lista]', raiz);
     lista.replaceChildren(el('p', { class: 'muted', text: 'Cargando…' }));
+    await capacidades();
     try {
       const r = await api('/api/admin/proyectos');
       lista.replaceChildren(...(r.proyectos.length ? r.proyectos.map(tarjeta) : [el('p', { class: 'muted', text: 'Aún no hay proyectos.' })]));
@@ -223,6 +312,92 @@
       mostrar(box);
     } catch (e) { error(e.message); }
   });
+
+  /* ---------- Clientes ---------- */
+  async function cargarClientes() {
+    const caja = $('[data-clientes]', raiz);
+    caja.replaceChildren(el('p', { class: 'muted', text: 'Cargando…' }));
+    if (!await capacidades()) { caja.replaceChildren(avisoViejo()); return; }
+    let r; try { r = await api('/api/admin/clientes'); } catch (e) { caja.replaceChildren(); error(e.message); return; }
+    if (!r.clientes.length) { caja.replaceChildren(el('p', { class: 'muted', text: 'Aún no hay clientes.' })); return; }
+    caja.replaceChildren(...r.clientes.map(c => {
+      const f = el('form', { class: 'form stack' }, [
+        el('div', { class: 'form-row' }, [
+          el('div', { class: 'field' }, [el('label', { text: 'Nombre' }), el('input', { name: 'nombre', value: c.nombre, maxlength: '120', required: '' })]),
+          el('div', { class: 'field' }, [el('label', { text: 'Correo' }), el('input', { name: 'email', type: 'email', value: c.email, required: '' })])
+        ]),
+        el('div', { class: 'form-row' }, [
+          el('div', { class: 'field' }, [el('label', { text: 'Organización' }), el('input', { name: 'organizacion', value: c.organizacion || '', maxlength: '160' })]),
+          el('div', { class: 'field' }, [el('label', { text: 'WhatsApp' }), el('input', { name: 'telefono', value: c.telefono || '', inputmode: 'tel', maxlength: '30' })])
+        ]),
+        el('div', { class: 'flex wrap gap-s' }, [
+          el('button', { class: 'btn btn--primary btn--sm', type: 'submit', text: 'Guardar' }),
+          c.proyectos ? null : el('button', { class: 'btn btn--ghost btn--sm', type: 'button', text: 'Borrar cliente', onclick: async () => {
+            const conf = prompt('Para borrar escribe su correo: ' + c.email);
+            if (conf == null) return;
+            error('');
+            try { await api('/api/admin/clientes/' + c.id + '/borrar', { metodo: 'POST', datos: { confirmar: conf } }); cargarClientes(); } catch (e) { error(e.message); }
+          } })
+        ])
+      ]);
+      f.addEventListener('submit', async (ev) => {
+        ev.preventDefault(); error('');
+        const v = (n) => f.elements[n].value.trim();
+        if (v('email').toLowerCase() !== c.email.toLowerCase() && !confirm('El cliente entrará a su portal con el correo nuevo: ' + v('email') + '. ¿Seguir?')) return;
+        try { await api('/api/admin/clientes/' + c.id, { metodo: 'POST', datos: { nombre: v('nombre'), email: v('email'), organizacion: v('organizacion'), telefono: v('telefono') } }); cargarClientes(); }
+        catch (e) { error(e.message); }
+      });
+      return el('article', { class: 'panel stack' }, [
+        el('div', {}, [
+          el('p', { class: 'h3', text: c.nombre }),
+          el('p', { class: 'muted', text: c.email + (c.organizacion ? ' · ' + c.organizacion : '') + ' · ' + c.proyectos + (c.proyectos === 1 ? ' proyecto' : ' proyectos') })
+        ]),
+        el('details', {}, [el('summary', { text: 'Editar datos' }), f])
+      ]);
+    }));
+  }
+
+  /* ---------- Historial ---------- */
+  const ACCION_TXT = {
+    entrada: 'Entrada al panel', entrada_fallida: 'Contraseña equivocada', bloqueo: 'Bloqueo automático', crear_proyecto: 'Proyecto creado',
+    editar_proyecto: 'Proyecto editado', borrar_proyecto: 'Proyecto borrado', editar_cliente: 'Cliente editado', borrar_cliente: 'Cliente borrado',
+    editar_pago: 'Pago editado', cancelar_pago: 'Liga cancelada', reactivar_pago: 'Liga reactivada', agregar_pago: 'Pago agregado',
+    pago_manual: 'Pago marcado a mano', cobro_duplicado: 'COBRO DUPLICADO: reembolsa uno', pago_sin_registro: 'Cobro de una liga borrada',
+    contrasena: 'Contraseña cambiada', cerrar_sesiones: 'Sesiones cerradas'
+  };
+  const GRUPOS = { entradas: ['entrada', 'entrada_fallida', 'bloqueo'], alertas: ['cobro_duplicado', 'pago_sin_registro', 'bloqueo'] };
+  let filtroHist = '';
+  const valorTxt = (k, v) => v == null || v === '' ? '—' : /centavos/.test(k) && typeof v === 'number' ? dinero(v) : typeof v === 'object' ? (Array.isArray(v) ? v.length + ' elemento(s)' : '…') : String(v);
+  const CAMPO_TXT = { monto_centavos: 'monto', total_centavos: 'total', es_prueba: 'prueba', payment_intent_id: 'cobro Stripe' };
+  function resumen(h) {
+    const a = h.antes || {}, d = h.despues || {};
+    const partes = Object.keys(d).length && Object.keys(a).length
+      ? Object.keys(d).map(k => (CAMPO_TXT[k] || k) + ': ' + valorTxt(k, a[k]) + ' → ' + valorTxt(k, d[k]))
+      : Object.entries(Object.keys(d).length ? d : a).filter(([k]) => k !== 'navegador').map(([k, v]) => (CAMPO_TXT[k] || k) + ': ' + valorTxt(k, v));
+    if (a.codigo && !d.codigo) partes.unshift(a.codigo);
+    return partes.join(' · ').slice(0, 300);
+  }
+  async function cargarHistorial(filtro) {
+    filtroHist = filtro || '';
+    $$('[data-hist]', raiz).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hist === filtroHist)));
+    const caja = $('[data-historial]', raiz);
+    caja.replaceChildren(el('p', { class: 'muted', text: 'Cargando…' }));
+    if (!await capacidades()) { caja.replaceChildren(avisoViejo()); return; }
+    let r; try { r = await api('/api/admin/historial?limite=300'); } catch (e) { caja.replaceChildren(); error(e.message); return; }
+    const lista = r.historial.filter(h => !filtroHist ? true : filtroHist === 'cambios' ? !GRUPOS.entradas.includes(h.accion) : GRUPOS[filtroHist].includes(h.accion));
+    if (!lista.length) { caja.replaceChildren(el('p', { class: 'muted panel', text: 'Nada que mostrar todavía.' })); return; }
+    const malo = new Set(['cobro_duplicado', 'pago_sin_registro', 'bloqueo', 'entrada_fallida']);
+    caja.replaceChildren(el('div', { class: 'panel tabla-scroll' }, el('table', { class: 'tabla tabla--fichas' }, [
+      el('thead', {}, el('tr', {}, ['Cuándo', 'Qué', 'Detalle', 'Desde'].map(t => el('th', { text: t })))),
+      el('tbody', {}, lista.map(h => el('tr', {}, [
+        el('td', { 'data-t': 'Cuándo', text: new Date(h.cuando.replace(' ', 'T') + 'Z').toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' }) }),
+        el('td', { 'data-t': 'Qué' }, malo.has(h.accion) ? pill([ACCION_TXT[h.accion] || h.accion, 'mal']) : document.createTextNode(ACCION_TXT[h.accion] || h.accion)),
+        el('td', { 'data-t': 'Detalle', text: resumen(h) }),
+        el('td', { 'data-t': 'Desde', class: 'mono', text: (h.ip || '—') + (h.despues?.pais ? ' · ' + h.despues.pais : '') })
+      ])))
+    ])));
+  }
+  $$('[data-hist]', raiz).forEach(b => b.addEventListener('click', () => cargarHistorial(b.dataset.hist)));
 
   /* ---------- Documentos (contrato, cotización, nota de cobro) ---------- */
   const SERVICIO_TXT = { mira: 'Microensayo MIRA', ibe: 'Investigación bajo encargo', prototipado: 'Diseño y prototipado', datos: 'Análisis de datos avanzado', web: 'Desarrollo web', campo: 'Exploración técnica de campo', consultoria: 'Consultoría científica' };
@@ -499,7 +674,7 @@
 
   async function cargarEstado() {
     const caja = $('[data-estado]', raiz), nota = $('[data-clave-estado]', raiz); caja.replaceChildren(el('p', { class: 'muted', text: 'Revisando…' }));
-    let s; try { s = await api('/api/admin/estado'); } catch (e) { nota.textContent = ''; caja.replaceChildren(el('p', { class: 'aviso aviso--alerta', text: e.message === 'Ruta no encontrada.' ? AVISO_VIEJO : e.message })); return; }
+    let s; try { s = await api('/api/admin/estado'); v2 = (s.version_api || 0) >= 2; } catch (e) { nota.textContent = ''; caja.replaceChildren(el('p', { class: 'aviso aviso--alerta', text: e.message === 'Ruta no encontrada.' ? AVISO_VIEJO : e.message })); return; }
     nota.textContent = s.contrasena.propia ? 'Ya tienes contraseña propia, guardada el ' + new Date(s.contrasena.desde.replace(' ', 'T') + 'Z').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'Todavía entras con la llave inicial. Elige aquí tu contraseña.';
     const c = s.cobro, cta = c.cuenta, av = c.aviso, SI = ['Listo', 'ok'], OJO = ['Revisar', 'espera'], NO = ['Falta', 'mal'], OPC = ['Opcional', ''];
     const nombres = { card: 'tarjeta', oxxo: 'OXXO', link: 'Link' }, lista = (x) => x.map(m => nombres[m] || m).join(', ');
@@ -511,7 +686,12 @@
       ['Aviso de pagos (webhook)', !c.secreto_webhook ? NO : !av ? OJO : av.existe && av.activo && !av.faltan.length ? SI : NO, !c.secreto_webhook ? 'Falta el secreto de firma: los pagos no se marcarían solos.' : !av ? 'La llave no tiene permiso para revisarlo.' : !av.existe ? 'Stripe no tiene registrado este servidor.' : !av.activo ? 'Está apagado en Stripe.' : av.faltan.length ? 'Faltan eventos: ' + av.faltan.join(', ') : 'Stripe avisa a este servidor y los pagos se marcan solos.'],
       ['Métodos de pago', !c.encendidos ? OJO : c.encendidos.length === c.metodos.length ? SI : OJO, !c.encendidos ? 'Se piden: ' + lista(c.metodos) + '. No pude confirmar cuáles están encendidos en Stripe.' : c.encendidos.length === c.metodos.length ? 'Encendidos: ' + lista(c.encendidos) + '. La ficha OXXO dura ' + c.oxxo_dias + ' días.' : 'Enciende en Stripe: ' + lista(c.metodos.filter(m => !c.encendidos.includes(m))) + '.'],
       ['Correos automáticos', s.correos ? SI : OPC, s.correos ? 'Encendidos.' : 'Apagados: necesitan dominio propio. Mientras tanto, mandas las ligas por WhatsApp.'],
-      ['Anti-spam del portal', s.antispam ? SI : OPC, s.antispam ? 'Turnstile encendido.' : 'Sin configurar. Hace falta cuando los clientes pidan su enlace por correo.']
+      ['Anti-spam del portal', s.antispam ? SI : OPC, s.antispam ? 'Turnstile encendido.' : 'Sin configurar. Hace falta cuando los clientes pidan su enlace por correo.'],
+      ...(s.defensas ? [
+        ['Bloqueo de intentos', SI, s.defensas.bloqueo.porIp + ' contraseñas equivocadas bloquean esa conexión ' + s.defensas.bloqueo.baseMin + ' min, y el bloqueo crece. ' + (s.defensas.fallos_24h ?? 0) + ' fallo(s) en las últimas 24 h (detalle en Historial).'],
+        ['Anti-robots al entrar al panel', s.defensas.turnstile_panel ? SI : OPC, s.defensas.turnstile_panel ? 'Turnstile encendido en la entrada.' : 'Apagado. Se enciende con PANEL_TURNSTILE = "1" cuando tengas Turnstile configurado.'],
+        ['Aviso de entradas por correo', s.defensas.aviso_entradas ? SI : OPC, s.defensas.aviso_entradas ? 'Te llega un correo cada vez que alguien entra al panel.' : 'Se activa solo cuando enciendas los correos. Mientras, las entradas se ven en Historial.']
+      ] : [['Defensas del panel', OJO, AVISO_VIEJO]])
     ].filter(Boolean);
     caja.replaceChildren(el('ul', { class: 'revision' }, filas.map(([t, p, d]) => el('li', {}, [el('div', {}, [el('p', { class: 'revision__t', text: t }), el('p', { class: 'muted', text: d })]), pill(p)]))));
   }
@@ -524,8 +704,26 @@
 
   /* Cambia la contraseña por una sesión. Si el servidor aún es el anterior (no conoce esta ruta),
      responde "No autorizado." y se usa la llave directa, como antes. */
+  // Casilla anti-robots en la entrada: solo aparece si hay llave pública de Turnstile en main.js.
+  const cajaTs = $('[data-turnstile-panel]', raiz), ts = { id: null, listo: null };
+  function cargarTurnstile() {
+    if (ts.listo) return ts.listo;
+    if (!CFG.turnstileSiteKey || !cajaTs) return (ts.listo = Promise.resolve(null));
+    ts.listo = new Promise((res) => {
+      window.irpTurnstilePanel = () => { ts.id = window.turnstile.render(cajaTs, { sitekey: CFG.turnstileSiteKey, language: 'es', theme: 'dark' }); res(ts.id); };
+      const sc = document.createElement('script');
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=irpTurnstilePanel';
+      sc.async = true; sc.onerror = () => res(null);
+      document.head.append(sc);
+    });
+    return ts.listo;
+  }
+  const tokenTurnstile = () => (ts.id != null && window.turnstile ? window.turnstile.getResponse(ts.id) : '') || undefined;
+  const reiniciarTurnstile = () => { if (ts.id != null && window.turnstile) window.turnstile.reset(ts.id); };
+
   async function iniciar(contrasena) {
-    const r = await fetch(API + '/api/admin/entrar', { method: 'POST', credentials: 'omit', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ contrasena }) });
+    await cargarTurnstile();
+    const r = await fetch(API + '/api/admin/entrar', { method: 'POST', credentials: 'omit', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ contrasena, turnstile: tokenTurnstile() }) });
     let c = {}; try { c = await r.json(); } catch (_) { /* vacío */ }
     if (r.ok) { guardarSesion(c.sesion); return c.con_llave_inicial; }
     if (r.status === 401 && c.error === 'No autorizado.' && /^[\x21-\x7e]+$/.test(contrasena)) {
@@ -538,11 +736,12 @@
 
   /* ---------- Arranque ---------- */
   if (!API) { mostrar($('[data-sin-api]', raiz)); return; }
+  if (!token) cargarTurnstile();
   $('[data-form-token]', raiz).addEventListener('submit', async (ev) => {
     ev.preventDefault(); error('');
     const b = ev.currentTarget.querySelector('button[type=submit]'); b.setAttribute('aria-busy', 'true');
     try { entrar(await iniciar($('#a-token').value.trim())); $('#a-token').value = ''; }
-    catch (e) { error(/fetch/i.test(e.message) ? SIN_RED : e.message); }
+    catch (e) { error(/fetch/i.test(e.message) ? SIN_RED : e.message); reiniciarTurnstile(); }
     b.removeAttribute('aria-busy');
   });
   $('[data-salir]', raiz).addEventListener('click', salir);

@@ -54,10 +54,12 @@ export async function sesionAdmin(env, token) {
   return Boolean(carga) && carga.v === await version(env);
 }
 
-export async function entrar(env, body) {
+export async function entrar(env, body, { soloLlave = false } = {}) {
   const clave = typeof body.contrasena === 'string' ? body.contrasena : '';
   if (!clave || clave.length > 256) throw new ErrorHttp(401, 'Contraseña incorrecta.');
   const inicial = inicialValida(env, clave);
+  // Bloqueo global por ataque: solo la llave inicial (larga y al azar) abre; la contraseña ni se revisa.
+  if (soloLlave && !inicial) throw new ErrorHttp(429, 'Por muchos intentos fallidos, el acceso con contraseña está en pausa unos minutos. Puedes entrar con la llave inicial (ADMIN_TOKEN) o esperar.');
   if (!inicial && !await propiaValida(env, clave)) throw new ErrorHttp(401, 'Contraseña incorrecta.');
   return { ok: true, sesion: await nuevaSesion(env), horas: HORAS, con_llave_inicial: inicial, tiene_contrasena: Boolean(await leer(env, 'panel_contrasena')) };
 }

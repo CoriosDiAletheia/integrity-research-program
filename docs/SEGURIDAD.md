@@ -7,10 +7,17 @@
 - Al entrar, el servidor da una sesión firmada de 12 horas que vive solo en la pestaña abierta (`sessionStorage`). Cambiar la contraseña o pulsar “Cerrar las demás sesiones” invalida todas las anteriores.
 - `ADMIN_TOKEN` (24 caracteres o más) es la llave inicial y de recuperación: **siempre abre el panel**, así que cuídala igual que la contraseña. Para cambiarla: Cloudflare → `integrity-api` → Settings → Variables and Secrets.
 
+## Panel
+- Bloqueo progresivo por IP (5 fallos → 5 min, se duplica hasta 24 h) y bloqueo general (30 fallos en 15 min → solo entra `ADMIN_TOKEN` durante 15 min). Los intentos ya bloqueados no se cuentan ni llenan el historial.
+- Turnstile opcional en la entrada (`PANEL_TURNSTILE`), aviso por correo de cada entrada y bloqueo (`AVISO_ENTRADAS`).
+- Historial de cambios (quién, cuándo, antes y después) y de entradas, en la tabla `historial`; las entradas se borran solas a los 90 días.
+- La web nunca manda SQL: cada cambio pasa por una ruta con campos fijos que el servidor valida. Borrar pide confirmación escrita y lo ya cobrado en Stripe no se toca.
+
 ## Pagos
 - La tarjeta nunca toca el sitio ni el servidor (Stripe Checkout).
 - El monto sale de la base de datos, no del navegador.
 - El webhook solo acepta avisos con firma válida de Stripe y compara el monto pagado con el esperado.
+- Una liga solo tiene una sesión de Stripe abierta a la vez; las sesiones viejas se cierran al cambiar el monto, cancelar o marcar pagado a mano. Un segundo cobro se detecta y genera alerta.
 
 ## Portal de clientes
 - Sin contraseñas: enlace mágico firmado (HMAC-SHA256) de **un solo uso**, que caduca en 15 minutos (72 horas si lo generas desde el panel).

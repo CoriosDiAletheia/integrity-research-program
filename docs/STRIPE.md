@@ -34,7 +34,12 @@ El webhook verifica la firma de Stripe, ignora eventos repetidos (Stripe a veces
 ## Protección contra cobros dobles
 - Si el cliente da doble clic, se reutiliza la sesión de pago abierta.
 - Las llamadas a Stripe llevan *idempotency keys* (Stripe ignora la segunda vez la misma petición).
-- Un pago ya pagado no genera otra sesión.
+- Un pago ya pagado no genera otra sesión. Antes de crear una nueva, el servidor consulta la anterior en Stripe: si ya se completó, la registra en ese momento (aunque el webhook no haya llegado); si sigue abierta con el mismo monto, la reutiliza; si el monto cambió, la cierra.
+- Si Stripe no responde, no se crea una sesión a ciegas (error 502, el cliente reintenta).
+- Dos peticiones al mismo tiempo: solo una guarda su sesión; la otra cierra la suya y devuelve la ganadora.
+- Cambiar el monto, cancelar la liga, borrar el proyecto o marcarlo pagado a mano cierra la sesión abierta en Stripe.
+- Si entra un cobro sobre un pago ya pagado, o sobre un pago borrado, queda en Historial y se manda aviso para reembolsar.
+- Los *Payment Links* hechos a mano en el panel de Stripe sí admiten muchos pagos, salvo que limites el número de pagos. No los uses para cobrar a clientes.
 
 ## OXXO: lo que hay que saber
 - Solo para clientes en México y en pesos. La ficha dura `OXXO_DIAS` días (configurado en 3; Stripe permite 1 a 7).
