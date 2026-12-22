@@ -7,8 +7,8 @@
 
 \RequirePackage[letterpaper,left=1.6cm,right=1.6cm,top=2.75cm,bottom=1.9cm,headheight=1.5cm,headsep=0.5cm,footskip=0.8cm,columnsep=0.7cm]{geometry}
 \RequirePackage{fontspec}
-\setmainfont{TeX Gyre Termes}
-\setsansfont{TeX Gyre Heros}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
 \RequirePackage[spanish,es-noshorthands,es-nodecimaldot,es-noindentfirst]{babel}
 \RequirePackage{xcolor,graphicx,fancyhdr,tabularx,booktabs,enumitem,lastpage,array,ragged2e,multicol}
 \setlength\columnsep{0.7cm}
