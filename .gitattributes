@@ -1,0 +1,2 @@
+# Los programas de doble clic de Windows necesitan saltos CRLF en cualquier copia
+*.cmd text eol=crlf

@@ -81,3 +81,11 @@ CREATE TABLE IF NOT EXISTS metricas (
   conteo INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (dia, evento, pagina)
 );
+
+-- Ajustes internos del panel (contraseña cifrada en un solo sentido y versión de sesiones).
+-- El servidor crea esta tabla solo si falta: no hay que correr ningún comando para tenerla.
+CREATE TABLE IF NOT EXISTS ajustes (
+  clave TEXT PRIMARY KEY,
+  valor TEXT NOT NULL,
+  actualizado TEXT NOT NULL DEFAULT (datetime('now'))
+);

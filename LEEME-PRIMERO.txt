@@ -1,0 +1,40 @@
+INTEGRITY RESEARCH PROGRAM - SITIO COMPLETO (21 dic 2026)
+
+QUE HAY AQUI
+- Paginas del sitio (index.html, servicios.html, contacto.html...) y assets/: lo que se sube al hosting.
+- portal.html, pagar.html, pago-recibido.html, guia-de-inicio.html, terminos.html,
+  aviso-de-privacidad.html: sistema de clientes y cobros.
+- admin.html: panel interno (cotizaciones, ligas de pago, proyectos, documentos, metricas).
+- plantillas/: contrato y nota de cobro (se generan desde el panel, pestana Documentos)
+  y textos de apoyo (correos, CFDI, estrategia).
+- sitemap.xml y robots.txt: le dicen a Google que paginas mostrar y cuales no.
+- servidor/: el servidor de cobros (Cloudflare Worker). Vive en Cloudflare, no en el hosting.
+  servidor/herramientas/ tiene tres programas de doble clic:
+    PUBLICAR SERVIDOR.cmd          actualiza el servidor en Cloudflare. Hazlo una vez con esta
+                                   version para poder elegir tu contrasena en el panel.
+    RESPALDAR CLIENTES.cmd         descarga una copia de la base de clientes a
+                                   Documentos\Integrity respaldos.
+    NUEVA CONTRASENA DEL PANEL.cmd solo si olvidaste tu contrasena: crea una llave inicial
+                                   nueva y la copia al portapapeles.
+  La primera vez instalan solos lo que necesitan (1 a 3 minutos) y, si hace falta,
+  te piden iniciar sesion en Cloudflare en el navegador.
+- IMPLEMENTAR.md y docs/: guia tecnica.
+
+COMO SUBIRLO AL HOSTING
+- Sube TODO el contenido de esta carpeta a public_html. El archivo .htaccess impide que se
+  vean servidor/, docs/, scripts/ y las guias, y activa la pagina de error 404.
+- GitHub Pages usa exactamente los mismos archivos (ignora .htaccess).
+
+CONTRASENA DEL PANEL
+- Se elige en admin.html, pestana Ajustes. Ahi mismo ves si Stripe, la base de datos y los
+  avisos de pago estan bien. La llave inicial (ADMIN_TOKEN) queda solo para recuperar el acceso.
+
+LO QUE NO VIENE, A PROPOSITO
+- Llaves de Stripe, contrasena del panel y claves internas: viven cifradas en Cloudflare.
+- La base de datos de clientes: vive en Cloudflare. Usa RESPALDAR CLIENTES para tener copia.
+
+AL MUDARTE A HOSTINGER (o cualquier dominio propio)
+- Cambia SITE_URL y SITE_ORIGIN en servidor/wrangler.toml y vuelve a desplegar el servidor.
+- Cambia la direccion en sitemap.xml, en la linea Sitemap de robots.txt y en las etiquetas
+  canonical y og: de las paginas publicas.
+- Ver la lista completa en IMPLEMENTAR.md.

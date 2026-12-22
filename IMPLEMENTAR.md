@@ -27,12 +27,24 @@ Mientras `apiBase` esté vacío en `assets/js/main.js`, las páginas nuevas mues
 4. **Abogado:** revisa `plantillas/contrato-prestacion-servicios.html`, `terminos.html` y `aviso-de-privacidad.html`. El domicilio para notificaciones ya está en los términos y el aviso; al publicar, cambia `[FECHA DE PUBLICACIÓN]` en ambos. En el contrato faltan `[DOMICILIO]`, `[RFC]` y el régimen.
 5. **Contador:** confirma régimen, IVA, retenciones y cómo facturar el anticipo (`plantillas/facturacion-cfdi.md`).
 
+## Actualizar un servidor que ya funciona
+Doble clic en `servidor/herramientas/PUBLICAR SERVIDOR.cmd`: corre las pruebas, pide confirmar, publica y comprueba que responda. No cambia llaves, clientes ni pagos, y la tabla nueva de ajustes se crea sola.
+
+El sitio y el servidor se pueden actualizar en cualquier orden: el panel nuevo funciona con el servidor anterior (sin la pestaña Ajustes) y al revés.
+
+**Sin instalar nada en tu PC (opcional):** en Cloudflare → Workers & Pages → `integrity-api` → Settings → Builds puedes conectar este repositorio con `servidor` como carpeta raíz. Cada cambio en la rama que elijas publica el servidor solo.
+
+## Contraseña del panel
+- Se elige en `admin.html` → **Ajustes** → Contraseña del panel. Ahí mismo se cierran las sesiones de otros equipos.
+- `ADMIN_TOKEN` queda como llave inicial y de recuperación. Si olvidas tu contraseña: Cloudflare → Workers & Pages → `integrity-api` → Settings → Variables and Secrets → edita `ADMIN_TOKEN`, entra con ese valor y elige otra.
+- Si cambias `SESSION_SECRET`, la contraseña propia deja de servir: entra con la llave inicial y elige otra.
+
 ## 1. Probar el código en tu PC (opcional, 5 min)
 Necesitas Node.js 22 o más nuevo.
 ```bash
 cd servidor
 npm install
-npm test        # 11 pruebas: firmas, webhook, cobro, portal, medición
+npm test        # 15 pruebas: firmas, webhook, cobro, portal, medición, contraseña del panel
 ```
 
 ## 2. Cuenta de Cloudflare (gratis)
@@ -62,7 +74,7 @@ Súbelas, cada comando te pide pegar el valor (no aparece en pantalla y no queda
 ```bash
 npx wrangler secret put STRIPE_SECRET_KEY      # sk_test_… (Stripe → Desarrolladores → Llaves de API)
 npx wrangler secret put SESSION_SECRET         # la primera clave aleatoria
-npx wrangler secret put ADMIN_TOKEN            # la segunda: es la contraseña de admin.html, guárdala en tu gestor de contraseñas
+npx wrangler secret put ADMIN_TOKEN            # la segunda: llave inicial de admin.html; después eliges tu contraseña en el panel
 ```
 Nunca pegues estas llaves en un chat ni las subas a GitHub.
 
@@ -113,7 +125,7 @@ En `portal.html`, quita `oculto` del formulario de acceso y de su nota; hoy el e
 Revisa que `EMAIL_FROM` en `wrangler.toml` use ese dominio y vuelve a correr `npm run deploy`.
 
 ## 10. Prueba completa en modo de prueba
-1. Abre `admin.html`, entra con tu `ADMIN_TOKEN`.
+1. Abre `admin.html`, entra con tu contraseña (la primera vez, con la llave inicial `ADMIN_TOKEN`) y abre **Ajustes**: todo lo de Stripe debe decir “Listo”.
 2. Crea una cotización con **tu** correo, servicio MIRA, total 1500.
 3. Abre la liga del anticipo, acepta términos y paga con `4242 4242 4242 4242`.
 4. Debes llegar a “Pago confirmado”. En el panel, el pago aparece pagado y el proyecto activo.

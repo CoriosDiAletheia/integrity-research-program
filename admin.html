@@ -13,19 +13,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
-  <link rel="stylesheet" href="assets/css/styles.css?v=12">
-  <link rel="stylesheet" href="assets/css/clientes.css?v=2">
+  <link rel="stylesheet" href="assets/css/styles.css?v=16">
+  <link rel="stylesheet" href="assets/css/clientes.css?v=3">
   <script>(function(d){d.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('irp-lang')||'es';if(l!=='en')l='es';d.setAttribute('data-lang',l);d.lang=l}catch(e){}})(document.documentElement)</script>
   <script src="assets/vendor/gsap.min.js" defer></script>
   <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
   <script src="assets/vendor/SplitText.min.js" defer></script>
   <script src="assets/vendor/DrawSVGPlugin.min.js" defer></script>
   <script src="assets/vendor/lenis.min.js" defer></script>
-  <script src="assets/js/main.js?v=15" defer></script>
-  <script src="assets/js/space.js?v=13" defer></script>
+  <script src="assets/js/main.js?v=18" defer></script>
+  <script src="assets/js/space.js?v=16" defer></script>
   <script src="assets/js/word.js?v=13" defer></script>
   <script src="assets/js/topo.js?v=13" defer></script>
-  <script src="assets/js/admin.js?v=4" defer></script>
+  <script src="assets/js/admin.js?v=6" defer></script>
   <script src="assets/js/clientes-fx.js?v=1" defer></script>
 </head>
 <body class="tone-night" data-page="admin" data-tone="night" data-orbita=".72">
@@ -45,10 +45,23 @@
 
         <form class="panel stack" data-form-token>
           <div class="field">
-            <label for="a-token">Llave de administración (ADMIN_TOKEN)</label>
-            <input id="a-token" type="password" autocomplete="off" required>
-            <p class="help">Se guarda solo en esta pestaña y se borra al cerrarla.</p>
+            <label for="a-token">Contraseña del panel</label>
+            <input type="text" name="username" value="Panel de Integrity" autocomplete="username" class="oculto" tabindex="-1" aria-hidden="true" readonly>
+            <input id="a-token" name="password" type="password" autocomplete="current-password" required>
+            <p class="help">La sesión dura 12 horas y se cierra al cerrar esta pestaña.</p>
           </div>
+          <details data-ayuda-clave>
+            <summary>Es mi primera vez o la olvidé</summary>
+            <div class="stack">
+              <p>La primera vez entras con la <strong>llave inicial</strong>, el valor de <span class="mono">ADMIN_TOKEN</span> en Cloudflare. Después eliges tu contraseña en la pestaña Ajustes.</p>
+              <p>Si la olvidaste, pon una llave nueva desde el navegador, sin comandos:</p>
+              <ol class="pasos-lista">
+                <li>Entra a <a href="https://dash.cloudflare.com/?to=/:account/workers/services/view/integrity-api/production/settings" target="_blank" rel="noopener">Cloudflare, ajustes de integrity-api</a>.</li>
+                <li>En «Variables and Secrets» edita <span class="mono">ADMIN_TOKEN</span>, escribe un valor nuevo de 24 caracteres o más y despliega el cambio.</li>
+                <li>Entra aquí con ese valor y elige otra contraseña en Ajustes.</li>
+              </ol>
+            </div>
+          </details>
           <div class="flex wrap gap-s"><button class="btn btn--primary" type="submit">Entrar</button><button class="btn btn--ghost oculto" type="button" data-salir>Salir</button></div>
         </form>
 
@@ -58,7 +71,11 @@
             <button type="button" data-tab="proyectos">Proyectos y pagos</button>
             <button type="button" data-tab="documentos">Documentos</button>
             <button type="button" data-tab="metricas">Métricas</button>
+            <button type="button" data-tab="ajustes">Ajustes</button>
           </nav>
+          <div class="aviso aviso--alerta oculto" data-aviso-llave>
+            Entraste con la llave inicial. <button type="button" class="enlace" data-ir-ajustes>Elige tu propia contraseña</button> para no depender de ella.
+          </div>
 
           <section class="panel stack" data-vista="nuevo">
             <p class="h3">Nueva cotización con ligas de pago</p>
@@ -222,6 +239,44 @@ Liquidación 50 % | 50</textarea></div>
               <button type="button" data-dias="365">12 meses</button>
             </div>
             <div data-metricas></div>
+          </section>
+
+          <section class="stack oculto" data-vista="ajustes">
+            <div class="panel stack">
+              <div>
+                <p class="h3">Contraseña del panel</p>
+                <p class="muted" data-clave-estado></p>
+              </div>
+              <form class="form stack" data-form-clave>
+                <input type="text" name="username" value="Panel de Integrity" autocomplete="username" class="oculto" tabindex="-1" aria-hidden="true" readonly>
+                <div class="field"><label for="c-actual">Contraseña actual o llave inicial</label><input id="c-actual" name="actual" type="password" autocomplete="current-password" required></div>
+                <div class="form-row">
+                  <div class="field"><label for="c-nueva">Contraseña nueva</label><input id="c-nueva" name="nueva" type="password" autocomplete="new-password" minlength="12" maxlength="128" required aria-describedby="c-ayuda"></div>
+                  <div class="field"><label for="c-repite">Repítela</label><input id="c-repite" name="repite" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></div>
+                </div>
+                <p class="help" id="c-ayuda">Mínimo 12 caracteres. Funcionan bien cuatro palabras sin relación entre sí. Guárdala en tu gestor de contraseñas.</p>
+                <div class="aviso oculto" data-clave-ok role="status"></div>
+                <div class="flex wrap gap-s">
+                  <button class="btn btn--primary" type="submit">Guardar contraseña</button>
+                  <button class="btn btn--ghost" type="button" data-sugerir>Sugerir una</button>
+                  <button class="btn btn--ghost" type="button" data-ver-claves aria-pressed="false">Mostrar</button>
+                </div>
+              </form>
+            </div>
+            <div class="panel stack">
+              <div class="flex wrap gap-s" style="justify-content:space-between;align-items:center">
+                <p class="h3">Estado del sistema</p>
+                <button class="btn btn--ghost" type="button" data-revisar>Revisar de nuevo</button>
+              </div>
+              <p class="muted">Pregunta a tu servidor y a Stripe cómo están las cosas. Solo revisa, no cambia nada.</p>
+              <div data-estado aria-live="polite"></div>
+            </div>
+            <div class="panel stack">
+              <p class="h3">Sesiones abiertas</p>
+              <p class="muted">Si entraste en otra computadora o perdiste un equipo, cierra todas las sesiones menos esta.</p>
+              <div><button class="btn btn--ghost" type="button" data-cerrar-sesiones>Cerrar las demás sesiones</button></div>
+              <div class="aviso oculto" data-sesiones-ok role="status"></div>
+            </div>
           </section>
         </div>
       </div>

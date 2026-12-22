@@ -1,6 +1,7 @@
 /* =========================================================================
    Integrity Research Program — panel interno (admin.html).
-   La llave ADMIN_TOKEN vive solo en sessionStorage de esta pestaña.
+   Se entra con contraseña; el servidor responde con una sesión de 12 horas que
+   vive solo en sessionStorage de esta pestaña.
    Todo lo que llega del servidor se pinta con textContent.
    ========================================================================= */
 (function () {
@@ -39,7 +40,7 @@
       body: datos ? JSON.stringify(datos) : undefined
     });
     let c = {}; try { c = await r.json(); } catch (_) { /* vacío */ }
-    if (r.status === 401) { salir(); throw new Error('Llave incorrecta o vencida.'); }
+    if (r.status === 401) { salir(); throw new Error('Tu sesión terminó. Vuelve a entrar.'); }
     if (!r.ok) throw new Error(c.error || 'Error ' + r.status);
     return c;
   }
@@ -63,13 +64,21 @@
     try { sessionStorage.removeItem(CLAVE); } catch (_) { /* nada */ }
     mostrar($('[data-zona]', raiz), false);
     mostrar($('[data-salir]', raiz), false);
+    mostrar($('[data-ayuda-clave]', raiz));
     $('#a-token').value = '';
   }
 
-  function entrar() {
+  function entrar(conLlaveInicial = false) {
     mostrar($('[data-zona]', raiz));
     mostrar($('[data-salir]', raiz));
+    mostrar($('[data-aviso-llave]', raiz), conLlaveInicial);
+    mostrar($('[data-ayuda-clave]', raiz), false);
     tab('nuevo');
+  }
+
+  function guardarSesion(s) {
+    token = s;
+    try { sessionStorage.setItem(CLAVE, s); } catch (_) { /* nada */ }
   }
 
   function tab(nombre, idDoc) {
@@ -78,6 +87,7 @@
     if (nombre === 'proyectos') cargarProyectos();
     if (nombre === 'metricas') cargarMetricas(30);
     if (nombre === 'documentos') cargarDocs(idDoc);
+    if (nombre === 'ajustes') cargarEstado();
   }
 
   /* ---------- Nueva cotización ---------- */
@@ -383,11 +393,21 @@
     const contactos = (ev.clic_whatsapp || 0) + (ev.clic_correo || 0) + (ev.clic_diagnostico || 0);
     const conv = ev.vista ? ((contactos / ev.vista) * 100).toFixed(1) + ' %' : '—';
     const kpi = (k, v) => el('div', { class: 'kpi' }, [el('span', { class: 'kpi__k', text: k }), el('span', { class: 'kpi__v', text: String(v) })]);
-    const max = Math.max(1, ...m.serie.map(d => d.vistas));
-    const serie = el('div', { class: 'serie', 'aria-label': 'Vistas por día (barra clara) y contactos (parte oscura)' },
-      m.serie.map(d => {
-        const s = el('span', { title: d.dia + ': ' + d.vistas + ' vistas, ' + d.contactos + ' contactos', 'data-c': '' });
-        s.style.height = Math.max(2, (d.vistas / max) * 100) + '%';
+    // El servidor solo manda los días con visitas: se completan los vacíos para que
+    // el eje sea de tiempo real. En 12 meses cada barra es una semana.
+    const DIA = 864e5, iso = n => new Date(n).toISOString().slice(0, 10), porDia = new Map(m.serie.map(d => [d.dia, d]));
+    const ult = m.serie.length ? m.serie[m.serie.length - 1].dia : '', hoy = iso(Date.now()), fin = Date.parse(ult > hoy ? ult : hoy), grupo = m.dias > 120 ? 7 : 1, barras = [];
+    for (let i = Math.ceil(m.dias / grupo) - 1; i >= 0; i--) {
+      const b = { dia: iso(fin - (i * grupo + grupo - 1) * DIA), vistas: 0, contactos: 0 };
+      for (let j = 0; j < grupo; j++) { const d = porDia.get(iso(fin - (i * grupo + j) * DIA)); if (d) { b.vistas += d.vistas; b.contactos += d.contactos; } }
+      barras.push(b);
+    }
+    const unidad = grupo > 1 ? 'una semana' : 'un día';
+    const max = Math.max(1, ...barras.map(d => d.vistas));
+    const serie = el('div', { class: 'serie', role: 'img', 'aria-label': 'Vistas por ' + (grupo > 1 ? 'semana' : 'día') + ' (barra clara) y contactos (parte intensa)' },
+      barras.map(d => {
+        const s = el('span', { title: (grupo > 1 ? 'Semana del ' : '') + d.dia + ': ' + d.vistas + ' vistas, ' + d.contactos + ' contactos', 'data-c': '' });
+        s.style.height = Math.max(1, (d.vistas / max) * 100) + '%';
         s.style.setProperty('--c', d.vistas ? Math.min(100, (d.contactos / d.vistas) * 100) + '%' : '0%');
         return s;
       }));
@@ -401,8 +421,8 @@
         kpi('Vistas', ev.vista || 0), kpi('Contactos', contactos), kpi('Vista → contacto', conv)
       ]),
       el('div', { class: 'panel stack' }, [el('p', { class: 'h4', text: 'Últimos ' + m.dias + ' días' }),
-        el('p', { class: 'leyenda' }, [el('span', { text: 'Vistas (máx. ' + max + ' en un día)' }), el('span', { text: 'Contactos' })]), serie,
-        el('p', { class: 'serie__eje mono muted' }, m.serie.length ? [el('span', { text: m.serie[0].dia }), el('span', { text: m.serie[m.serie.length - 1].dia })] : [])]),
+        el('p', { class: 'leyenda' }, [el('span', { text: 'Vistas (máx. ' + max + ' en ' + unidad + ')' }), el('span', { text: 'Contactos' })]), serie,
+        el('p', { class: 'serie__eje mono muted' }, [el('span', { text: barras[0].dia }), el('span', { text: iso(fin) })])]),
       el('div', { class: 'tablas' }, [
         tabla('Eventos', m.eventos.map(x => [NOMBRES[x.evento] || x.evento, x.total])),
         tabla('Páginas más vistas', m.paginas.map(x => [x.pagina, x.total])),
@@ -412,16 +432,81 @@
     ]));
   }
 
+  /* ---------- Ajustes: contraseña, estado del sistema y sesiones ---------- */
+  const fClave = $('[data-form-clave]', raiz), okClave = $('[data-clave-ok]', raiz);
+  const verClaves = (si) => {
+    ['actual', 'nueva', 'repite'].forEach(n => { fClave.elements[n].type = si ? 'text' : 'password'; });
+    const b = $('[data-ver-claves]', raiz); b.textContent = si ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-pressed', String(si));
+  };
+  $('[data-ver-claves]', raiz).addEventListener('click', (e) => verClaves(e.currentTarget.getAttribute('aria-pressed') !== 'true'));
+  // Sílabas al azar, fáciles de teclear y dictar (unos 60 bits: imposible de adivinar probando)
+  $('[data-sugerir]', raiz).addEventListener('click', () => {
+    const c = 'bcdfglmnprstvz', v = 'aeiou', al = (n) => { const x = new Uint32Array(1), tope = Math.floor(2 ** 32 / n) * n; do crypto.getRandomValues(x); while (x[0] >= tope); return x[0] % n; };
+    const palabra = (n) => Array.from({ length: n }, () => c[al(c.length)] + v[al(v.length)]).join('');
+    fClave.elements.nueva.value = fClave.elements.repite.value = [palabra(3), palabra(3), palabra(2), palabra(2)].join('-');
+    verClaves(true); mostrar(okClave, false);
+  });
+  fClave.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); error(''); mostrar(okClave, false);
+    const v = (n) => fClave.elements[n].value, b = fClave.querySelector('button[type=submit]');
+    if (v('nueva') !== v('repite')) { error('Las dos contraseñas nuevas no coinciden.'); fClave.elements.repite.focus(); return; }
+    b.setAttribute('aria-busy', 'true');
+    try {
+      const r = await api('/api/admin/contrasena', { metodo: 'POST', datos: { actual: v('actual'), nueva: v('nueva') } });
+      guardarSesion(r.sesion); fClave.reset(); verClaves(false); mostrar($('[data-aviso-llave]', raiz), false);
+      okClave.textContent = 'Contraseña guardada. Desde ahora entras con ella y las demás sesiones quedaron cerradas.'; mostrar(okClave); cargarEstado();
+    } catch (e) { error(e.message === 'Ruta no encontrada.' ? AVISO_VIEJO : e.message); raiz.scrollIntoView({ block: 'start' }); }
+    b.removeAttribute('aria-busy');
+  });
+  const AVISO_VIEJO = 'El servidor todavía tiene la versión anterior. Actualízalo con doble clic en servidor/herramientas/PUBLICAR SERVIDOR.cmd.';
+
+  async function cargarEstado() {
+    const caja = $('[data-estado]', raiz), nota = $('[data-clave-estado]', raiz); caja.replaceChildren(el('p', { class: 'muted', text: 'Revisando…' }));
+    let s; try { s = await api('/api/admin/estado'); } catch (e) { nota.textContent = ''; caja.replaceChildren(el('p', { class: 'aviso aviso--alerta', text: e.message === 'Ruta no encontrada.' ? AVISO_VIEJO : e.message })); return; }
+    nota.textContent = s.contrasena.propia ? 'Ya tienes contraseña propia, guardada el ' + new Date(s.contrasena.desde.replace(' ', 'T') + 'Z').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'Todavía entras con la llave inicial. Elige aquí tu contraseña.';
+    const c = s.cobro, cta = c.cuenta, av = c.aviso, SI = ['Listo', 'ok'], OJO = ['Revisar', 'espera'], NO = ['Falta', 'mal'], OPC = ['Opcional', ''];
+    const nombres = { card: 'tarjeta', oxxo: 'OXXO', link: 'Link' }, lista = (x) => x.map(m => nombres[m] || m).join(', ');
+    const filas = [
+      ['Base de datos', s.base.lista ? SI : NO, s.base.lista ? s.base.proyectos + (s.base.proyectos === 1 ? ' proyecto guardado.' : ' proyectos guardados.') : 'El servidor no pudo leer la base.'],
+      ['Contraseña del panel', s.contrasena.propia ? SI : OJO, s.contrasena.propia ? 'Contraseña propia.' : 'Sigues usando la llave inicial.'],
+      ['Llave de Stripe', !c.llave ? NO : c.modo === 'real' ? SI : OJO, !c.llave ? 'Sin ella no se puede cobrar.' : c.modo === 'real' ? 'Modo real: los cobros son de verdad.' : 'Modo de prueba: no se cobra dinero real.'],
+      c.llave && ['Cuenta de Stripe', !cta ? OJO : cta.cobra && cta.deposita && !cta.pendientes ? SI : NO, !cta ? 'La llave no tiene permiso para revisarla.' : !cta.cobra ? 'Stripe todavía no te permite cobrar.' : cta.pendientes ? 'Stripe te pide ' + cta.pendientes + ' dato(s) más.' : 'Puede cobrar y depositar.' + (cta.deposito_manual ? ' Los depósitos a tu banco son manuales: tienes que pedirlos en Stripe.' : '')],
+      ['Aviso de pagos (webhook)', !c.secreto_webhook ? NO : !av ? OJO : av.existe && av.activo && !av.faltan.length ? SI : NO, !c.secreto_webhook ? 'Falta el secreto de firma: los pagos no se marcarían solos.' : !av ? 'La llave no tiene permiso para revisarlo.' : !av.existe ? 'Stripe no tiene registrado este servidor.' : !av.activo ? 'Está apagado en Stripe.' : av.faltan.length ? 'Faltan eventos: ' + av.faltan.join(', ') : 'Stripe avisa a este servidor y los pagos se marcan solos.'],
+      ['Métodos de pago', !c.encendidos ? OJO : c.encendidos.length === c.metodos.length ? SI : OJO, !c.encendidos ? 'Se piden: ' + lista(c.metodos) + '. No pude confirmar cuáles están encendidos en Stripe.' : c.encendidos.length === c.metodos.length ? 'Encendidos: ' + lista(c.encendidos) + '. La ficha OXXO dura ' + c.oxxo_dias + ' días.' : 'Enciende en Stripe: ' + lista(c.metodos.filter(m => !c.encendidos.includes(m))) + '.'],
+      ['Correos automáticos', s.correos ? SI : OPC, s.correos ? 'Encendidos.' : 'Apagados: necesitan dominio propio. Mientras tanto, mandas las ligas por WhatsApp.'],
+      ['Anti-spam del portal', s.antispam ? SI : OPC, s.antispam ? 'Turnstile encendido.' : 'Sin configurar. Hace falta cuando los clientes pidan su enlace por correo.']
+    ].filter(Boolean);
+    caja.replaceChildren(el('ul', { class: 'revision' }, filas.map(([t, p, d]) => el('li', {}, [el('div', {}, [el('p', { class: 'revision__t', text: t }), el('p', { class: 'muted', text: d })]), pill(p)]))));
+  }
+  $('[data-revisar]', raiz).addEventListener('click', cargarEstado);
+  $('[data-ir-ajustes]', raiz).addEventListener('click', () => { tab('ajustes'); $('#c-actual').focus(); });
+  $('[data-cerrar-sesiones]', raiz).addEventListener('click', async () => {
+    error(''); const o = $('[data-sesiones-ok]', raiz); mostrar(o, false);
+    try { const r = await api('/api/admin/cerrar-sesiones', { metodo: 'POST', datos: {} }); guardarSesion(r.sesion); o.textContent = 'Listo. Solo sigue abierta esta sesión.'; mostrar(o); } catch (e) { error(e.message === 'Ruta no encontrada.' ? AVISO_VIEJO : e.message); }
+  });
+
+  /* Cambia la contraseña por una sesión. Si el servidor aún es el anterior (no conoce esta ruta),
+     responde "No autorizado." y se usa la llave directa, como antes. */
+  async function iniciar(contrasena) {
+    const r = await fetch(API + '/api/admin/entrar', { method: 'POST', credentials: 'omit', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ contrasena }) });
+    let c = {}; try { c = await r.json(); } catch (_) { /* vacío */ }
+    if (r.ok) { guardarSesion(c.sesion); return c.con_llave_inicial; }
+    if (r.status === 401 && c.error === 'No autorizado.' && /^[\x21-\x7e]+$/.test(contrasena)) {
+      const p = await fetch(API + '/api/admin/metricas?dias=1', { credentials: 'omit', headers: { authorization: 'Bearer ' + contrasena } });
+      if (p.ok) { guardarSesion(contrasena); return false; }
+      throw new Error('Contraseña incorrecta.');
+    }
+    throw new Error(c.error || 'Error ' + r.status);
+  }
+
   /* ---------- Arranque ---------- */
   if (!API) { mostrar($('[data-sin-api]', raiz)); return; }
   $('[data-form-token]', raiz).addEventListener('submit', async (ev) => {
     ev.preventDefault(); error('');
-    token = $('#a-token').value.trim();
-    try {
-      await api('/api/admin/metricas?dias=1');
-      try { sessionStorage.setItem(CLAVE, token); } catch (_) { /* nada */ }
-      entrar();
-    } catch (e) { error(e.message); }
+    const b = ev.currentTarget.querySelector('button[type=submit]'); b.setAttribute('aria-busy', 'true');
+    try { entrar(await iniciar($('#a-token').value.trim())); $('#a-token').value = ''; }
+    catch (e) { error(/fetch/i.test(e.message) ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.' : e.message); }
+    b.removeAttribute('aria-busy');
   });
   $('[data-salir]', raiz).addEventListener('click', salir);
   $$('[data-tab]', raiz).forEach(b => b.addEventListener('click', () => tab(b.dataset.tab)));

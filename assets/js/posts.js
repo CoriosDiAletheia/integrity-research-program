@@ -193,8 +193,8 @@
       slug: 'comparte',
       date: '2024-12-12', minutes: 2,
       cat: { es: 'Conocimiento compartido', en: 'Shared knowledge' },
-      img: 'photo-1766297246931-7b861269dab0',
-      alt: { es: 'Foto de archivo: persona observando a través de un microscopio', en: 'Stock photo: person looking through a microscope' },
+      img: 'pexels-11730899',
+      alt: { es: 'Foto de archivo: persona trabajando con un microscopio en un laboratorio', en: 'Stock photo: person working with a microscope in a laboratory' },
       title: { es: 'Comparte tu investigación: une mentes, conecta saberes', en: 'Share your research: unite minds, connect knowledge' },
       excerpt: {
         es: 'Cada investigación es un faro que ilumina nuevos horizontes. Si concluiste un proyecto con rigor, propósito y ética, nuestra plataforma está abierta para ti.',
@@ -227,8 +227,8 @@
       slug: 'vision',
       date: '2024-12-10', minutes: 2,
       cat: { es: 'Sobre nosotros', en: 'About us' },
-      img: 'photo-1726853530018-47282527baaf',
-      alt: { es: 'La Vía Láctea sobre una silueta de montaña', en: 'The Milky Way over a mountain silhouette' },
+      img: 'pexels-27489977',
+      alt: { es: 'La Vía Láctea sobre una silueta de montañas', en: 'The Milky Way over a silhouette of mountains' },
       title: { es: 'Nuestra visión sobre el futuro', en: 'Our vision for the future' },
       excerpt: {
         es: 'El futuro es nuestra inspiración: innovación, humanidad y nuevos horizontes.',
@@ -259,8 +259,8 @@
       slug: 'metodologia',
       date: '2024-12-08', minutes: 1,
       cat: { es: 'Sobre nosotros', en: 'About us' },
-      img: 'photo-1599420187429-774dbfc6ba5d',
-      alt: { es: 'Hojas de cálculo impresas junto a una calculadora', en: 'Printed worksheets next to a calculator' },
+      img: 'pexels-5583253',
+      alt: { es: 'Planos, lápices y una regla sobre la mesa de trabajo', en: 'Plans, pencils and a ruler on a work table' },
       title: { es: 'Nuestra metodología', en: 'Our methodology' },
       excerpt: {
         es: 'Buscamos transformar preguntas complejas en soluciones prácticas a través de un enfoque científico riguroso, interdisciplinario y ético.',
@@ -301,8 +301,8 @@
       slug: 'origenes',
       date: '2024-12-06', minutes: 3,
       cat: { es: 'Sobre nosotros', en: 'About us' },
-      img: 'photo-1709804889528-66d4e8f269f4',
-      alt: { es: 'Cielo nocturno con la Vía Láctea en la distancia', en: 'Night sky with the Milky Way in the distance' },
+      img: 'pexels-17841907',
+      alt: { es: 'Montaña rocosa bajo un cielo estrellado', en: 'Rocky mountain under a starry sky' },
       title: { es: 'Conoce nuestros orígenes', en: 'Our origins' },
       excerpt: {
         es: 'En los confines de la realidad y la imaginación, donde convergen el brillo de las estrellas y el susurro de la innovación, emerge Integrity.',

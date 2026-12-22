@@ -1,0 +1,37 @@
+# Para Hostinger u otro hosting con Apache/LiteSpeed. GitHub Pages y Cloudflare Pages lo ignoran.
+# El https obligatorio se activa en el panel del hosting (Hostinger: SSL > Forzar HTTPS).
+Options -Indexes
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Archivos de trabajo que no son parte del sitio público
+  RewriteRule ^(servidor|docs|scripts)(/|$) - [R=404,L]
+  RewriteRule ^(IMPLEMENTAR\.md|LEEME-PRIMERO\.txt|package(-lock)?\.json|_headers)$ - [R=404,L]
+  RewriteRule (^|/)\.(git|env|dev\.vars) - [R=404,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "DENY"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  <FilesMatch "^(admin|portal|pagar|pago-recibido)\.html$">
+    Header always set X-Robots-Tag "noindex, nofollow"
+    Header always set Cache-Control "no-store"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType video/mp4 "access plus 1 month"
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType text/javascript "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml text/plain
+</IfModule>

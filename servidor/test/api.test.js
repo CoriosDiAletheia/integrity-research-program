@@ -255,3 +255,74 @@ test('portal: el botón de facturación de Stripe solo aparece si está activado
   yo = await (await manejar(req('/api/portal/yo', { token: sesion }), env, null, { stripe })).json();
   assert.equal(yo.puede_facturacion_stripe, true);
 });
+
+const entrarPanel = (env, contrasena) => manejar(req('/api/admin/entrar', { metodo: 'POST', body: { contrasena } }), env, null, {});
+const cambiar = (env, token, actual, nueva) => manejar(req('/api/admin/contrasena', { metodo: 'POST', token, body: { actual, nueva } }), env, null, {});
+const listar = async (env, token) => (await manejar(req('/api/admin/proyectos', { token }), env, null, {})).status;
+
+test('panel: la contraseña se elige desde el panel, no se guarda legible y cierra las sesiones anteriores', async () => {
+  const env = entorno();
+  assert.equal((await entrarPanel(env, 'otra-cosa')).status, 401);
+  assert.equal((await entrarPanel(env, '')).status, 401);
+  const inicial = await (await entrarPanel(env, env.ADMIN_TOKEN)).json();
+  assert.equal(inicial.con_llave_inicial, true);
+  assert.equal(inicial.tiene_contrasena, false);
+  assert.equal(await listar(env, inicial.sesion), 200);
+
+  assert.equal((await cambiar(env, inicial.sesion, 'no-es-la-actual', 'volcan lima cometa papel')).status, 403);
+  assert.equal((await cambiar(env, inicial.sesion, env.ADMIN_TOKEN, 'corta')).status, 400);
+  assert.equal((await cambiar(env, inicial.sesion, env.ADMIN_TOKEN, 'contraseña123')).status, 400);
+  assert.equal((await cambiar(env, 'sin-sesion', env.ADMIN_TOKEN, 'volcan lima cometa papel')).status, 401);
+  const r = await cambiar(env, inicial.sesion, env.ADMIN_TOKEN, 'volcán lima cometa papel');
+  assert.equal(r.status, 200);
+  const nueva = (await r.json()).sesion;
+
+  assert.equal(await listar(env, inicial.sesion), 401, 'la sesión anterior deja de servir');
+  assert.equal(await listar(env, nueva), 200, 'quien la cambió sigue dentro');
+  const fila = env.DB._db.prepare("SELECT valor FROM ajustes WHERE clave = 'panel_contrasena'").get().valor;
+  assert.ok(!fila.includes('volc'), 'en la base solo queda la huella');
+  assert.equal((await entrarPanel(env, 'volcán lima cometa papel')).status, 200);
+  assert.equal((await entrarPanel(env, 'volcan lima cometa papel')).status, 401);
+  assert.equal((await entrarPanel(env, env.ADMIN_TOKEN)).status, 200, 'la llave de Cloudflare sirve para recuperar el acceso');
+  assert.equal(await listar(env, env.ADMIN_TOKEN), 200, 'un panel anterior sigue funcionando');
+});
+
+test('panel: funciona aunque la base se haya creado antes de que existiera la tabla de ajustes', async () => {
+  const env = entorno();
+  env.DB._db.exec('DROP TABLE ajustes');
+  const s = (await (await entrarPanel(env, env.ADMIN_TOKEN)).json()).sesion;
+  assert.equal(await listar(env, s), 200);
+  assert.equal((await cambiar(env, s, env.ADMIN_TOKEN, 'cuatro palabras sin relacion')).status, 200);
+  assert.equal((await entrarPanel(env, 'cuatro palabras sin relacion')).status, 200);
+});
+
+test('panel: una sesión del portal de clientes no abre el panel, y cerrar sesiones las invalida', async () => {
+  const env = entorno();
+  assert.equal(await listar(env, await crearToken(env.SESSION_SECRET, 'sesion', { cid: 'cli_x' }, 600)), 401);
+  assert.equal(await listar(env, await crearToken('z'.repeat(40), 'panel', { v: 'inicial' }, 600)), 401, 'firmada con otra llave');
+  assert.equal(await listar(env, await crearToken(env.SESSION_SECRET, 'panel', { v: 'inicial' }, -1)), 401, 'caducada');
+  const s = (await (await entrarPanel(env, env.ADMIN_TOKEN)).json()).sesion;
+  const r = await (await manejar(req('/api/admin/cerrar-sesiones', { metodo: 'POST', token: s, body: {} }), env, null, {})).json();
+  assert.equal(await listar(env, s), 401);
+  assert.equal(await listar(env, r.sesion), 200);
+});
+
+test('panel: el estado revisa Stripe sin devolver ninguna llave y detecta lo que falta', async () => {
+  const env = { ...entorno(), STRIPE_SECRET_KEY: 'sk_live_no-debe-salir', METODOS_PAGO: 'card,oxxo' };
+  const on = { available: true, display_preference: { value: 'on' } }, off = { available: true, display_preference: { value: 'off' } };
+  const stripe = {
+    accounts: { retrieveCurrent: async () => ({ charges_enabled: true, payouts_enabled: true, requirements: { currently_due: [] }, settings: { payouts: { schedule: { interval: 'manual' } } } }) },
+    webhookEndpoints: { list: async () => ({ data: [{ url: 'https://api.ejemplo.test/api/stripe/webhook', status: 'enabled', enabled_events: ['checkout.session.completed', 'checkout.session.expired'] }] }) },
+    paymentMethodConfigurations: { list: async () => ({ data: [{ is_default: true, active: true, card: on, oxxo: off }] }) }
+  };
+  const texto = await (await manejar(req('/api/admin/estado', { token: env.ADMIN_TOKEN }), env, null, { stripe })).text();
+  for (const secreto of [env.STRIPE_SECRET_KEY, env.STRIPE_WEBHOOK_SECRET, env.ADMIN_TOKEN, env.SESSION_SECRET]) assert.ok(!texto.includes(secreto), 'ninguna llave sale del servidor');
+  const e = JSON.parse(texto);
+  assert.equal(e.cobro.modo, 'real');
+  assert.deepEqual(e.cobro.encendidos, ['card']);
+  assert.deepEqual(e.cobro.aviso.faltan, ['checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed']);
+  assert.equal((await manejar(req('/api/admin/estado', { token: 'malo' }), env, null, { stripe })).status, 401);
+  const roto = { accounts: { retrieveCurrent: async () => { throw new Error('sin permiso'); } }, webhookEndpoints: { list: async () => { throw new Error('sin permiso'); } }, paymentMethodConfigurations: { list: async () => { throw new Error('sin permiso'); } } };
+  const e2 = await (await manejar(req('/api/admin/estado', { token: env.ADMIN_TOKEN }), env, null, { stripe: roto })).json();
+  assert.equal(e2.ok, true); assert.equal(e2.cobro.cuenta, null);
+});

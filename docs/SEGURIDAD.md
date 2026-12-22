@@ -3,7 +3,9 @@
 ## Llaves y secretos
 - **Ninguna llave está en el repositorio.** Las llaves viven como *secrets* de Cloudflare (`npx wrangler secret put …`). Para desarrollo local van en `servidor/.dev.vars`, que está en `.gitignore`.
 - Nunca pegues una llave en un chat, correo o captura. Si una llave se filtra: Stripe → Desarrolladores → Llaves → **Revocar**, y vuelve a subir la nueva con `wrangler secret put`.
-- `ADMIN_TOKEN` es la contraseña del panel interno: mínimo 24 caracteres aleatorios. El panel la guarda solo en la pestaña abierta (`sessionStorage`) y se borra al cerrarla.
+- **Contraseña del panel:** se elige en `admin.html` → Ajustes (mínimo 12 caracteres). En la base solo queda su huella: PBKDF2-SHA256 con sal, calculada sobre un HMAC con `SESSION_SECRET`. Con una copia de la base no se puede ni probar contraseñas.
+- Al entrar, el servidor da una sesión firmada de 12 horas que vive solo en la pestaña abierta (`sessionStorage`). Cambiar la contraseña o pulsar “Cerrar las demás sesiones” invalida todas las anteriores.
+- `ADMIN_TOKEN` (24 caracteres o más) es la llave inicial y de recuperación: **siempre abre el panel**, así que cuídala igual que la contraseña. Para cambiarla: Cloudflare → `integrity-api` → Settings → Variables and Secrets.
 
 ## Pagos
 - La tarjeta nunca toca el sitio ni el servidor (Stripe Checkout).

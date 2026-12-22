@@ -269,3 +269,13 @@ body.tone-night .panel { -webkit-backdrop-filter: blur(10px); backdrop-filter: b
   .js [data-reveal], .split-word > span { opacity: 1 !important; transform: none !important; }
   .panel { border: 0; padding: 0; }
 }
+
+/* ---------- Ajustes del panel ---------- */
+.revision { display: grid; }
+.revision li { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 14px 0; border-top: 1px solid var(--line); }
+.revision li:first-child { border-top: 0; padding-top: 0; }
+.revision__t { font-weight: 600; }
+.revision .muted { font-size: .92rem; }
+.revision .pill { flex: none; margin-top: 2px; }
+.pasos-lista { list-style: decimal; padding-left: 1.3em; display: grid; gap: 6px; }
+button.enlace { font-weight: 600; min-height: 24px; }

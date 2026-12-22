@@ -12,17 +12,21 @@
 //   POST /api/portal/facturacion        abre el portal de facturación de Stripe
 //   POST /api/portal/datos-fiscales     guarda datos para CFDI
 //   POST /api/e                         medición anónima (conteos)
-// Rutas de administración (cabecera Authorization: Bearer ADMIN_TOKEN):
+//   POST /api/admin/entrar              cambia la contraseña del panel por una sesión de 12 horas
+// Rutas de administración (cabecera Authorization: Bearer <sesión del panel o ADMIN_TOKEN>):
 //   GET  /api/admin/proyectos           POST /api/admin/proyectos
 //   POST /api/admin/proyectos/:id       POST /api/admin/pagos/:id/manual
 //   POST /api/admin/enlace-portal       GET  /api/admin/metricas
+//   GET  /api/admin/estado              POST /api/admin/contrasena
+//   POST /api/admin/cerrar-sesiones
 
 import Stripe from 'stripe';
 import {
   json, error, cors, leerJson, ErrorHttp, idAleatorio, codigoProyecto, emailValido,
-  texto, aCentavos, igualesSeguro, SERVICIOS, pesos
+  texto, aCentavos, SERVICIOS, pesos
 } from './util.js';
 import { crearToken, verificarToken } from './tokens.js';
+import { entrar, sesionAdmin, cambiarContrasena, cerrarSesiones, estadoContrasena } from './panel.js';
 import {
   enviarCorreo, correoAcceso, correoBienvenida, correoPagoRecibido, correoFichaOxxo, correoAvisoInterno
 } from './correo.js';
@@ -468,10 +472,36 @@ async function medir(env, request) {
 async function exigirAdmin(env, request) {
   const h = request.headers.get('authorization') || '';
   const token = h.startsWith('Bearer ') ? h.slice(7) : '';
-  if (!env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 24 || !igualesSeguro(token, env.ADMIN_TOKEN)) {
-    await limitar(env, `admin:${ipDe(request)}`);
-    throw new ErrorHttp(401, 'No autorizado.');
+  if (await sesionAdmin(env, token)) return;
+  await limitar(env, `admin:${ipDe(request)}`);
+  throw new ErrorHttp(401, 'No autorizado.');
+}
+
+const EVENTOS_WEBHOOK = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'checkout.session.expired'];
+
+/** Revisión de la configuración para la pestaña Ajustes. Solo lee; nunca devuelve llaves. */
+async function adminEstado(env, url, stripe) {
+  const intenta = async (f) => { try { return await f(); } catch (e) { console.warn('Estado:', e.message); return null; } };
+  const base = await intenta(async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM proyectos').first()).n);
+  const llave = String(env.STRIPE_SECRET_KEY || '');
+  const cobro = { llave: Boolean(llave), modo: /_live_/.test(llave) ? 'real' : llave ? 'prueba' : null, secreto_webhook: Boolean(env.STRIPE_WEBHOOK_SECRET), metodos: metodosPago(env), oxxo_dias: Math.min(7, Math.max(1, Number(env.OXXO_DIAS) || 3)) };
+  if (llave) {
+    const st = await intenta(async () => stripe());
+    if (st) {
+      const [cuenta, avisos, config] = await Promise.all([
+        intenta(() => st.accounts.retrieveCurrent()), intenta(() => st.webhookEndpoints.list({ limit: 100 })), intenta(() => st.paymentMethodConfigurations.list({ limit: 20 }))
+      ]);
+      cobro.cuenta = cuenta && { cobra: Boolean(cuenta.charges_enabled), deposita: Boolean(cuenta.payouts_enabled), pendientes: cuenta.requirements?.currently_due?.length || 0, deposito_manual: cuenta.settings?.payouts?.schedule?.interval === 'manual' };
+      const destino = avisos && (avisos.data || []).find(w => w.url === `${url.origin}/api/stripe/webhook`);
+      cobro.aviso = avisos && { existe: Boolean(destino), activo: destino?.status === 'enabled', faltan: destino && !destino.enabled_events.includes('*') ? EVENTOS_WEBHOOK.filter(e => !destino.enabled_events.includes(e)) : destino ? [] : EVENTOS_WEBHOOK };
+      const def = config && ((config.data || []).find(c => c.is_default && c.active) || (config.data || [])[0]);
+      cobro.encendidos = def ? cobro.metodos.filter(m => def[m]?.available && def[m]?.display_preference?.value === 'on') : null;
+    }
   }
+  return json({
+    ok: true, base: { lista: base !== null, proyectos: base }, contrasena: await estadoContrasena(env), cobro,
+    correos: Boolean(env.RESEND_API_KEY), antispam: Boolean(env.TURNSTILE_SECRET), sitio: env.SITE_URL || null, aviso_interno: Boolean(env.ADMIN_EMAIL)
+  });
 }
 
 async function adminListar(env) {
@@ -618,6 +648,7 @@ export async function manejar(request, env, ctx, deps = {}) {
     else if (m === 'POST' && ruta === '/api/portal/facturacion') r = await portalFacturacion(env, stripe(), request);
     else if (m === 'POST' && ruta === '/api/portal/datos-fiscales') r = await guardarFiscales(env, request);
     else if (m === 'POST' && ruta === '/api/e') r = await medir(env, request);
+    else if (m === 'POST' && ruta === '/api/admin/entrar') { await limitar(env, `entrar:${ipDe(request)}`); r = json(await entrar(env, await leerJson(request))); }
     else if (ruta.startsWith('/api/admin/')) {
       await exigirAdmin(env, request);
       const sub = ruta.slice('/api/admin/'.length);
@@ -628,6 +659,9 @@ export async function manejar(request, env, ctx, deps = {}) {
       else if (m === 'POST' && (mm = sub.match(/^pagos\/(pay_[A-Za-z0-9_-]+)\/manual$/))) r = await adminPagoManual(env, request, mm[1], ctx);
       else if (m === 'POST' && sub === 'enlace-portal') r = await adminEnlace(env, request);
       else if (m === 'GET' && sub === 'metricas') r = await adminMetricas(env, url);
+      else if (m === 'GET' && sub === 'estado') r = await adminEstado(env, url, stripe);
+      else if (m === 'POST' && sub === 'contrasena') { await limitar(env, `contrasena:${ipDe(request)}`); r = json(await cambiarContrasena(env, await leerJson(request))); }
+      else if (m === 'POST' && sub === 'cerrar-sesiones') r = json(await cerrarSesiones(env));
       else r = error(404, 'Ruta no encontrada.');
     } else r = error(404, 'Ruta no encontrada.');
     for (const [k, v] of Object.entries(h)) r.headers.set(k, v);

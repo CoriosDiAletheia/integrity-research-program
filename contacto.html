@@ -16,16 +16,18 @@
   <meta property="og:image:alt" content="Integrity Research Program">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#f5f3ee">
+  <link rel="canonical" href="https://coriosdialetheia.github.io/integrity-research-program/contacto.html">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
-  <link rel="stylesheet" href="assets/css/styles.css?v=12">
+  <link rel="stylesheet" href="assets/css/styles.css?v=16">
   <script>(function(d){d.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('irp-lang')||'es';if(l!=='en')l='es';d.setAttribute('data-lang',l);d.lang=l}catch(e){}})(document.documentElement)</script>
-  <script src="assets/js/main.js?v=15" defer></script>
-  <script src="assets/js/space.js?v=12" defer></script>
+  <script src="assets/js/main.js?v=18" defer></script>
+  <script src="assets/js/space.js?v=16" defer></script>
   <script src="assets/js/word.js?v=12" defer></script>
   <script src="assets/js/topo.js?v=12" defer></script>
+  <script src="assets/js/hero-fx.js?v=1" defer></script>
   <script src="assets/js/contact.js?v=13" defer></script>
 </head>
 <body data-page="contacto" data-title-en="Contact — Integrity Research Program">
@@ -33,8 +35,8 @@
   <header class="site-header" data-site-header></header>
 
   <main id="main">
-    <section class="page-hero" data-tone="night">
-      <div class="page-hero__bg" aria-hidden="true"><canvas data-topo="soft"></canvas></div>
+    <section class="page-hero page-hero--video page-hero--fx" data-tone="night">
+      <div class="page-hero__bg video-bg" data-video="contacto" aria-hidden="true"><img src="assets/video/contacto.webp" width="1600" height="900" alt="" decoding="async" fetchpriority="high"></div>
       <div class="container page-hero__grid">
         <div>
           <p class="eyebrow" data-reveal><span lang="es">Contacto</span><span lang="en">Contact</span></p>
@@ -44,9 +46,10 @@
           </h1>
         </div>
         <div class="page-hero__aside" data-reveal style="--d:300ms">
-          <p class="lead"><span lang="es">Cuéntanos tu pregunta. Respondemos con una videollamada exploratoria gratuita de 30–45 minutos.</span><span lang="en">Tell us your question. We'll reply with a free 30–45 minute exploratory call.</span></p>
+          <p class="lead"><span lang="es">Cuéntanos tu pregunta. Respondemos con una videollamada exploratoria gratuita de <span style="white-space:nowrap">30–45 minutos</span>.</span><span lang="en">Tell us your question. We'll reply with a free 30–45 minute exploratory call.</span></p>
         </div>
       </div>
+      <canvas class="page-hero__fx" data-hero-fx="senal" aria-hidden="true"></canvas>
     </section>
 
     <section class="section" data-tone="paper">

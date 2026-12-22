@@ -1,13 +1,18 @@
 {
   "name": "integrity-sitio",
   "private": true,
-  "description": "Librerías web del sitio. No hay compilación: 'npm run vendor' las copia a assets/vendor/.",
+  "description": "Librerías web del sitio. El sitio no necesita compilación: 'npm run vendor' copia las librerías a assets/vendor/ y 'npm run cohete' rearma el hero 3D.",
   "type": "module",
   "scripts": {
-    "vendor": "node scripts/vendor.mjs"
+    "vendor": "node scripts/vendor.mjs",
+    "cohete": "node scripts/cohete-3d/construir.mjs"
   },
   "dependencies": {
     "gsap": "3.15.1",
     "lenis": "1.3.32"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
   }
 }

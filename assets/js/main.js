@@ -83,7 +83,7 @@
           ${langToggle()}
           <a class="btn btn--primary btn--sm header-cta" href="contacto.html">${t('Diagnóstico inicial', 'Initial assessment')}${ARROW}</a>
           <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
-            <span></span><span></span><span class="sr-only">${t('Abrir menú', 'Open menu')}</span>
+            <span></span><span></span><span class="sr-only" data-menu-txt>${t('Abrir menú', 'Open menu')}</span>
           </button>
         </div>
       </div>`;
@@ -94,6 +94,7 @@
     menu.setAttribute('role', 'dialog');
     menu.setAttribute('aria-modal', 'true');
     menu.setAttribute('aria-label', 'Menú');
+    menu.setAttribute('data-en-aria-label', 'Menu');
     menu.innerHTML = `
       <ul class="mobile-menu__list">
         ${NAV.map((n, i) => `<li><a class="mobile-menu__link" href="${n.href}" ${n.id === page ? 'aria-current="page"' : ''}><small>0${i + 1}</small>${t(n.es, n.en)}</a></li>`).join('')}
@@ -155,7 +156,7 @@
         <p class="footer-sub" aria-hidden="true">Research Program</p>
         <div class="footer-bottom muted">
           <span>© ${year} Integrity Research Program · ${t('Uniendo mentes, conectando saberes, expandiendo horizontes.', 'Uniting minds, connecting knowledge, expanding horizons.')}</span>
-          <span>${t('Fotografías: Unsplash (uso no comercial) y NASA', 'Photography: Unsplash (non-commercial use) and NASA')}</span>
+          <span>${t('Fotos y videos: Pexels y NASA · Relieve: INEGI y SRTM', 'Photos and video: Pexels and NASA · Terrain: INEGI and SRTM')}</span>
           <span class="footer-legal"><a href="portal.html">${t('Portal de clientes', 'Client portal')}</a> · <a href="guia-de-inicio.html">${t('Guía de inicio', 'Onboarding guide')}</a> · <a href="terminos.html">${t('Términos', 'Terms')}</a> · <a href="aviso-de-privacidad.html">${t('Aviso de privacidad', 'Privacy notice')}</a></span>
         </div>
       </div>`;
@@ -234,6 +235,9 @@
       btn.setAttribute('aria-expanded', String(open));
       menu.classList.toggle('is-open', open);
       document.body.classList.toggle('menu-open', open);
+      btn.querySelector('[data-menu-txt]').innerHTML = open ? t('Cerrar menú', 'Close menu') : t('Abrir menú', 'Open menu');
+      // Con el menú abierto, el teclado y los lectores de pantalla no salen a la página de atrás
+      document.querySelectorAll('main, .site-footer, .skip-link').forEach(e => { e.inert = open; });
       if (open) setTimeout(() => menu.querySelector('a')?.focus(), 60);
     };
     btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
@@ -288,11 +292,28 @@
       return;
     }
     const pending = new Set(targets);
-    const reveal = el => { el.classList.add('is-in'); pending.delete(el); io.unobserve(el); };
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(entry => { if (entry.isIntersecting) reveal(entry.target); });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-    targets.forEach(el => io.observe(el));
+    const esFoto = el => el.dataset.reveal === 'media';
+    const reveal = el => {
+      // Si ya subió a media pantalla (enlace interno o desplazamiento rápido) aparece completo, sin animarse tarde
+      const alto = el.getBoundingClientRect().top / window.innerHeight;
+      if (listo && (alto < (esFoto(el) ? .62 : .4) || (esFoto(el) && prisa() > 3))) el.classList.add('ya');
+      else if (listo && esFoto(el)) enCurso.push([el, performance.now() + 900]);
+      el.classList.add('is-in'); pending.delete(el); io.unobserve(el); ioFotos.unobserve(el);
+    };
+    // Fotos que se están descubriendo: si un desplazamiento rápido las alcanza, se completan en ese momento
+    let enCurso = [], y0 = window.scrollY, t0 = 0, vel = 0;
+    window.addEventListener('scroll', () => {
+      const t = performance.now(), d = t - t0;
+      if (d > 12) { vel = Math.abs(window.scrollY - y0) / d; y0 = window.scrollY; t0 = t; }
+      if (enCurso.length) enCurso = enCurso.filter(([el, fin]) => { if (t > fin) return false; if (el.getBoundingClientRect().top >= window.innerHeight * .6) return true; el.classList.add('ya'); return false; });
+    }, { passive: true });
+    const prisa = () => (performance.now() - t0 < 160 ? vel : 0); // px por milisegundo
+    let listo = false; setTimeout(() => { listo = true; }, 1600); // la entrada inicial de la página sí se anima completa
+    const ver = entries => entries.forEach(entry => { if (entry.isIntersecting) reveal(entry.target); });
+    const io = new IntersectionObserver(ver, { rootMargin: '0px 0px 2% 0px', threshold: 0 });
+    // Las fotos empiezan justo antes de asomarse: al llegar a media pantalla ya están completas
+    const ioFotos = new IntersectionObserver(ver, { rootMargin: '0px 0px 14% 0px', threshold: 0 });
+    targets.forEach(el => (esFoto(el) ? ioFotos : io).observe(el));
 
     // Respaldo: si el observador no responde (navegadores antiguos, vistas
     // incrustadas, elementos recortados), se revela por posición en pantalla.
@@ -302,7 +323,7 @@
       const vh = window.innerHeight || document.documentElement.clientHeight;
       pending.forEach(el => {
         const r = el.getBoundingClientRect();
-        if (r.top < vh * 0.94 && r.bottom > 0 && (r.width || r.height)) reveal(el);
+        if (r.top < vh * (esFoto(el) ? 1.12 : 1) && r.bottom > 0 && (r.width || r.height)) reveal(el);
       });
     };
     let st = 0;
@@ -440,6 +461,32 @@
   bindServiceIndex();
   bindReadProgress();
   bindScrollLoop();
+
+  /* ---------- Videos de fondo ----------
+     <div class="video-bg" data-video="nombre"><img ...></div> dentro de una sección.
+     La imagen se ve de inmediato; el video llega después, solo cuando la sección está cerca,
+     se detiene fuera de pantalla y tiene botón de pausa. Con "reducir movimiento" o ahorro
+     de datos queda la imagen. */
+  function bindVideos() {
+    const cajas = [...document.querySelectorAll('.video-bg[data-video]')]; if (!cajas.length) return;
+    const ahorro = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || '')); if (reduceMotion || ahorro) return;
+    const ICONO = { pausa: '<path d="M5 3v10M11 3v10"/>', play: '<path d="M5 3l8 5-8 5z"/>' };
+    cajas.forEach(caja => {
+      let v = null, visto = false, pausado = false; const base = 'assets/video/' + caja.dataset.video, btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'video-pausa'; btn.hidden = true;
+      const pinta = () => { btn.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${pausado ? ICONO.play : ICONO.pausa}</svg><span class="sr-only">${pausado ? t('Reproducir video de fondo', 'Play background video') : t('Pausar video de fondo', 'Pause background video')}</span>`; };
+      const sigue = () => { if (!v) return; if (visto && !pausado && !document.hidden) v.play().catch(() => {}); else v.pause(); };
+      const crea = () => {
+        v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+        v.src = base + (window.innerWidth < 768 ? '-m' : '') + '.mp4'; v.addEventListener('playing', () => { v.classList.add('is-on'); btn.hidden = false; }, { once: true }); caja.appendChild(v);
+      };
+      btn.addEventListener('click', () => { pausado = !pausado; pinta(); sigue(); }); pinta(); caja.after(btn);
+      const arranca = () => new IntersectionObserver(([e]) => { visto = e.isIntersecting; if (visto && !v) crea(); sigue(); }, { rootMargin: '15% 0px' }).observe(caja);
+      if (document.readyState === 'complete') arranca(); else window.addEventListener('load', arranca, { once: true });
+      document.addEventListener('visibilitychange', sigue);
+    });
+  }
+  bindVideos();
 
   window.IRP = { onScrollFrame, splitWords, reduceMotion, canHover, t };
 
