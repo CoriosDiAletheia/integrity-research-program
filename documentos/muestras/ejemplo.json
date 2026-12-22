@@ -1,0 +1,53 @@
+{
+  "_nota": "Datos inventados para probar las plantillas. No es un cliente real.",
+  "fecha": "22 de diciembre de 2026",
+  "lema": "Uniendo mentes, conectando saberes, expandiendo horizontes",
+  "correo": "integrity.innovate@gmail.com",
+  "whatsapp": "+52 312 200 7068",
+  "sitio": "https://coriosdialetheia.github.io/integrity-research-program",
+  "portal": "https://coriosdialetheia.github.io/integrity-research-program/portal.html",
+  "proyecto": {
+    "codigo": "IRP-2612-DEMO",
+    "titulo": "Nanopartículas de zinc en fertilizante para suelo calcáreo",
+    "servicio": "Microensayo MIRA",
+    "descripcion": "Evaluar si el óxido de zinc en nanopartículas mejora la absorción de zinc en maíz sobre suelo calcáreo de Tecomán, frente a sulfato de zinc convencional, y encontrar la dosis en la que deja de haber beneficio.",
+    "total": "$20.00",
+    "pagado": "$20.00",
+    "saldo": "$0.00",
+    "etapa": "Entregado: resultados finales liberados",
+    "publicacion": "Anonimizado",
+    "creado": "21 de diciembre de 2026"
+  },
+  "cliente": {
+    "nombre": "Mariana Solís Arreola",
+    "organizacion": "Agroinsumos del Valle de Armería S.A. de C.V.",
+    "email": "cliente.inventado@ejemplo.com",
+    "telefono": "",
+    "rfc": "AVA190312KJ4",
+    "razon_social": "AGROINSUMOS DEL VALLE DE ARMERIA",
+    "regimen": "601",
+    "cp": "28300",
+    "uso_cfdi": "G03"
+  },
+  "prestador": {
+    "nombre": "Víctor Quintero",
+    "rfc": "",
+    "regimen": "",
+    "domicilio": "Colima, México",
+    "telefono": "+52 312 200 7068",
+    "banco": "",
+    "clabe": "",
+    "beneficiario": ""
+  },
+  "metodos": "tarjeta, Google Pay o Apple Pay",
+  "pagos": [
+    { "n": "1", "concepto": "Anticipo 50 %", "monto": "$10.00", "estado": "Pagado", "fecha": "21 de diciembre de 2026", "metodo": "Tarjeta, Google Pay o Apple Pay" },
+    { "n": "2", "concepto": "Liquidación 50 %", "monto": "$10.00", "estado": "Pagado", "fecha": "21 de diciembre de 2026", "metodo": "Tarjeta, Google Pay o Apple Pay" }
+  ],
+  "pago": { "folio": "IRP-2612-DEMO-02", "concepto": "Liquidación 50 %", "monto": "$10.00", "fecha": "21 de diciembre de 2026", "metodo": "Tarjeta, Google Pay o Apple Pay", "referencia": "3QkZ9aB1xY" },
+  "entregables": [
+    { "nombre": "Reporte técnico (PDF, 26 páginas)", "url": "https://drive.google.com/file/d/EJEMPLO-reporte/view" },
+    { "nombre": "Datos y figuras del ensayo", "url": "https://drive.google.com/drive/folders/EJEMPLO-datos" },
+    { "nombre": "Videos de la simulación", "url": "" }
+  ]
+}

@@ -53,7 +53,7 @@ function stripeFalso() {
       retrieve: async () => ({ status: 'expired' })
     } },
     invoices: { retrieve: async () => ({ hosted_invoice_url: 'https://invoice.stripe.com/i/x' }) },
-    paymentIntents: { retrieve: async (id) => ({ id, payment_method_types: ['oxxo'], next_action: { oxxo_display_details: { hosted_voucher_url: 'https://payments.stripe.com/oxxo/voucher/x' } }, latest_charge: { payment_method_details: { type: 'card' }, receipt_url: 'https://pay.stripe.com/receipts/x' } }) },
+    paymentIntents: { retrieve: async (id) => ({ id, payment_method_types: ['customer_balance'], next_action: { display_bank_transfer_instructions: { hosted_instructions_url: 'https://payments.stripe.com/transfer/instructions/x' } }, latest_charge: { payment_method_details: { type: 'card' }, receipt_url: 'https://pay.stripe.com/receipts/x' } }) },
     billingPortal: { sessions: { create: async () => ({ url: 'https://billing.stripe.com/p/session/x' }) } }
   };
 }
@@ -97,7 +97,7 @@ test('admin: sin token no entra; con token crea proyecto 50/50 que suma exacto',
   assert.ok(d.pagos[0].liga.startsWith('https://ejemplo.test/irp/pagar.html?p=pay_'));
 });
 
-test('checkout: el monto sale de la base, con OXXO y factura de Stripe; CORS solo para el sitio', async () => {
+test('checkout: el monto sale de la base, solo tarjeta (con Google Pay y Apple Pay) por defecto; CORS solo para el sitio', async () => {
   const env = entorno();
   const stripe = stripeFalso();
   const d = await crearProyecto(env, stripe);
@@ -111,8 +111,9 @@ test('checkout: el monto sale de la base, con OXXO y factura de Stripe; CORS sol
   const [, p] = stripe.llamadas.find(x => x[0] === 'checkout.create');
   assert.equal(p.line_items[0].price_data.unit_amount, 750_000, 'ignora el monto que manda el navegador');
   assert.equal(p.line_items[0].price_data.currency, 'mxn');
-  assert.equal(p.payment_method_options.oxxo.expires_after_days, 3);
-  assert.deepEqual(p.allowed_payment_method_types, ['card', 'oxxo'], 'solo tarjeta y OXXO');
+  assert.deepEqual(p.allowed_payment_method_types, ['card'], 'tarjeta; Stripe agrega Google Pay y Apple Pay');
+  assert.equal(p.payment_method_options, undefined, 'sin OXXO ni SPEI mientras no se enciendan');
+  assert.deepEqual(info.metodos, ['card'], 'la página solo anuncia lo que está encendido');
   assert.equal(p.payment_method_types, undefined, 'Stripe ya no acepta payment_method_types');
   assert.equal(p.payment_intent_data.receipt_email, 'cliente@ejemplo.test', 'Stripe manda su recibo');
   assert.equal(p.invoice_creation, undefined, 'facturas de Stripe apagadas por defecto');
@@ -127,12 +128,15 @@ async function enviarWebhook(env, stripe, evento) {
   return manejar(new Request('https://api.ejemplo.test/api/stripe/webhook', { method: 'POST', headers: { 'stripe-signature': firma, 'content-type': 'application/json' }, body: cuerpo }), env, null, { stripe });
 }
 
-test('webhook: rechaza firma falsa; OXXO queda en espera y luego se paga; activa el proyecto una vez', async () => {
-  const env = entorno();
+test('webhook: rechaza firma falsa; una transferencia SPEI queda en espera y luego se paga; activa el proyecto una vez', async () => {
+  const env = { ...entorno(), METODOS_PAGO: 'card,spei' };
   const stripe = stripeFalso();
   const d = await crearProyecto(env, stripe);
   const pagoId = d.pagos[0].id;
   await manejar(req('/api/checkout', { metodo: 'POST', body: { pago_id: pagoId } }), env, null, { stripe });
+  const [, params] = stripe.llamadas.find(x => x[0] === 'checkout.create');
+  assert.deepEqual(params.allowed_payment_method_types, ['card', 'customer_balance'], 'SPEI se enciende con un solo cambio');
+  assert.equal(params.payment_method_options.customer_balance.bank_transfer.type, 'mx_bank_transfer');
 
   const falso = await manejar(new Request('https://api.ejemplo.test/api/stripe/webhook', { method: 'POST', headers: { 'stripe-signature': 't=1,v1=abc' }, body: '{}' }), env, null, { stripe });
   assert.equal(falso.status, 400);
@@ -141,8 +145,9 @@ test('webhook: rechaza firma falsa; OXXO queda en espera y luego se paga; activa
   let r = await enviarWebhook(env, stripe, { id: 'evt_1', object: 'event', type: 'checkout.session.completed', data: { object: sesion } });
   assert.equal(r.status, 200);
   let fila = env.DB._db.prepare('SELECT * FROM pagos WHERE id = ?').get(pagoId);
-  assert.equal(fila.estado, 'esperando_oxxo');
-  assert.ok(fila.ficha_oxxo_url);
+  assert.equal(fila.estado, 'esperando_pago');
+  assert.equal(fila.metodo, 'customer_balance');
+  assert.equal(fila.ficha_oxxo_url, 'https://payments.stripe.com/transfer/instructions/x', 'guarda las instrucciones de la transferencia');
 
   r = await enviarWebhook(env, stripe, { id: 'evt_2', object: 'event', type: 'checkout.session.async_payment_succeeded', data: { object: { ...sesion, payment_status: 'paid' } } });
   fila = env.DB._db.prepare('SELECT * FROM pagos WHERE id = ?').get(pagoId);
@@ -325,4 +330,109 @@ test('panel: el estado revisa Stripe sin devolver ninguna llave y detecta lo que
   const roto = { accounts: { retrieveCurrent: async () => { throw new Error('sin permiso'); } }, webhookEndpoints: { list: async () => { throw new Error('sin permiso'); } }, paymentMethodConfigurations: { list: async () => { throw new Error('sin permiso'); } } };
   const e2 = await (await manejar(req('/api/admin/estado', { token: env.ADMIN_TOKEN }), env, null, { stripe: roto })).json();
   assert.equal(e2.ok, true); assert.equal(e2.cobro.cuenta, null);
+});
+
+// ---------- Avisos, liquidación, Mis datos y documentos en PDF ----------
+
+function capturarFetch(env) {
+  const llamadas = [];
+  env.__fetch = async (url, op) => { llamadas.push({ url: String(url), op, cuerpo: op?.body ? JSON.parse(op.body) : null }); return new Response(null, { status: url.includes('api.github.com') ? 204 : 200 }); };
+  return llamadas;
+}
+
+test('liquidación: el último pago pasa el proyecto solo a Entregado y avisa al celular', async () => {
+  const env = { ...entorno(), NTFY_TOPIC: 'tema-de-prueba-largo' };
+  const llamadas = capturarFetch(env);
+  const stripe = stripeFalso();
+  const d = await crearProyecto(env, stripe);
+  assert.ok(llamadas.some(l => l.cuerpo?.title === `Proyecto creado: ${d.proyecto.codigo}`), 'aviso al crear');
+  for (const [i, pg] of d.pagos.entries()) {
+    const r = await manejar(req(`/api/admin/pagos/${pg.id}/manual`, { metodo: 'POST', token: env.ADMIN_TOKEN, body: { metodo: 'transferencia' } }), env, null, { stripe });
+    assert.equal(r.status, 200);
+    const p = env.DB._db.prepare('SELECT estado, avance FROM proyectos').get();
+    assert.equal(p.estado, i === 0 ? 'activo' : 'entregado');
+    if (i === 1) assert.equal(p.avance, 100);
+  }
+  const avisos = llamadas.filter(l => l.url.startsWith('https://ntfy.sh'));
+  assert.ok(avisos.some(a => a.cuerpo.title.startsWith('Pago recibido') && a.cuerpo.message.includes('Entregado')));
+  assert.ok(avisos.some(a => a.cuerpo.title.startsWith('Falta subir archivos')), 'avisa si no hay entregables');
+  assert.ok(avisos.every(a => !JSON.stringify(a.cuerpo).includes('cliente@ejemplo.test')), 'los avisos no llevan el correo del cliente');
+  const prueba = await (await manejar(req('/api/admin/aviso-prueba', { metodo: 'POST', token: env.ADMIN_TOKEN }), env, null, { stripe })).json();
+  assert.equal(prueba.celular.enviado, true);
+});
+
+test('mis datos: se guardan en el servidor y se validan', async () => {
+  const env = entorno();
+  const mal = await manejar(req('/api/admin/mis-datos', { metodo: 'POST', token: env.ADMIN_TOKEN, body: { clabe: '123' } }), env, null, {});
+  assert.equal(mal.status, 400);
+  const r = await manejar(req('/api/admin/mis-datos', { metodo: 'POST', token: env.ADMIN_TOKEN, body: { prestador_nombre: 'Víctor Quintero', prestador_rfc: 'quvi 040101 ab1', clabe: '012345678901234567', otra: 'x' } }), env, null, {});
+  assert.equal(r.status, 200);
+  const g = await (await manejar(req('/api/admin/mis-datos', { token: env.ADMIN_TOKEN }), env, null, {})).json();
+  assert.deepEqual(g.datos, { prestador_nombre: 'Víctor Quintero', prestador_rfc: 'QUVI040101AB1', clabe: '012345678901234567' });
+  const sin = await manejar(req('/api/admin/mis-datos'), env, null, {});
+  assert.equal(sin.status, 401);
+});
+
+test('documentos: se piden a GitHub en cada paso, vuelven como PDF y solo los ve su cliente', async () => {
+  const env = { ...entorno(), GH_TOKEN: 'ghp_prueba', GH_REPO: 'dueno/repo', DOCS_SECRET: 'd'.repeat(40) };
+  const llamadas = capturarFetch(env);
+  const stripe = stripeFalso();
+  const d = await crearProyecto(env, stripe);
+  assert.deepEqual(d.documentos.map(x => x.estado), ['pendiente', 'pendiente', 'pendiente']);
+  const pedidos = llamadas.filter(l => l.url.includes('/actions/workflows/documentos.yml/dispatches'));
+  assert.equal(pedidos.length, 3);
+  assert.equal(pedidos[0].cuerpo.ref, 'main');
+  assert.equal(pedidos[0].cuerpo.inputs.api, 'https://api.ejemplo.test', 'la dirección sale de la petición, no está fija');
+  assert.ok(!JSON.stringify(pedidos).includes('Ana Pérez'), 'a GitHub no van datos del cliente');
+
+  const id = pedidos[0].cuerpo.inputs.documento;
+  const sec = { authorization: 'Bearer ' + env.DOCS_SECRET };
+  assert.equal((await manejar(req(`/api/docs/${id}/datos`), env, null, {})).status, 401);
+  const datos = await (await manejar(req(`/api/docs/${id}/datos`, { headers: sec }), env, null, {})).json();
+  assert.equal(datos.tipo, 'cotizacion');
+  assert.equal(datos.datos.cliente.nombre, 'Ana Pérez');
+  assert.equal(datos.datos.metodos, 'tarjeta, Google Pay o Apple Pay');
+  assert.equal(datos.datos.pagos.length, 2);
+
+  const noPdf = await manejar(new Request(`https://api.ejemplo.test/api/docs/${id}/pdf`, { method: 'PUT', headers: sec, body: 'hola'.repeat(40) }), env, null, {});
+  assert.equal(noPdf.status, 400);
+  const pdf = new TextEncoder().encode('%PDF-1.7\n' + 'x'.repeat(500));
+  const sube = await manejar(new Request(`https://api.ejemplo.test/api/docs/${id}/pdf`, { method: 'PUT', headers: sec, body: pdf }), env, null, {});
+  assert.equal(sube.status, 200);
+
+  const lista = await (await manejar(req('/api/admin/documentos?proyecto=' + d.proyecto.id, { token: env.ADMIN_TOKEN }), env, null, {})).json();
+  assert.equal(lista.documentos.length, 3);
+  assert.equal(lista.documentos.find(x => x.id === id).estado, 'listo');
+  const bajada = await manejar(req(`/api/admin/documentos/${id}/pdf`, { token: env.ADMIN_TOKEN }), env, null, {});
+  assert.equal(bajada.headers.get('content-type'), 'application/pdf');
+  assert.equal((await bajada.arrayBuffer()).byteLength, pdf.length);
+
+  // Portal: el cliente ve su PDF; otro cliente no.
+  const e = await (await manejar(req('/api/admin/enlace-portal', { metodo: 'POST', token: env.ADMIN_TOKEN, body: { email: 'cliente@ejemplo.test' } }), env, null, {})).json();
+  const { sesion } = await (await manejar(req('/api/portal/sesion', { metodo: 'POST', body: { token: e.enlace.split('#t=')[1] } }), env, null, {})).json();
+  const yo = await (await manejar(req('/api/portal/yo', { token: sesion }), env, null, {})).json();
+  assert.deepEqual(yo.documentos.map(x => x.id), [id]);
+  assert.equal((await manejar(req(`/api/portal/documentos/${id}`, { token: sesion }), env, null, {})).status, 200);
+  await manejar(req('/api/admin/proyectos', { metodo: 'POST', token: env.ADMIN_TOKEN, body: { cliente: { email: 'otro@ejemplo.test', nombre: 'Otro' }, servicio: 'mira', titulo: 'Otro', total: '100' } }), env, null, {});
+  const e2 = await (await manejar(req('/api/admin/enlace-portal', { metodo: 'POST', token: env.ADMIN_TOKEN, body: { email: 'otro@ejemplo.test' } }), env, null, {})).json();
+  const s2 = (await (await manejar(req('/api/portal/sesion', { metodo: 'POST', body: { token: e2.enlace.split('#t=')[1] } }), env, null, {})).json()).sesion;
+  assert.equal((await manejar(req(`/api/portal/documentos/${id}`, { token: s2 }), env, null, {})).status, 404);
+
+  // Pagar el anticipo pide bienvenida y nota de cobro; la liquidación, nota de cobro y entrega.
+  const antes = llamadas.length;
+  for (const pg of d.pagos) await manejar(req(`/api/admin/pagos/${pg.id}/manual`, { metodo: 'POST', token: env.ADMIN_TOKEN, body: {} }), env, null, {});
+  const tipos = env.DB._db.prepare("SELECT tipo FROM documentos WHERE proyecto_id = ? ORDER BY rowid").all(d.proyecto.id).map(x => x.tipo);
+  assert.deepEqual(tipos, ['cotizacion', 'contrato', 'anexo-b', 'bienvenida', 'nota-de-cobro', 'nota-de-cobro', 'entrega']);
+  assert.ok(llamadas.length > antes);
+  const nota = env.DB._db.prepare("SELECT datos FROM documentos WHERE tipo='nota-de-cobro' ORDER BY rowid DESC").get();
+  assert.equal(JSON.parse(nota.datos).pago.folio, `${d.proyecto.codigo}-02`);
+});
+
+test('documentos: sin GitHub configurado no se rompe nada y queda marcado', async () => {
+  const env = entorno();
+  const d = await crearProyecto(env, stripeFalso());
+  assert.deepEqual(d.documentos.map(x => x.estado), ['sin_compilador', 'sin_compilador', 'sin_compilador']);
+  const est = await (await manejar(req('/api/admin/estado', { token: env.ADMIN_TOKEN }), env, null, {})).json();
+  assert.deepEqual(est.documentos.falta, ['GH_REPO', 'GH_TOKEN', 'DOCS_SECRET']);
+  assert.deepEqual(est.notificaciones, { celular: false, correo: false });
 });

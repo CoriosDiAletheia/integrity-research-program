@@ -1,0 +1,57 @@
+\documentclass{integrity}
+\renewcommand\irptipo{Contrato}
+\renewcommand\irpcodigo{<<proyecto.codigo>>}
+\renewcommand\irpfecha{<<fecha>>}
+\renewcommand\irpcorreo{<<correo>>}
+\renewcommand\irpwhatsapp{<<whatsapp>>}
+\begin{document}
+\irptitulo{Contrato de prestación de servicios profesionales}{<<proyecto.servicio>>: <<proyecto.titulo>>}{%
+  \dato{Prestador}{<<prestador.nombre>> (Integrity Research Program)}\hfill
+  \dato{Cliente}{<<?cliente.razon_social>><<cliente.razon_social>><</?cliente.razon_social>><<^cliente.razon_social>><<?cliente.organizacion>><<cliente.organizacion>><</?cliente.organizacion>><<^cliente.organizacion>><<cliente.nombre>><</^cliente.organizacion>><</^cliente.razon_social>>}\hfill
+  \dato{Honorarios}{\textbf{<<proyecto.total>> MXN}}\par\vspace{3pt}
+  \resumen{Contrato que celebran <<prestador.nombre>>, quien opera con el nombre comercial «Integrity Research Program» («el Prestador»), y <<?cliente.organizacion>><<cliente.organizacion>>, representada por <<cliente.nombre>><</?cliente.organizacion>><<^cliente.organizacion>><<cliente.nombre>><</^cliente.organizacion>> («el Cliente»). Forman parte de él la cotización (Anexo A) y la estrategia del proyecto (Anexo B).}}
+
+\section{Declaraciones}
+\textbf{I.} El Prestador es persona física mayor de edad<<?prestador.rfc>>, con RFC <<prestador.rfc>><<?prestador.regimen>> en el régimen <<prestador.regimen>><</?prestador.regimen>><</?prestador.rfc>>, con domicilio en <<prestador.domicilio>>, y cuenta con la capacidad técnica para prestar el servicio.
+\textbf{II.} El Cliente<<?cliente.rfc>>, con RFC <<cliente.rfc>>,<</?cliente.rfc>> declara tener capacidad para obligarse y, en su caso, que su representante tiene facultades suficientes.
+\textbf{III.} Ambas partes conocen el alcance de los Anexos A y B y contratan libremente.
+
+\section{Cláusulas}
+\textbf{1. Objeto.} El Prestador realizará el servicio «<<proyecto.titulo>>» con el alcance, metodología y entregables de los Anexos A y B.
+
+\textbf{2. Entregables.} Reporte técnico en PDF, datos y figuras, una sesión de explicación y hasta dos rondas de ajustes razonables dentro del alcance.
+
+\textbf{3. Plazo.} Inicia dentro de los 5 días hábiles siguientes a recibir el anticipo y la información o muestras necesarias. Los retrasos del Cliente en entregar información recorren el calendario en la misma medida.
+
+\textbf{4. Honorarios.} <<proyecto.total>> MXN, en estos pagos:
+\begin{itemize}
+<<#pagos>>  \item <<concepto>>: <<monto>>.
+<</pagos>>\end{itemize}
+Se pagan con la liga segura de Stripe (<<metodos>>)<<?prestador.clabe>> o por transferencia a la CLABE <<prestador.clabe>><</?prestador.clabe>>. Los archivos finales se liberan al cubrir la liquidación.
+
+\textbf{5. Facturación.} El Prestador emite el CFDI de cada pago cuando el Cliente registra sus datos fiscales completos; las retenciones aplican conforme a la ley.
+
+\textbf{6. Cambios de alcance.} Todo trabajo adicional se cotiza por escrito y se hace solo con la aceptación del Cliente, por correo o mensaje.
+
+\textbf{7. Obligaciones del Cliente.} Entregar a tiempo información, muestras y accesos veraces y de su legítima disposición, y revisar los entregables en 5 días hábiles; sin observaciones en ese plazo, se tienen por aceptados.
+
+\textbf{8. Confidencialidad.} El Prestador guarda en reserva la información del Cliente y solo la comparte con quienes participan en el proyecto bajo igual deber, durante el contrato y 3 años después. No aplica a información pública o requerida por autoridad.
+
+\textbf{9. Propiedad intelectual.} Cubierto el total, el Cliente usa libremente los entregables. El Prestador conserva sus métodos, herramientas, código y conocimientos previos o generales.
+
+\textbf{10. Publicación científica.} Opción elegida: \textbf{<<proyecto.publicacion>>}. Coautoría: se puede publicar con crédito al Cliente. Anonimizado: sin datos que lo identifiquen. No publicar: uso exclusivo del Cliente. En las dos primeras, el Cliente revisa el texto antes de su envío.
+
+\textbf{11. Alcance de los resultados.} El Prestador se obliga a aplicar métodos rigurosos y documentados, no a obtener un resultado determinado. Las decisiones que tome el Cliente con los resultados son suyas.
+
+\textbf{12. Responsabilidad.} Salvo dolo o negligencia grave, la responsabilidad del Prestador no excede lo efectivamente pagado.
+
+\textbf{13. Terminación.} Cualquiera de las partes puede terminar con aviso por escrito. Si el Cliente termina antes de iniciar, se le devuelve el anticipo menos las comisiones de cobro; si ya se inició, el Prestador conserva lo correspondiente al trabajo hecho y gastos comprometidos y devuelve el resto.
+
+\textbf{14. Comunicaciones y ley aplicable.} Valen las comunicaciones por correo y mensaje a los datos de este contrato. Para su interpretación, las partes se someten a las leyes y tribunales de Colima, México.
+
+\vspace{6pt}
+Leído por ambas partes, se firma en <<prestador.domicilio>>, el <<fecha>>.
+
+\vspace{2pt}
+\noindent\firma{<<prestador.nombre>>}{El Prestador}\hfill\firma{<<cliente.nombre>>}{El Cliente}
+\end{document}

@@ -89,3 +89,18 @@ CREATE TABLE IF NOT EXISTS ajustes (
   valor TEXT NOT NULL,
   actualizado TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Documentos en PDF hechos con LaTeX (ver src/documentos.js). El Worker también crea la tabla solo si falta.
+CREATE TABLE IF NOT EXISTS documentos (
+  id TEXT PRIMARY KEY,                  -- doc_ + id aleatorio
+  proyecto_id TEXT NOT NULL,
+  pago_id TEXT,                         -- solo en notas de cobro
+  tipo TEXT NOT NULL,                   -- cotizacion | contrato | anexo-b | bienvenida | nota-de-cobro | entrega
+  estado TEXT NOT NULL DEFAULT 'pendiente', -- pendiente | listo | error | sin_compilador
+  datos TEXT NOT NULL,                  -- JSON con la foto de datos con que se compila
+  pdf BLOB, bytes INTEGER,
+  enviar INTEGER NOT NULL DEFAULT 0, enviado INTEGER NOT NULL DEFAULT 0, error TEXT,
+  creado TEXT NOT NULL DEFAULT (datetime('now')),
+  actualizado TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS documentos_proyecto ON documentos(proyecto_id);

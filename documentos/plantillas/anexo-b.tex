@@ -1,0 +1,43 @@
+\documentclass{integrity}
+\renewcommand\irptipo{Anexo B}
+\renewcommand\irpcodigo{<<proyecto.codigo>>}
+\renewcommand\irpfecha{<<fecha>>}
+\renewcommand\irpcorreo{<<correo>>}
+\renewcommand\irpwhatsapp{<<whatsapp>>}
+\begin{document}
+\irptitulo{Anexo B. Estrategia del proyecto}{<<proyecto.servicio>>: <<proyecto.titulo>>}{%
+  \dato{Cliente}{<<cliente.nombre>><<?cliente.organizacion>>, <<cliente.organizacion>><</?cliente.organizacion>>}\hfill
+  \dato{Contrato}{<<proyecto.codigo>>}\hfill
+  \dato{Publicación}{<<proyecto.publicacion>>}\par\vspace{3pt}
+  \resumen{Cómo se hará el proyecto: pregunta, método por etapas, criterios de calidad y lo que se entrega. Es parte del contrato <<proyecto.codigo>>.}}
+
+\section{Pregunta de trabajo}
+<<?proyecto.descripcion>><<proyecto.descripcion>><</?proyecto.descripcion>><<^proyecto.descripcion>>Se define con el Cliente en la sesión de arranque y se documenta en el portal.<</^proyecto.descripcion>>
+
+\section{Método por etapas}
+\begin{enumerate}
+  \item \textbf{Arranque.} Revisión de antecedentes, datos y muestras; hipótesis y variables medibles.
+  \item \textbf{Modelo y diseño.} Modelo o simulación previa para elegir condiciones y tamaño del ensayo.
+  \item \textbf{Ejecución.} Ensayo, simulación o desarrollo con bitácora y controles.
+  \item \textbf{Análisis.} Estadística apropiada, incertidumbre y límites del resultado.
+  \item \textbf{Entrega.} Reporte, datos y sesión de explicación.
+\end{enumerate}
+
+\section{Criterios de calidad}
+\begin{itemize}
+  \item Todo resultado lleva su método y su incertidumbre.
+  \item Los datos crudos se conservan y se entregan.
+  \item Un resultado negativo también se reporta: es información útil.
+\end{itemize}
+
+\section{Entregables}
+\begin{itemize}
+  \item Reporte técnico a dos columnas, con figuras y tablas.
+  \item Datos, figuras y código o videos cuando aplique.
+  \item Sesión de explicación y hasta dos rondas de ajustes.
+\end{itemize}
+
+\section{Seguimiento}
+El avance por etapa se publica en el portal del Cliente:\\
+\url{<<@portal>>}
+\end{document}

@@ -1,0 +1,50 @@
+\documentclass{integrity}
+\renewcommand\irptipo{Nota de cobro}
+\renewcommand\irpcodigo{Folio <<pago.folio>>}
+\renewcommand\irpfecha{<<pago.fecha>>}
+\renewcommand\irpcorreo{<<correo>>}
+\renewcommand\irpwhatsapp{<<whatsapp>>}
+\begin{document}
+\irptitulo{Nota de cobro}{Folio <<pago.folio>> \enspace\textbullet\enspace <<pago.concepto>>}{%
+  \dato{Recibimos}{\textbf{<<pago.monto>> MXN}}\hfill
+  \dato{Fecha}{<<pago.fecha>>}\hfill
+  \dato{Método}{<<pago.metodo>>}\par\vspace{3pt}
+  \resumen{Comprobante simple del pago recibido para el proyecto <<proyecto.codigo>>. No es un comprobante fiscal (CFDI): la factura se emite por separado con los datos fiscales que el cliente registra en su portal.}}
+
+\section{Emisor}
+<<prestador.nombre>>, Integrity Research Program.<<?prestador.rfc>> RFC <<prestador.rfc>>.<</?prestador.rfc>> <<prestador.domicilio>>.\\
+<<correo>> \textbullet\ <<whatsapp>>
+
+\section{Cliente}
+<<?cliente.razon_social>><<cliente.razon_social>>, RFC <<cliente.rfc>>, régimen <<cliente.regimen>>, C.P. <<cliente.cp>>.\\
+Atención: <<cliente.nombre>><</?cliente.razon_social>><<^cliente.razon_social>><<cliente.nombre>><<?cliente.organizacion>>, <<cliente.organizacion>><</?cliente.organizacion>><</^cliente.razon_social>><<?cliente.telefono>> \textbullet\ <<cliente.telefono>><</?cliente.telefono>>
+
+\section{Concepto}
+\begin{tabularx}{\linewidth}{@{}L r@{}}
+\toprule
+\cabeza{Descripción} & \cabeza{Importe}\\
+\midrule
+<<proyecto.servicio>>: <<proyecto.titulo>>. <<pago.concepto>>. & <<pago.monto>>\\
+\midrule
+\textbf{Total recibido} & \textbf{<<pago.monto>> MXN}\\
+\bottomrule
+\end{tabularx}
+
+\vspace{4pt}
+\dato{Referencia}{<<?pago.referencia>>Stripe …<<pago.referencia>><</?pago.referencia>><<^pago.referencia>>Pago registrado a mano<</^pago.referencia>>}
+
+\section{Estado de cuenta}
+\begin{tabularx}{\linewidth}{@{}L r r@{}}
+\toprule
+\cabeza{Pago} & \cabeza{Monto} & \cabeza{Estado}\\
+\midrule
+<<#pagos>><<concepto>> & <<monto>> & <<estado>>\\
+<</pagos>>\midrule
+Total del proyecto & <<proyecto.total>> & \\
+Pagado & <<proyecto.pagado>> & \\
+\textbf{Saldo} & \textbf{<<proyecto.saldo>>} & \\
+\bottomrule
+\end{tabularx}
+
+\notafinal{Este documento no es un CFDI ni sustituye a la factura. Stripe envía además su propio recibo del cargo.}
+\end{document}

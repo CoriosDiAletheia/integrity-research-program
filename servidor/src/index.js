@@ -28,8 +28,12 @@ import {
 import { crearToken, verificarToken } from './tokens.js';
 import { entrar, sesionAdmin, cambiarContrasena, cerrarSesiones, estadoContrasena } from './panel.js';
 import {
-  enviarCorreo, correoAcceso, correoBienvenida, correoPagoRecibido, correoFichaOxxo, correoAvisoInterno
+  enviarCorreo, correoAcceso, correoBienvenida, correoPagoRecibido, correoInstruccionesPago, correoEntrega
 } from './correo.js';
+import { avisar, avisosActivos } from './avisos.js';
+import {
+  estadoDocumentos, pedirDocumento, adminMisDatos, docsDatos, docsPdf, docsError, adminDocumentos, adminPedir, adminPdf, portalPdf, documentosDeCliente
+} from './documentos.js';
 
 const VERSION_API_STRIPE = undefined; // usa la versión fijada en la librería stripe@23
 
@@ -74,11 +78,19 @@ async function verificarTurnstile(env, tokenTurnstile, ip) {
   if (!d.success) throw new ErrorHttp(400, 'No pudimos verificar que eres una persona. Recarga la página e inténtalo de nuevo.');
 }
 
-const METODOS_VALIDOS = new Set(['card', 'oxxo', 'link']);
+// "card" incluye Google Pay y Apple Pay (Stripe los muestra solos si están encendidos en el panel de Stripe).
+// "spei" (o "transferencia") es la transferencia bancaria de Stripe en México: tipo customer_balance.
+// SPEI ya está programado, pero queda apagado hasta que se encienda en Stripe: para activarlo basta
+// cambiar METODOS_PAGO a "card,spei" en wrangler.toml. El sitio lo anuncia solo cuando está en la lista.
+const ALIAS_METODO = { spei: 'customer_balance', transferencia: 'customer_balance' };
+const METODOS_VALIDOS = new Set(['card', 'customer_balance', 'oxxo', 'link']);
 export function metodosPago(env) {
-  const lista = String(env.METODOS_PAGO || 'card,oxxo').split(',').map(x => x.trim()).filter(x => METODOS_VALIDOS.has(x));
-  return lista.length ? lista : ['card'];
+  const lista = String(env.METODOS_PAGO || 'card').split(',').map(x => ALIAS_METODO[x.trim()] || x.trim()).filter(x => METODOS_VALIDOS.has(x));
+  return lista.length ? [...new Set(lista)] : ['card'];
 }
+// Pagos que el cliente ya inició pero termina fuera de la página (transferencia o una ficha OXXO vieja).
+export const EN_ESPERA = ['esperando_pago', 'esperando_oxxo'];
+const enEspera = (estado) => EN_ESPERA.includes(estado);
 
 function ligaPago(env, pagoId) {
   return `${env.SITE_URL}/pagar.html?p=${encodeURIComponent(pagoId)}`;
@@ -103,8 +115,11 @@ async function infoPago(env, id) {
     pago: {
       id: pago.id, concepto: pago.concepto, monto_centavos: pago.monto_centavos, moneda: proyecto.moneda,
       monto: pesos(pago.monto_centavos, proyecto.moneda), estado: pago.estado,
-      ficha_oxxo_url: pago.estado === 'esperando_oxxo' ? pago.ficha_oxxo_url : null
+      ficha_oxxo_url: enEspera(pago.estado) ? pago.ficha_oxxo_url : null,
+      instrucciones_url: enEspera(pago.estado) ? pago.ficha_oxxo_url : null, metodo: pago.metodo
     },
+    // Lo que el cliente puede usar ahora, para que la página no anuncie métodos apagados.
+    metodos: metodosPago(env),
     proyecto: { codigo: proyecto.codigo, titulo: proyecto.titulo, servicio: SERVICIOS[proyecto.servicio] || proyecto.servicio },
     // Solo el nombre de pila, para que el cliente confirme que es su liga sin exponer datos.
     cliente: { nombre: String(cliente.nombre).split(' ')[0] }
@@ -133,8 +148,8 @@ export async function crearCheckout(env, stripe, request) {
   if (!pago) throw new ErrorHttp(404, 'Liga de pago no encontrada.');
   if (pago.estado === 'pagado') throw new ErrorHttp(409, 'Este pago ya está registrado. ¡Gracias!');
   if (pago.estado === 'cancelado') throw new ErrorHttp(410, 'Esta liga de pago ya no está activa. Escríbenos para darte una nueva.');
-  if (pago.estado === 'esperando_oxxo' && pago.ficha_oxxo_url) {
-    return json({ ok: true, url: pago.ficha_oxxo_url, oxxo: true });
+  if (enEspera(pago.estado) && pago.ficha_oxxo_url) {
+    return json({ ok: true, url: pago.ficha_oxxo_url, en_espera: true, oxxo: pago.metodo === 'oxxo' });
   }
   const proyecto = await bd.proyecto(env, pago.proyecto_id);
   const cliente = await bd.cliente(env, proyecto.cliente_id);
@@ -169,12 +184,18 @@ export async function crearCheckout(env, stripe, request) {
     metadata,
     // receipt_email: Stripe manda su recibo al cliente aunque nuestro correo aún no esté configurado.
     payment_intent_data: { metadata, description: `${proyecto.codigo} · ${pago.concepto}`, receipt_email: cliente.email },
-    // Filtro sobre los métodos activos en Stripe (Configuración > Métodos de pago): OXXO debe estar encendido ahí.
+    // Filtro sobre los métodos activos en Stripe (Configuración > Métodos de pago). Con "card" salen también
+    // Google Pay y Apple Pay si están encendidos ahí; la transferencia SPEI debe estar encendida ahí también.
     allowed_payment_method_types: metodosPago(env),
     success_url: `${env.SITE_URL}/pago-recibido.html?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${ligaPago(env, pago.id)}&cancelado=1`
   };
-  if (params.allowed_payment_method_types.includes('oxxo')) params.payment_method_options = { oxxo: { expires_after_days: dias } };
+  const opciones = {};
+  if (params.allowed_payment_method_types.includes('oxxo')) opciones.oxxo = { expires_after_days: dias };
+  if (params.allowed_payment_method_types.includes('customer_balance')) {
+    opciones.customer_balance = { funding_type: 'bank_transfer', bank_transfer: { type: 'mx_bank_transfer' } };
+  }
+  if (Object.keys(opciones).length) params.payment_method_options = opciones;
   // Comprobante tipo factura de Stripe (no es CFDI). Apagado por defecto: Stripe puede cobrar
   // una comisión extra por cada una. El cliente igual recibe el recibo normal de Stripe.
   if (env.FACTURAS_STRIPE === '1') {
@@ -193,6 +214,10 @@ export async function crearCheckout(env, stripe, request) {
     idempotencyKey: `checkout-${pago.id}-${Math.floor(Date.now() / 300000)}`
   });
   await env.DB.prepare('UPDATE pagos SET checkout_session_id = ? WHERE id = ?').bind(sesion.id, pago.id).run();
+  const aviso = avisar(env, `Abrieron una liga de pago ${pesos(pago.monto_centavos, proyecto.moneda)}`, [
+    `${proyecto.codigo} · ${pago.concepto}`, `Cliente: ${cliente.nombre}`, 'Todavía no paga: está en la página de Stripe.'
+  ], { prioridad: 'baja', etiqueta: 'credit_card' });
+  if (request.__ctx?.waitUntil) request.__ctx.waitUntil(aviso); else await aviso;
   return json({ ok: true, url: sesion.url });
 }
 
@@ -204,7 +229,8 @@ async function estadoCheckout(env, url) {
   const proyecto = await bd.proyecto(env, pago.proyecto_id);
   return json({
     ok: true, estado: pago.estado, concepto: pago.concepto, monto: pesos(pago.monto_centavos, proyecto.moneda),
-    codigo: proyecto.codigo, ficha_oxxo_url: pago.estado === 'esperando_oxxo' ? pago.ficha_oxxo_url : null,
+    codigo: proyecto.codigo, ficha_oxxo_url: enEspera(pago.estado) ? pago.ficha_oxxo_url : null,
+    instrucciones_url: enEspera(pago.estado) ? pago.ficha_oxxo_url : null, metodo: pago.metodo,
     factura_stripe_url: pago.factura_stripe_url
   });
 }
@@ -222,6 +248,7 @@ export async function webhook(env, stripe, request, ctx) {
     console.warn('Firma de webhook inválida', e.message);
     return error(400, 'Firma inválida.');
   }
+  const origen = new URL(request.url).origin;
   const ya = await env.DB.prepare('SELECT id FROM eventos_stripe WHERE id = ?').bind(evento.id).first();
   if (ya) return json({ ok: true, repetido: true });
 
@@ -233,34 +260,39 @@ export async function webhook(env, stripe, request, ctx) {
       if (!pago) break;
       if (s.amount_total !== pago.monto_centavos) {
         console.error('Monto distinto al esperado', s.id, s.amount_total, pago.monto_centavos);
-        tareas.push(avisoInterno(env, 'Revisar pago: monto distinto', [`Pago ${pago.id}`, `Esperado ${pago.monto_centavos}`, `Stripe ${s.amount_total}`]));
+        tareas.push(avisar(env, 'Revisar pago: monto distinto', [`Pago ${pago.id}`, `Esperado ${pesos(pago.monto_centavos)}`, `Stripe ${pesos(s.amount_total)}`], { prioridad: 'alta', etiqueta: 'warning' }));
         break;
       }
       if (s.payment_status === 'paid' || s.payment_status === 'no_payment_required') {
-        tareas.push(...await marcarPagado(env, stripe, pago, s));
+        tareas.push(...await marcarPagado(env, stripe, pago, s, origen));
       } else {
-        // Pago diferido (OXXO): se generó la ficha, falta que el cliente pague en tienda.
-        let fichaUrl = null;
-        let metodo = 'oxxo';
+        // Pago diferido: transferencia SPEI (el cliente recibe una CLABE) o una ficha OXXO de antes.
+        let url = null;
+        let metodo = 'customer_balance';
         if (s.payment_intent) {
           const pi = await stripe.paymentIntents.retrieve(String(s.payment_intent));
-          fichaUrl = pi.next_action?.oxxo_display_details?.hosted_voucher_url || null;
-          metodo = pi.payment_method_types?.[0] || metodo;
+          url = pi.next_action?.display_bank_transfer_instructions?.hosted_instructions_url
+            || pi.next_action?.oxxo_display_details?.hosted_voucher_url || null;
+          metodo = pi.next_action?.oxxo_display_details ? 'oxxo' : (pi.payment_method_types?.[0] || metodo);
         }
         // "estado != 'pagado'": si el aviso de pago llegó antes que este, no se regresa a "esperando".
         const r = await env.DB.prepare("UPDATE pagos SET estado = ?, metodo = ?, ficha_oxxo_url = ?, payment_intent_id = ? WHERE id = ? AND estado != 'pagado'")
-          .bind('esperando_oxxo', metodo, fichaUrl, s.payment_intent ? String(s.payment_intent) : null, pago.id).run();
+          .bind('esperando_pago', metodo, url, s.payment_intent ? String(s.payment_intent) : null, pago.id).run();
         if (!r.meta?.changes) break;
         const proyecto = await bd.proyecto(env, pago.proyecto_id);
         const cliente = await bd.cliente(env, proyecto.cliente_id);
-        const c = correoFichaOxxo(env, { nombre: cliente.nombre, proyecto, pago, fichaUrl, dias: Number(env.OXXO_DIAS) || 3 });
+        const c = correoInstruccionesPago(env, { nombre: cliente.nombre, proyecto, pago, url, metodo, dias: Number(env.OXXO_DIAS) || 3 });
         tareas.push(enviarCorreo(env, { para: cliente.email, ...c }));
+        tareas.push(avisar(env, `Pago en espera ${pesos(pago.monto_centavos, proyecto.moneda)}`, [
+          `${proyecto.codigo} · ${pago.concepto}`, `Cliente: ${cliente.nombre}`,
+          metodo === 'oxxo' ? 'Generó una ficha OXXO; falta que pague en tienda.' : 'Eligió transferencia SPEI; falta que transfiera.'
+        ], { etiqueta: 'hourglass' }));
       }
       break;
     }
     case 'checkout.session.async_payment_succeeded': {
       const pago = await pagoDeSesion(env, s);
-      if (pago) tareas.push(...await marcarPagado(env, stripe, pago, s));
+      if (pago) tareas.push(...await marcarPagado(env, stripe, pago, s, origen));
       break;
     }
     case 'checkout.session.async_payment_failed':
@@ -269,8 +301,11 @@ export async function webhook(env, stripe, request, ctx) {
       if (pago && pago.estado !== 'pagado') {
         // Solo si sigue ligado a ESTA sesión: una sesión vieja que caduca no debe borrar una nueva.
         await env.DB.prepare("UPDATE pagos SET estado = 'pendiente', checkout_session_id = NULL, ficha_oxxo_url = NULL WHERE id = ? AND estado != 'pagado' AND (checkout_session_id IS NULL OR checkout_session_id = ?)").bind(pago.id, s.id).run();
+        const proyecto = await bd.proyecto(env, pago.proyecto_id);
         if (evento.type === 'checkout.session.async_payment_failed') {
-          tareas.push(avisoInterno(env, 'Ficha OXXO vencida sin pagar', [`Pago ${pago.id}`, pago.concepto]));
+          tareas.push(avisar(env, 'Pago en espera vencido sin pagar', [`${proyecto?.codigo || ''} · ${pago.concepto}`, `Monto ${pesos(pago.monto_centavos)}`, 'La liga de pago vuelve a quedar disponible.'], { prioridad: 'alta', etiqueta: 'x' }));
+        } else {
+          tareas.push(avisar(env, 'Liga de pago cerrada sin pagar', [`${proyecto?.codigo || ''} · ${pago.concepto}`, 'El cliente abrió Stripe y no terminó; la liga sigue sirviendo.'], { prioridad: 'baja' }));
         }
       }
       break;
@@ -292,7 +327,7 @@ async function pagoDeSesion(env, s) {
   return pago;
 }
 
-async function marcarPagado(env, stripe, pago, sesion) {
+async function marcarPagado(env, stripe, pago, sesion, origen) {
   if (pago.estado === 'pagado') return [];
   let facturaUrl = null;
   let metodo = pago.metodo;
@@ -312,32 +347,51 @@ async function marcarPagado(env, stripe, pago, sesion) {
     "UPDATE pagos SET estado = 'pagado', pagado_en = datetime('now'), metodo = ?, factura_stripe_url = ?, payment_intent_id = COALESCE(?, payment_intent_id) WHERE id = ? AND estado != 'pagado'"
   ).bind(metodo || 'card', facturaUrl, sesion.payment_intent ? String(sesion.payment_intent) : null, pago.id).run();
   if (!r.meta?.changes) return [];
-  return trasPago(env, { ...pago, factura_stripe_url: facturaUrl, metodo });
+  return trasPago(env, { ...pago, factura_stripe_url: facturaUrl, metodo }, origen);
 }
 
-/** Acciones después de un pago (Stripe o manual): activar proyecto y avisar. */
-async function trasPago(env, pago) {
+/** Acciones después de un pago (Stripe o manual): activar proyecto, entregar si fue el último, avisar. */
+async function trasPago(env, pago, origen) {
   const tareas = [];
   const proyecto = await bd.proyecto(env, pago.proyecto_id);
   const cliente = await bd.cliente(env, proyecto.cliente_id);
-  if (proyecto.estado === 'cotizado') {
+  const { results: todos } = await env.DB.prepare('SELECT estado FROM pagos WHERE proyecto_id = ?').bind(proyecto.id).all();
+  const liquidado = todos.length > 1 && todos.every(x => x.estado === 'pagado' || x.estado === 'cancelado') && todos.some(x => x.estado === 'pagado');
+  const cuanto = pesos(pago.monto_centavos, proyecto.moneda);
+  const documento = (tipo, conPago) => pedirDocumento(env, { proyectoId: proyecto.id, tipo, pagoId: conPago ? pago.id : null, origen, metodos: metodosPago(env) });
+  const METODO = { card: 'tarjeta', customer_balance: 'transferencia SPEI', oxxo: 'OXXO', link: 'Link', transferencia: 'transferencia', efectivo: 'efectivo' };
+  let estadoNuevo = null;
+
+  if (proyecto.estado === 'cotizado' && !liquidado) {
     await env.DB.prepare("UPDATE proyectos SET estado = 'activo', etapa = COALESCE(etapa, 'Arranque'), actualizado = datetime('now') WHERE id = ?").bind(proyecto.id).run();
+    estadoNuevo = 'Activo';
     const enlace = await enlacePortal(env, cliente.email, 72 * 3600);
     const c = correoBienvenida(env, { nombre: cliente.nombre, proyecto, enlacePortal: enlace });
     tareas.push(enviarCorreo(env, { para: cliente.email, ...c }));
+    tareas.push(documento('bienvenida'), documento('nota-de-cobro', true));
+  } else if (liquidado && !['entregado', 'cerrado', 'cancelado'].includes(proyecto.estado)) {
+    // Último pago del plan: el proyecto pasa solo a Entregado y el cliente recibe sus archivos.
+    await env.DB.prepare("UPDATE proyectos SET estado = 'entregado', etapa = 'Entregado: resultados finales liberados', avance = 100, actualizado = datetime('now') WHERE id = ?").bind(proyecto.id).run();
+    estadoNuevo = 'Entregado';
+    let entregables = [];
+    try { entregables = JSON.parse(proyecto.entregables || '[]'); } catch { entregables = []; }
+    const enlace = await enlacePortal(env, cliente.email, 72 * 3600);
+    tareas.push(enviarCorreo(env, { para: cliente.email, ...correoPagoRecibido(env, { nombre: cliente.nombre, proyecto, pago }) }));
+    tareas.push(enviarCorreo(env, { para: cliente.email, ...correoEntrega(env, { nombre: cliente.nombre, proyecto, entregables, enlacePortal: enlace }) }));
+    tareas.push(documento('nota-de-cobro', true), documento('entrega'));
+    if (!entregables.length) {
+      tareas.push(avisar(env, `Falta subir archivos: ${proyecto.codigo}`, ['El proyecto se liquidó y pasó a Entregado, pero no tiene entregables con liga.', 'Agrégalos en el panel para que el cliente los vea en su portal.'], { prioridad: 'alta', etiqueta: 'warning' }));
+    }
   } else {
     const c = correoPagoRecibido(env, { nombre: cliente.nombre, proyecto, pago });
     tareas.push(enviarCorreo(env, { para: cliente.email, ...c }));
+    tareas.push(documento('nota-de-cobro', true));
   }
-  tareas.push(avisoInterno(env, `Pago recibido ${pesos(pago.monto_centavos, proyecto.moneda)}`, [
-    `${proyecto.codigo} · ${proyecto.titulo}`, `${pago.concepto}`, `Cliente: ${cliente.nombre} <${cliente.email}>`, `Método: ${pago.metodo || '—'}`
-  ]));
+  tareas.push(avisar(env, `Pago recibido ${cuanto}`, [
+    `${proyecto.codigo} · ${proyecto.titulo}`, `${pago.concepto}`, `Cliente: ${cliente.nombre}${cliente.organizacion ? ' (' + cliente.organizacion + ')' : ''}`,
+    `Método: ${METODO[pago.metodo] || pago.metodo || '—'}`, ...(estadoNuevo ? [`El proyecto pasó solo a ${estadoNuevo}.`] : [])
+  ], { prioridad: 'alta', etiqueta: 'moneybag' }));
   return tareas;
-}
-
-function avisoInterno(env, titulo, lineas) {
-  if (!env.ADMIN_EMAIL) return Promise.resolve();
-  return enviarCorreo(env, { para: env.ADMIN_EMAIL, ...correoAvisoInterno(env, { titulo, lineas }) });
 }
 
 // ---------- Portal de clientes ----------
@@ -353,6 +407,7 @@ async function pedirAcceso(env, request) {
   if (cliente) {
     const enlace = await enlacePortal(env, email);
     await enviarCorreo(env, { para: email, ...correoAcceso(env, { nombre: cliente.nombre, enlace }) });
+    await avisar(env, 'Un cliente pidió entrar al portal', [`Cliente: ${cliente.nombre}`], { prioridad: 'baja', etiqueta: 'key' });
   }
   // Misma respuesta exista o no el correo: así nadie puede averiguar quién es cliente.
   return json({ ok: true, mensaje: 'Si tu correo está registrado, te llegará un enlace en unos minutos. Revisa también spam.' });
@@ -368,6 +423,7 @@ async function crearSesion(env, request) {
   const cliente = await bd.clientePorEmail(env, carga.email);
   if (!cliente) throw new ErrorHttp(401, 'No encontramos tu cuenta.');
   const sesion = await crearToken(env.SESSION_SECRET, 'sesion', { cid: cliente.id }, 7 * 24 * 3600);
+  await avisar(env, 'Un cliente entró a su portal', [`Cliente: ${cliente.nombre}`], { prioridad: 'baja', etiqueta: 'door' });
   return json({ ok: true, sesion });
 }
 
@@ -396,7 +452,7 @@ async function yo(env, request) {
       entregables: entregables.filter(e => e && /^https:\/\//.test(e.url)).map(e => ({ nombre: texto(e.nombre, 120), url: e.url })),
       pagos: pagos.map(x => ({
         concepto: x.concepto, monto: pesos(x.monto_centavos, p.moneda), estado: x.estado, pagado_en: x.pagado_en,
-        comprobante: x.factura_stripe_url, ficha_oxxo: x.estado === 'esperando_oxxo' ? x.ficha_oxxo_url : null,
+        comprobante: x.factura_stripe_url, ficha_oxxo: enEspera(x.estado) ? x.ficha_oxxo_url : null, instrucciones: enEspera(x.estado) ? x.ficha_oxxo_url : null, metodo: x.metodo,
         liga: ['pendiente', 'fallido'].includes(x.estado) ? ligaPago(env, x.id) : null
       }))
     });
@@ -407,6 +463,7 @@ async function yo(env, request) {
     cliente: { nombre: cliente.nombre, email: cliente.email, organizacion: cliente.organizacion },
     proyectos: salida,
     datos_fiscales: fiscales || null,
+    documentos: await documentosDeCliente(env, cliente.id),
     puede_facturacion_stripe: env.FACTURAS_STRIPE === '1' && Boolean(cliente.stripe_customer_id)
   });
 }
@@ -445,6 +502,7 @@ async function guardarFiscales(env, request) {
     ON CONFLICT(cliente_id) DO UPDATE SET rfc=excluded.rfc, razon_social=excluded.razon_social, regimen_fiscal=excluded.regimen_fiscal,
       codigo_postal=excluded.codigo_postal, uso_cfdi=excluded.uso_cfdi, correo_factura=excluded.correo_factura, actualizado=datetime('now')`)
     .bind(cliente.id, d.rfc, d.razon_social, d.regimen_fiscal, d.codigo_postal, d.uso_cfdi, d.correo_factura).run();
+  await avisar(env, 'Un cliente guardó sus datos fiscales', [`Cliente: ${cliente.nombre}`, `Razón social: ${d.razon_social}`, 'Ya puedes timbrar su CFDI con tu contador o tu PAC.'], { etiqueta: 'receipt' });
   return json({ ok: true });
 }
 
@@ -500,7 +558,8 @@ async function adminEstado(env, url, stripe) {
   }
   return json({
     ok: true, base: { lista: base !== null, proyectos: base }, contrasena: await estadoContrasena(env), cobro,
-    correos: Boolean(env.RESEND_API_KEY), antispam: Boolean(env.TURNSTILE_SECRET), sitio: env.SITE_URL || null, aviso_interno: Boolean(env.ADMIN_EMAIL)
+    correos: Boolean(env.RESEND_API_KEY), antispam: Boolean(env.TURNSTILE_SECRET), sitio: env.SITE_URL || null, aviso_interno: Boolean(env.ADMIN_EMAIL),
+    notificaciones: avisosActivos(env), documentos: estadoDocumentos(env)
   });
 }
 
@@ -518,7 +577,7 @@ async function adminListar(env) {
   return json({ ok: true, proyectos: salida });
 }
 
-async function adminCrear(env, request) {
+async function adminCrear(env, request, url) {
   const b = await leerJson(request, 32_768);
   const c = b.cliente || {};
   const email = texto(c.email, 254).toLowerCase();
@@ -556,10 +615,16 @@ async function adminCrear(env, request) {
       .bind(p.id, proyecto.id, p.concepto, p.monto, p.orden));
   }
   await env.DB.batch(lote);
+  await avisar(env, `Proyecto creado: ${proyecto.codigo}`, [titulo, `Cliente: ${nombre}`, `Total ${pesos(total)} en ${pagos.length} pagos`], { prioridad: 'baja', etiqueta: 'memo' });
+  // Cotización, contrato y anexo B salen solos en PDF. No se mandan al cliente por correo: quedan en el
+  // panel y en su portal para que los revises y los mandes tú (el contrato lleva tu firma).
+  const docs = [];
+  for (const tipo of ['cotizacion', 'contrato', 'anexo-b']) docs.push(await pedirDocumento(env, { proyectoId: proyecto.id, tipo, origen: url.origin, enviar: false, metodos: metodosPago(env) }));
   return json({
     ok: true,
     proyecto: { ...proyecto, titulo },
-    pagos: pagos.map(p => ({ id: p.id, concepto: p.concepto, monto: pesos(p.monto), liga: ligaPago(env, p.id) }))
+    pagos: pagos.map(p => ({ id: p.id, concepto: p.concepto, monto: pesos(p.monto), liga: ligaPago(env, p.id) })),
+    documentos: docs
   }, 201);
 }
 
@@ -581,6 +646,7 @@ async function adminActualizar(env, request, id) {
   await env.DB.prepare("UPDATE proyectos SET estado=?, etapa=?, avance=?, publicacion=?, entregables=?, actualizado=datetime('now') WHERE id=?")
     .bind(estado, etapa, avance, publicacion, entregables, id).run();
   if (estado === 'cancelado') await env.DB.prepare("UPDATE pagos SET estado='cancelado' WHERE proyecto_id=? AND estado IN ('pendiente','fallido')").bind(id).run();
+  if (estado !== p.estado) await avisar(env, `${p.codigo} pasó a ${estado.replace('_', ' ')}`, [p.titulo, `Antes: ${p.estado.replace('_', ' ')}`], { prioridad: 'baja', etiqueta: 'arrows_counterclockwise' });
   return json({ ok: true });
 }
 
@@ -592,7 +658,7 @@ async function adminPagoManual(env, request, id, ctx) {
   const metodo = ['transferencia', 'efectivo', 'otro'].includes(b.metodo) ? b.metodo : 'transferencia';
   const r = await env.DB.prepare("UPDATE pagos SET estado='pagado', metodo=?, pagado_en=datetime('now') WHERE id=? AND estado != 'pagado'").bind(metodo, id).run();
   if (!r.meta?.changes) throw new ErrorHttp(409, 'Ya estaba pagado.');
-  const tareas = await trasPago(env, { ...pago, metodo });
+  const tareas = await trasPago(env, { ...pago, metodo }, new URL(request.url).origin);
   const todo = Promise.allSettled(tareas);
   if (ctx?.waitUntil) ctx.waitUntil(todo); else await todo;
   return json({ ok: true });
@@ -614,7 +680,7 @@ async function adminMetricas(env, url) {
   const { results: porPagina } = await env.DB.prepare("SELECT pagina, SUM(conteo) AS total FROM metricas WHERE dia >= ? AND evento = 'vista' GROUP BY pagina ORDER BY total DESC LIMIT 20").bind(desde).all();
   const { results: porDia } = await env.DB.prepare("SELECT dia, SUM(CASE WHEN evento='vista' THEN conteo ELSE 0 END) AS vistas, SUM(CASE WHEN evento IN ('clic_whatsapp','clic_correo','clic_diagnostico') THEN conteo ELSE 0 END) AS contactos FROM metricas WHERE dia >= ? GROUP BY dia ORDER BY dia").bind(desde).all();
   const ingresos = await env.DB.prepare("SELECT COALESCE(SUM(monto_centavos),0) AS cobrado, COUNT(*) AS pagos FROM pagos WHERE estado='pagado' AND pagado_en >= ?").bind(desde).first();
-  const porCobrar = await env.DB.prepare("SELECT COALESCE(SUM(pg.monto_centavos),0) AS monto FROM pagos pg JOIN proyectos p ON p.id = pg.proyecto_id WHERE pg.estado IN ('pendiente','esperando_oxxo','fallido') AND p.estado NOT IN ('cancelado','cerrado')").first();
+  const porCobrar = await env.DB.prepare("SELECT COALESCE(SUM(pg.monto_centavos),0) AS monto FROM pagos pg JOIN proyectos p ON p.id = pg.proyecto_id WHERE pg.estado IN ('pendiente','esperando_pago','esperando_oxxo','fallido') AND p.estado NOT IN ('cancelado','cerrado')").first();
   const { results: porServicio } = await env.DB.prepare("SELECT p.servicio, COALESCE(SUM(pg.monto_centavos),0) AS cobrado FROM pagos pg JOIN proyectos p ON p.id = pg.proyecto_id WHERE pg.estado='pagado' AND pg.pagado_en >= ? GROUP BY p.servicio").bind(desde).all();
   const { results: embudo } = await env.DB.prepare('SELECT estado, COUNT(*) AS n FROM proyectos GROUP BY estado').all();
   return json({
@@ -634,8 +700,9 @@ export async function manejar(request, env, ctx, deps = {}) {
   const h = cors(env, request);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
   const stripe = () => deps.stripe || stripeDesdeEnv(env);
+  request.__ctx = ctx;
   try {
-    let r;
+    let r, mm0;
     const m = request.method;
     if (m === 'GET' && ruta === '/api/salud') r = json({ ok: true, servicio: 'integrity-api' });
     else if (m === 'GET' && ruta.startsWith('/api/pagos/')) r = await infoPago(env, decodeURIComponent(ruta.slice('/api/pagos/'.length)));
@@ -647,6 +714,10 @@ export async function manejar(request, env, ctx, deps = {}) {
     else if (m === 'GET' && ruta === '/api/portal/yo') r = await yo(env, request);
     else if (m === 'POST' && ruta === '/api/portal/facturacion') r = await portalFacturacion(env, stripe(), request);
     else if (m === 'POST' && ruta === '/api/portal/datos-fiscales') r = await guardarFiscales(env, request);
+    else if (m === 'GET' && (mm0 = ruta.match(/^\/api\/portal\/documentos\/(doc_[A-Za-z0-9_-]+)$/))) r = await portalPdf(env, mm0[1], (await clienteDeSesion(env, request)).id);
+    else if (m === 'GET' && (mm0 = ruta.match(/^\/api\/docs\/(doc_[A-Za-z0-9_-]+)\/datos$/))) r = await docsDatos(env, request, mm0[1]);
+    else if (m === 'PUT' && (mm0 = ruta.match(/^\/api\/docs\/(doc_[A-Za-z0-9_-]+)\/pdf$/))) r = await docsPdf(env, request, mm0[1]);
+    else if (m === 'POST' && (mm0 = ruta.match(/^\/api\/docs\/(doc_[A-Za-z0-9_-]+)\/error$/))) r = await docsError(env, request, mm0[1]);
     else if (m === 'POST' && ruta === '/api/e') r = await medir(env, request);
     else if (m === 'POST' && ruta === '/api/admin/entrar') { await limitar(env, `entrar:${ipDe(request)}`); r = json(await entrar(env, await leerJson(request))); }
     else if (ruta.startsWith('/api/admin/')) {
@@ -654,12 +725,17 @@ export async function manejar(request, env, ctx, deps = {}) {
       const sub = ruta.slice('/api/admin/'.length);
       let mm;
       if (m === 'GET' && sub === 'proyectos') r = await adminListar(env);
-      else if (m === 'POST' && sub === 'proyectos') r = await adminCrear(env, request);
+      else if (m === 'POST' && sub === 'proyectos') r = await adminCrear(env, request, url);
       else if (m === 'POST' && (mm = sub.match(/^proyectos\/(prj_[A-Za-z0-9_-]+)$/))) r = await adminActualizar(env, request, mm[1]);
       else if (m === 'POST' && (mm = sub.match(/^pagos\/(pay_[A-Za-z0-9_-]+)\/manual$/))) r = await adminPagoManual(env, request, mm[1], ctx);
       else if (m === 'POST' && sub === 'enlace-portal') r = await adminEnlace(env, request);
       else if (m === 'GET' && sub === 'metricas') r = await adminMetricas(env, url);
       else if (m === 'GET' && sub === 'estado') r = await adminEstado(env, url, stripe);
+      else if ((m === 'GET' || m === 'POST') && sub === 'mis-datos') r = await adminMisDatos(env, request);
+      else if (m === 'POST' && sub === 'aviso-prueba') r = json({ ok: true, ...(await avisar(env, 'Aviso de prueba', ['Si lees esto, los avisos instantáneos funcionan.'], { etiqueta: 'white_check_mark' })) });
+      else if (m === 'GET' && sub === 'documentos') r = await adminDocumentos(env, url);
+      else if (m === 'POST' && sub === 'documentos') r = await adminPedir(env, request, url, metodosPago(env));
+      else if (m === 'GET' && (mm = sub.match(/^documentos\/(doc_[A-Za-z0-9_-]+)\/pdf$/))) r = await adminPdf(env, mm[1]);
       else if (m === 'POST' && sub === 'contrasena') { await limitar(env, `contrasena:${ipDe(request)}`); r = json(await cambiarContrasena(env, await leerJson(request))); }
       else if (m === 'POST' && sub === 'cerrar-sesiones') r = json(await cerrarSesiones(env));
       else r = error(404, 'Ruta no encontrada.');

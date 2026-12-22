@@ -1,0 +1,65 @@
+# Compila los documentos de Integrity (cotización, contrato, anexo B, bienvenida, nota de cobro, entrega)
+# con LaTeX y los regresa a la API. Lo dispara el servidor (Cloudflare Worker) en cada paso del flujo.
+#
+# Seguridad: este repositorio es público, así que sus registros también. Al flujo solo le llegan el id del
+# documento y la dirección de la API; los datos del cliente se descargan con el secreto DOCS_SECRET, no se
+# imprimen y no se guardan como artefacto. El PDF se sube directo a la API.
+name: Documentos PDF
+
+on:
+  workflow_dispatch:
+    inputs:
+      documento:
+        description: Id del documento (doc_...)
+        required: true
+      api:
+        description: Dirección de la API que lo pidió
+        required: true
+  # Al cambiar las plantillas: compila las muestras con datos inventados para revisarlas.
+  push:
+    paths:
+      - 'documentos/**'
+      - '.github/workflows/documentos.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: documentos
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Caché de paquetes LaTeX
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/Tectonic
+          key: tectonic-${{ hashFiles('documentos/integrity.cls') }}
+          restore-keys: tectonic-
+      - name: Instalar Tectonic
+        run: |
+          curl -fsSL -o t.tgz "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.15.0/tectonic-0.15.0-x86_64-unknown-linux-musl.tar.gz"
+          tar -xzf t.tgz && sudo mv tectonic /usr/local/bin/ && rm t.tgz
+          tectonic --version
+      - name: Compilar y entregar el documento
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          DOCS_SECRET: ${{ secrets.DOCS_SECRET }}
+          DOCUMENTO: ${{ inputs.documento }}
+          API: ${{ inputs.api }}
+        run: node documentos/generar.mjs --documento "$DOCUMENTO" --api "$API"
+      - name: Compilar muestras
+        if: github.event_name == 'push'
+        run: mkdir -p salida && node documentos/generar.mjs --muestra todos --salida salida
+      - name: Guardar muestras
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: muestras-pdf
+          path: salida/*.pdf
+          retention-days: 7

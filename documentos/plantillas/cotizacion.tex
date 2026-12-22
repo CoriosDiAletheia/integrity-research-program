@@ -1,0 +1,55 @@
+\documentclass{integrity}
+\renewcommand\irptipo{Cotización}
+\renewcommand\irpcodigo{<<proyecto.codigo>>}
+\renewcommand\irpfecha{<<fecha>>}
+\renewcommand\irpcorreo{<<correo>>}
+\renewcommand\irpwhatsapp{<<whatsapp>>}
+\begin{document}
+\irptitulo{Cotización}{<<proyecto.servicio>>: <<proyecto.titulo>>}{%
+  \dato{Para}{<<cliente.nombre>><<?cliente.organizacion>>, <<cliente.organizacion>><</?cliente.organizacion>>}\hfill
+  \dato{Total}{\textbf{<<proyecto.total>> MXN}}\hfill
+  \dato{Vigencia}{15 días naturales}\par\vspace{3pt}
+  \resumen{Propuesta de Integrity Research Program para realizar el proyecto descrito abajo, con su alcance, entregables, inversión y forma de pago. Al aceptarla se firma el contrato y se paga el anticipo con la liga segura de Stripe.}}
+
+\section{Objetivo y alcance}
+<<?proyecto.descripcion>><<proyecto.descripcion>><</?proyecto.descripcion>><<^proyecto.descripcion>>El alcance se detalla en el Anexo B (estrategia del proyecto).<</^proyecto.descripcion>>
+
+\section{Entregables}
+\begin{itemize}
+  \item Reporte técnico en PDF con métodos, resultados y conclusiones.
+  \item Datos, figuras y, cuando aplique, código y videos de simulación.
+  \item Una sesión de explicación de resultados.
+  \item Hasta dos rondas de ajustes razonables dentro del alcance.
+\end{itemize}
+
+\section{Inversión}
+\begin{tabularx}{\linewidth}{@{}L r@{}}
+\toprule
+\cabeza{Concepto} & \cabeza{Monto}\\
+\midrule
+<<#pagos>><<concepto>> & <<monto>>\\
+<</pagos>>\midrule
+\textbf{Total} & \textbf{<<proyecto.total>> MXN}\\
+\bottomrule
+\end{tabularx}
+
+\section{Forma de pago}
+Cada pago se hace con la liga segura de Stripe que recibes por correo o WhatsApp: acepta <<metodos>>.<<?prestador.clabe>> También puedes pagar por transferencia a <<prestador.banco>>, CLABE <<prestador.clabe>><<?prestador.beneficiario>>, a nombre de <<prestador.beneficiario>><</?prestador.beneficiario>>.<</?prestador.clabe>> Stripe te manda un recibo por cada pago.
+
+\section{Condiciones}
+\begin{itemize}
+  \item Precios en pesos mexicanos.
+  \item El trabajo inicia al recibir el anticipo y la información o muestras necesarias.
+  \item Los archivos finales se liberan al cubrir la liquidación.
+  \item La factura (CFDI) se emite por separado cuando nos das tus datos fiscales en tu portal.
+\end{itemize}
+
+\section{Siguientes pasos}
+\begin{enumerate}
+  \item Revisa esta cotización y el contrato.
+  \item Paga el anticipo con tu liga de pago.
+  \item Te llega la bienvenida con el acceso a tu portal, donde sigues el avance.
+\end{enumerate}
+
+\notafinal{Dudas: <<correo>> o WhatsApp <<whatsapp>>.}
+\end{document}

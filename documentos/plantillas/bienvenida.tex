@@ -1,0 +1,45 @@
+\documentclass{integrity}
+\renewcommand\irptipo{Bienvenida}
+\renewcommand\irpcodigo{<<proyecto.codigo>>}
+\renewcommand\irpfecha{<<fecha>>}
+\renewcommand\irpcorreo{<<correo>>}
+\renewcommand\irpwhatsapp{<<whatsapp>>}
+\begin{document}
+\irptitulo{Bienvenida al proyecto}{<<proyecto.titulo>>}{%
+  \dato{Cliente}{<<cliente.nombre>><<?cliente.organizacion>>, <<cliente.organizacion>><</?cliente.organizacion>>}\hfill
+  \dato{Servicio}{<<proyecto.servicio>>}\hfill
+  \dato{Código}{<<proyecto.codigo>>}\par\vspace{3pt}
+  \resumen{Recibimos tu anticipo y el proyecto ya está activo. Aquí está lo que sigue, cómo ver el avance y cómo contactarnos.}}
+
+Hola, <<cliente.nombre>>:
+
+Gracias por confiar en Integrity Research Program. Desde hoy tu proyecto está en marcha y lo vamos a llevar con métodos rigurosos y documentados.
+
+\section{Lo que sigue}
+\begin{enumerate}
+  \item \textbf{Arranque.} Confirmamos contigo los datos, muestras o accesos que hacen falta.
+  \item \textbf{Trabajo.} Avanzamos por etapas; cada cambio de etapa aparece en tu portal.
+  \item \textbf{Resultados.} Te explicamos los hallazgos y, al cubrir la liquidación, se liberan los archivos finales.
+\end{enumerate}
+
+\section{Tu portal}
+En tu portal ves el avance, tus pagos y recibos, tus documentos en PDF y los entregables. Entra con tu correo en:\\
+\url{<<@portal>>}
+
+\section{Tus pagos}
+\begin{tabularx}{\linewidth}{@{}L r r@{}}
+\toprule
+\cabeza{Concepto} & \cabeza{Monto} & \cabeza{Estado}\\
+\midrule
+<<#pagos>><<concepto>> & <<monto>> & <<estado>>\\
+<</pagos>>\bottomrule
+\end{tabularx}
+
+\section{Contacto}
+Escríbenos a <<correo>> o por WhatsApp al <<whatsapp>>. Respondemos en horario hábil.
+
+\vspace{4pt}
+Un saludo,\\[2pt]
+\textbf{<<prestador.nombre>>}\\
+{\small Integrity Research Program}
+\end{document}

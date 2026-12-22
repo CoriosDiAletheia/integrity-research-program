@@ -1,0 +1,41 @@
+\documentclass{integrity}
+\renewcommand\irptipo{Acta de entrega}
+\renewcommand\irpcodigo{<<proyecto.codigo>>}
+\renewcommand\irpfecha{<<fecha>>}
+\renewcommand\irpcorreo{<<correo>>}
+\renewcommand\irpwhatsapp{<<whatsapp>>}
+\begin{document}
+\irptitulo{Acta de entrega de resultados}{<<proyecto.servicio>>: <<proyecto.titulo>>}{%
+  \dato{Cliente}{<<cliente.nombre>><<?cliente.organizacion>>, <<cliente.organizacion>><</?cliente.organizacion>>}\hfill
+  \dato{Pagado}{<<proyecto.pagado>> de <<proyecto.total>>}\hfill
+  \dato{Saldo}{<<proyecto.saldo>>}\par\vspace{3pt}
+  \resumen{Se liberan los resultados finales del proyecto <<proyecto.codigo>>. Este documento lista lo que se entrega y cómo revisarlo.}}
+
+\section{Entregables}
+<<?entregables>>\begin{enumerate}
+<<#entregables>>  \item <<nombre>><<?url>>\\{\footnotesize\url{<<@url>>}}<</?url>>
+<</entregables>>\end{enumerate}<</?entregables>><<^entregables>>Los archivos se publican en el portal del Cliente.<</^entregables>>
+
+Todo está también en tu portal: \url{<<@portal>>}
+
+\section{Revisión}
+Tienes 5 días hábiles para revisar y pedir ajustes dentro del alcance (hasta dos rondas). Sin observaciones en ese plazo, la entrega se tiene por aceptada.
+
+\section{Publicación}
+Opción elegida: \textbf{<<proyecto.publicacion>>}. Si se publica, revisas el texto antes de enviarlo.
+
+\section{Pagos}
+\begin{tabularx}{\linewidth}{@{}L r r@{}}
+\toprule
+\cabeza{Concepto} & \cabeza{Monto} & \cabeza{Estado}\\
+\midrule
+<<#pagos>><<concepto>> & <<monto>> & <<estado>>\\
+<</pagos>>\bottomrule
+\end{tabularx}
+
+\vspace{4pt}
+Gracias por trabajar con Integrity Research Program.
+
+\vspace{2pt}
+\noindent\firma{<<prestador.nombre>>}{Entrega}\hfill\firma{<<cliente.nombre>>}{Recibe}
+\end{document}
