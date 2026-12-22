@@ -25,6 +25,9 @@ th, td { text-align: left; padding: 11px 12px 11px 0; border-bottom: 1px solid v
 th { font-family: "IBM Plex Mono", monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 500; border-bottom-color: var(--ink); }
 td.num, th.num { text-align: right; padding-right: 0; padding-left: 14px; font-family: "IBM Plex Mono", monospace; white-space: nowrap; }
 tr { break-inside: avoid; }
+/* Tablas cortas: no se parten entre páginas ni repiten el encabezado (evita la línea repetida). */
+table { break-inside: avoid; }
+thead { display: table-row-group; }
 .total td { font-family: "Big Shoulders Display", "Arial Narrow", sans-serif; font-weight: 600; font-size: 26px; line-height: 1.1; padding-block: 16px; color: var(--green); border-bottom: 3px solid var(--green); }
 
 /* Campos por llenar */

@@ -24,12 +24,12 @@
     </div>
     <div>
       <p class="mono">Emisor</p>
-      <p><strong data-c="prestador_nombre">Víctor Quintero</strong><br>Integrity Research Program<br>RFC <span class="campo" data-c="prestador_rfc">[RFC]</span></p>
+      <p><strong data-c="prestador_nombre">Víctor Quintero</strong><br>Integrity Research Program<span data-si="prestador_rfc"><br>RFC <span data-c="prestador_rfc"></span></span></p>
     </div>
   </div>
 
   <h2>Cliente</h2>
-  <p><span class="campo" data-c="cliente_nombre">[Nombre o razón social]</span><span data-si="cliente_rfc"> · RFC <span data-c="cliente_rfc"></span></span><br><span class="campo" data-c="cliente_contacto">[Contacto]</span> · <span class="campo" data-c="cliente_correo">[correo]</span> · <span class="campo" data-c="cliente_tel">[teléfono]</span></p>
+  <p><span class="campo" data-c="cliente_nombre">[Nombre o razón social]</span><span data-si="cliente_rfc"> · RFC <span data-c="cliente_rfc"></span></span><br><span data-si="cliente_contacto"><span data-c="cliente_contacto"></span> · </span><span class="campo" data-c="cliente_correo">[correo]</span><span data-si="cliente_tel"> · <span data-c="cliente_tel"></span></span></p>
 
   <h2>Proyecto</h2>
   <p><span class="campo" data-c="codigo">[IRP-AAMM-XXXX]</span> · <span class="campo" data-c="titulo">[Título del proyecto]</span></p>
@@ -57,7 +57,7 @@
     </tbody>
   </table>
   <ul>
-    <li><strong>Tarjeta, Google Pay u OXXO:</strong> <span data-c="ligas_txt">liga segura <span class="campo">[https://…/pagar.html?p=pay_…]</span></span></li>
+    <li><strong>Tarjeta, Google Pay o Apple Pay:</strong> <span data-c="ligas_txt">liga segura <span class="campo">[https://…/pagar.html?p=pay_…]</span></span></li>
     <li data-si="banco"><strong>Transferencia:</strong> <span class="campo" data-c="banco">[Banco]</span> · CLABE <span class="campo" data-c="clabe">[000 000 0000000000 0]</span> · Beneficiario <span data-c="beneficiario">Víctor Quintero</span> · Referencia <span class="campo" data-c="codigo">[IRP-AAMM-XXXX]</span></li>
   </ul>
 
