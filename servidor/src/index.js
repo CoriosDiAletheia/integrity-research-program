@@ -19,6 +19,11 @@
 //   POST /api/admin/enlace-portal       GET  /api/admin/metricas
 //   GET  /api/admin/estado              POST /api/admin/contrasena
 //   POST /api/admin/cerrar-sesiones
+// Gestión (ver gestion.js; todo queda en el historial):
+//   GET  /api/admin/clientes            POST /api/admin/clientes/:id        POST /api/admin/clientes/:id/borrar
+//   POST /api/admin/proyectos/:id/borrar                                    POST /api/admin/proyectos/:id/pagos
+//   POST /api/admin/pagos/:id           POST /api/admin/pagos/:id/cancelar  POST /api/admin/pagos/:id/reactivar
+//   GET  /api/admin/historial
 
 import Stripe from 'stripe';
 import {
@@ -27,6 +32,11 @@ import {
 } from './util.js';
 import { crearToken, verificarToken } from './tokens.js';
 import { entrar, sesionAdmin, cambiarContrasena, cerrarSesiones, estadoContrasena } from './panel.js';
+import {
+  asegurarTablas, anotar, revisarBloqueo, registrarFallo, limpiarFallos, podarEntradas, BLOQUEO, cerrarSesionStripe,
+  listarClientes, editarCliente, borrarCliente, camposProyecto, borrarProyecto, editarPago, cancelarPago, reactivarPago,
+  agregarPago, verHistorial
+} from './gestion.js';
 import {
   enviarCorreo, correoAcceso, correoBienvenida, correoPagoRecibido, correoFichaOxxo, correoAvisoInterno
 } from './correo.js';
@@ -124,7 +134,7 @@ async function clienteStripe(env, stripe, cliente) {
   return c.id;
 }
 
-export async function crearCheckout(env, stripe, request) {
+export async function crearCheckout(env, stripe, request, ctx) {
   await limitar(env, `checkout:${ipDe(request)}`);
   const body = await leerJson(request);
   const pagoId = texto(body.pago_id, 60);
@@ -139,12 +149,29 @@ export async function crearCheckout(env, stripe, request) {
   const proyecto = await bd.proyecto(env, pago.proyecto_id);
   const cliente = await bd.cliente(env, proyecto.cliente_id);
 
-  // Si ya hay una sesión abierta por el mismo monto, se reutiliza (evita cobros dobles por doble clic).
-  if (pago.checkout_session_id) {
-    try {
-      const prev = await stripe.checkout.sessions.retrieve(pago.checkout_session_id);
-      if (prev.status === 'open' && prev.amount_total === pago.monto_centavos) return json({ ok: true, url: prev.url });
-    } catch (e) { console.warn('No se pudo leer la sesión previa', e.message); }
+  // Regla contra cobros dobles: cada pago tiene a lo más UNA sesión de Stripe abierta.
+  // Solo se crea otra cuando la anterior ya caducó o no existe.
+  const prevId = pago.checkout_session_id || null;
+  if (prevId) {
+    let prev = null;
+    try { prev = await stripe.checkout.sessions.retrieve(prevId); }
+    catch (e) {
+      // Si Stripe no responde, NO se abre otra sesión a ciegas: la anterior podría estar pagándose.
+      if (!(e?.code === 'resource_missing' || e?.statusCode === 404)) throw e;
+    }
+    if (prev?.status === 'open') {
+      if (prev.amount_total === pago.monto_centavos) return json({ ok: true, url: prev.url }); // doble clic, otra pestaña, otra persona
+      await stripe.checkout.sessions.expire(prev.id); // monto viejo: se cierra antes de abrir otra
+    } else if (prev?.status === 'complete') {
+      // Alguien ya pagó (o generó ficha OXXO) con esta liga y el aviso de Stripe no ha llegado: se aplica aquí.
+      const tareas = await aplicarSesionCompleta(env, stripe, pago, prev);
+      const todo = Promise.allSettled(tareas);
+      if (ctx?.waitUntil) ctx.waitUntil(todo); else await todo;
+      const ahora = await bd.pago(env, pago.id);
+      if (ahora.estado === 'pagado') throw new ErrorHttp(409, 'Este pago ya está registrado. ¡Gracias!');
+      if (ahora.estado === 'esperando_oxxo' && ahora.ficha_oxxo_url) return json({ ok: true, url: ahora.ficha_oxxo_url, oxxo: true });
+      throw new ErrorHttp(409, 'Este pago se está procesando. Revisa de nuevo en unos minutos o escríbenos por WhatsApp.');
+    }
   }
 
   const customer = await clienteStripe(env, stripe, cliente);
@@ -189,11 +216,25 @@ export async function crearCheckout(env, stripe, request) {
   }
   if (env.EXIGIR_TERMINOS === '1') params.consent_collection = { terms_of_service: 'required' };
 
+  // Dos personas al mismo tiempo: misma llave de idempotencia => Stripe devuelve la MISMA sesión.
   const sesion = await stripe.checkout.sessions.create(params, {
-    idempotencyKey: `checkout-${pago.id}-${Math.floor(Date.now() / 300000)}`
+    idempotencyKey: `checkout-${pago.id}-${prevId || 'nueva'}-${pago.monto_centavos}-${Math.floor(Date.now() / 300000)}`
   });
-  await env.DB.prepare('UPDATE pagos SET checkout_session_id = ? WHERE id = ?').bind(sesion.id, pago.id).run();
-  return json({ ok: true, url: sesion.url });
+  // Se guarda solo si nadie más guardó otra sesión mientras tanto (actualización condicional, atómica).
+  const r = await env.DB.prepare("UPDATE pagos SET checkout_session_id = ? WHERE id = ? AND checkout_session_id IS ? AND estado IN ('pendiente','fallido')")
+    .bind(sesion.id, pago.id, prevId).run();
+  if (r.meta?.changes) return json({ ok: true, url: sesion.url });
+  const ahora = await bd.pago(env, pago.id);
+  if (ahora?.checkout_session_id === sesion.id) return json({ ok: true, url: sesion.url });
+  // Otra petición ganó: se cierra la sesión que sobra y se usa la ganadora.
+  try { await stripe.checkout.sessions.expire(sesion.id); } catch (e) { console.warn('No se pudo cerrar la sesión sobrante', e.message); }
+  if (ahora?.estado === 'pagado') throw new ErrorHttp(409, 'Este pago ya está registrado. ¡Gracias!');
+  if (ahora?.estado === 'esperando_oxxo' && ahora.ficha_oxxo_url) return json({ ok: true, url: ahora.ficha_oxxo_url, oxxo: true });
+  if (ahora?.checkout_session_id) {
+    const g = await stripe.checkout.sessions.retrieve(ahora.checkout_session_id);
+    if (g.status === 'open') return json({ ok: true, url: g.url });
+  }
+  throw new ErrorHttp(409, 'Esta liga se acaba de abrir en otro lado. Recarga la página en un momento.');
 }
 
 async function estadoCheckout(env, url) {
@@ -230,45 +271,23 @@ export async function webhook(env, stripe, request, ctx) {
   switch (evento.type) {
     case 'checkout.session.completed': {
       const pago = await pagoDeSesion(env, s);
-      if (!pago) break;
-      if (s.amount_total !== pago.monto_centavos) {
-        console.error('Monto distinto al esperado', s.id, s.amount_total, pago.monto_centavos);
-        tareas.push(avisoInterno(env, 'Revisar pago: monto distinto', [`Pago ${pago.id}`, `Esperado ${pago.monto_centavos}`, `Stripe ${s.amount_total}`]));
-        break;
-      }
-      if (s.payment_status === 'paid' || s.payment_status === 'no_payment_required') {
-        tareas.push(...await marcarPagado(env, stripe, pago, s));
-      } else {
-        // Pago diferido (OXXO): se generó la ficha, falta que el cliente pague en tienda.
-        let fichaUrl = null;
-        let metodo = 'oxxo';
-        if (s.payment_intent) {
-          const pi = await stripe.paymentIntents.retrieve(String(s.payment_intent));
-          fichaUrl = pi.next_action?.oxxo_display_details?.hosted_voucher_url || null;
-          metodo = pi.payment_method_types?.[0] || metodo;
-        }
-        // "estado != 'pagado'": si el aviso de pago llegó antes que este, no se regresa a "esperando".
-        const r = await env.DB.prepare("UPDATE pagos SET estado = ?, metodo = ?, ficha_oxxo_url = ?, payment_intent_id = ? WHERE id = ? AND estado != 'pagado'")
-          .bind('esperando_oxxo', metodo, fichaUrl, s.payment_intent ? String(s.payment_intent) : null, pago.id).run();
-        if (!r.meta?.changes) break;
-        const proyecto = await bd.proyecto(env, pago.proyecto_id);
-        const cliente = await bd.cliente(env, proyecto.cliente_id);
-        const c = correoFichaOxxo(env, { nombre: cliente.nombre, proyecto, pago, fichaUrl, dias: Number(env.OXXO_DIAS) || 3 });
-        tareas.push(enviarCorreo(env, { para: cliente.email, ...c }));
-      }
+      if (!pago) { tareas.push(...await pagoSinRegistro(env, s)); break; }
+      tareas.push(...await aplicarSesionCompleta(env, stripe, pago, s));
       break;
     }
     case 'checkout.session.async_payment_succeeded': {
       const pago = await pagoDeSesion(env, s);
       if (pago) tareas.push(...await marcarPagado(env, stripe, pago, s));
+      else tareas.push(...await pagoSinRegistro(env, s));
       break;
     }
     case 'checkout.session.async_payment_failed':
     case 'checkout.session.expired': {
       const pago = await pagoDeSesion(env, s);
-      if (pago && pago.estado !== 'pagado') {
+      if (pago && !['pagado', 'cancelado'].includes(pago.estado)) {
         // Solo si sigue ligado a ESTA sesión: una sesión vieja que caduca no debe borrar una nueva.
-        await env.DB.prepare("UPDATE pagos SET estado = 'pendiente', checkout_session_id = NULL, ficha_oxxo_url = NULL WHERE id = ? AND estado != 'pagado' AND (checkout_session_id IS NULL OR checkout_session_id = ?)").bind(pago.id, s.id).run();
+        // Un pago cancelado desde el panel se queda cancelado aunque Stripe avise que su sesión caducó.
+        await env.DB.prepare("UPDATE pagos SET estado = 'pendiente', checkout_session_id = NULL, ficha_oxxo_url = NULL WHERE id = ? AND estado NOT IN ('pagado','cancelado') AND (checkout_session_id IS NULL OR checkout_session_id = ?)").bind(pago.id, s.id).run();
         if (evento.type === 'checkout.session.async_payment_failed') {
           tareas.push(avisoInterno(env, 'Ficha OXXO vencida sin pagar', [`Pago ${pago.id}`, pago.concepto]));
         }
@@ -284,6 +303,60 @@ export async function webhook(env, stripe, request, ctx) {
   return json({ ok: true });
 }
 
+/** Sesión de Checkout completada: pagada (tarjeta) o con ficha OXXO generada. La usan el webhook y crearCheckout. */
+async function aplicarSesionCompleta(env, stripe, pago, s) {
+  const tareas = [];
+  if (s.amount_total !== pago.monto_centavos) {
+    console.error('Monto distinto al esperado', s.id, s.amount_total, pago.monto_centavos);
+    // Si este pago ya estaba cubierto, igual es un cobro de más: revisarDuplicado avisa.
+    if (pago.estado === 'pagado') return revisarDuplicado(env, pago, s);
+    tareas.push(avisoInterno(env, 'Revisar pago: monto distinto', [`Pago ${pago.id}`, `Esperado ${pago.monto_centavos}`, `Stripe ${s.amount_total}`]));
+    return tareas;
+  }
+  if (s.payment_status === 'paid' || s.payment_status === 'no_payment_required') return marcarPagado(env, stripe, pago, s);
+  // Pago diferido (OXXO): se generó la ficha, falta que el cliente pague en tienda.
+  let fichaUrl = null;
+  let metodo = 'oxxo';
+  if (s.payment_intent) {
+    const pi = await stripe.paymentIntents.retrieve(String(s.payment_intent));
+    fichaUrl = pi.next_action?.oxxo_display_details?.hosted_voucher_url || null;
+    metodo = pi.payment_method_types?.[0] || metodo;
+  }
+  // "estado != 'pagado'": si el aviso de pago llegó antes que este, no se regresa a "esperando".
+  const r = await env.DB.prepare("UPDATE pagos SET estado = ?, metodo = ?, ficha_oxxo_url = ?, payment_intent_id = ? WHERE id = ? AND estado != 'pagado'")
+    .bind('esperando_oxxo', metodo, fichaUrl, s.payment_intent ? String(s.payment_intent) : null, pago.id).run();
+  if (!r.meta?.changes) return tareas;
+  const proyecto = await bd.proyecto(env, pago.proyecto_id);
+  const cliente = await bd.cliente(env, proyecto.cliente_id);
+  const c = correoFichaOxxo(env, { nombre: cliente.nombre, proyecto, pago, fichaUrl, dias: Number(env.OXXO_DIAS) || 3 });
+  tareas.push(enviarCorreo(env, { para: cliente.email, ...c }));
+  return tareas;
+}
+
+const MANUALES = ['transferencia', 'efectivo', 'otro'];
+
+/** Llegó un cobro de Stripe para un pago que ya estaba cubierto por otro cobro: hay que reembolsar uno. */
+async function revisarDuplicado(env, pago, s) {
+  const pi = s.payment_intent ? String(s.payment_intent) : null;
+  if (s.payment_status !== 'paid' || !pi) return [];
+  if (pi === pago.payment_intent_id && !MANUALES.includes(pago.metodo)) return []; // el mismo cobro avisado dos veces
+  const proyecto = await bd.proyecto(env, pago.proyecto_id);
+  await anotar(env, { accion: 'cobro_duplicado', entidad: 'pago', id: pago.id, antes: { payment_intent_id: pago.payment_intent_id, metodo: pago.metodo }, despues: { payment_intent_id: pi, sesion: s.id, monto_centavos: s.amount_total } });
+  console.error('Cobro duplicado', pago.id, pi);
+  return [avisoInterno(env, 'Cobro duplicado: devuelve uno desde Stripe', [
+    `${proyecto?.codigo || ''} · ${pago.concepto}`, `Este pago ya estaba cubierto (${pago.metodo || '—'}) y Stripe cobró otra vez ${pesos(s.amount_total || 0)}.`,
+    `Cobro nuevo en Stripe: ${pi}`, 'Reembolsa el cobro nuevo en Stripe > Pagos > Reembolsar y avísale al cliente.'
+  ])];
+}
+
+/** Stripe cobró una sesión cuyo pago ya no existe en la base (por ejemplo, se borró). */
+async function pagoSinRegistro(env, s) {
+  if (s.payment_status !== 'paid') return [];
+  const id = s.metadata?.pago_id || s.client_reference_id || null;
+  await anotar(env, { accion: 'pago_sin_registro', entidad: 'pago', id, despues: { sesion: s.id, payment_intent_id: s.payment_intent ? String(s.payment_intent) : null, monto_centavos: s.amount_total } });
+  return [avisoInterno(env, 'Cobro de una liga que ya no existe', [`Sesión ${s.id}`, `Monto ${pesos(s.amount_total || 0)}`, 'Revisa en Stripe a quién corresponde; si no aplica, reembolsa.'])];
+}
+
 async function pagoDeSesion(env, s) {
   const id = s.metadata?.pago_id || s.client_reference_id;
   if (!id) return null;
@@ -293,7 +366,7 @@ async function pagoDeSesion(env, s) {
 }
 
 async function marcarPagado(env, stripe, pago, sesion) {
-  if (pago.estado === 'pagado') return [];
+  if (pago.estado === 'pagado') return revisarDuplicado(env, pago, sesion);
   let facturaUrl = null;
   let metodo = pago.metodo;
   try {
@@ -311,7 +384,11 @@ async function marcarPagado(env, stripe, pago, sesion) {
   const r = await env.DB.prepare(
     "UPDATE pagos SET estado = 'pagado', pagado_en = datetime('now'), metodo = ?, factura_stripe_url = ?, payment_intent_id = COALESCE(?, payment_intent_id) WHERE id = ? AND estado != 'pagado'"
   ).bind(metodo || 'card', facturaUrl, sesion.payment_intent ? String(sesion.payment_intent) : null, pago.id).run();
-  if (!r.meta?.changes) return [];
+  if (!r.meta?.changes) {
+    // Otro aviso lo marcó un instante antes: si fue con OTRO cobro, es duplicado.
+    const ya = await bd.pago(env, pago.id);
+    return ya ? revisarDuplicado(env, ya, sesion) : [];
+  }
   return trasPago(env, { ...pago, factura_stripe_url: facturaUrl, metodo });
 }
 
@@ -333,6 +410,52 @@ async function trasPago(env, pago) {
     `${proyecto.codigo} · ${proyecto.titulo}`, `${pago.concepto}`, `Cliente: ${cliente.nombre} <${cliente.email}>`, `Método: ${pago.metodo || '—'}`
   ]));
   return tareas;
+}
+
+// ---------- Entrada al panel con bloqueo progresivo ----------
+
+function quienEntra(request) {
+  return { pais: request.headers.get('cf-ipcountry') || null, navegador: texto(request.headers.get('user-agent'), 160) || null };
+}
+
+async function entrarPanel(env, request, ctx) {
+  const ip = ipDe(request);
+  await limitar(env, `entrar:${ip}`);
+  const soloLlave = await revisarBloqueo(env, ip);
+  const body = await leerJson(request);
+  const quien = quienEntra(request);
+  const tareas = [];
+  let res;
+  try {
+    // Anti-robots en la entrada (opcional): se enciende con PANEL_TURNSTILE=1 y la llave pública en main.js.
+    if (env.PANEL_TURNSTILE === '1') await verificarTurnstile(env, body.turnstile, ip);
+    res = await entrar(env, body, { soloLlave });
+  } catch (e) {
+    if (e instanceof ErrorHttp && [400, 401, 429].includes(e.estado)) {
+      const b = await registrarFallo(env, ip);
+      await anotar(env, { ip, accion: 'entrada_fallida', despues: quien });
+      if (b.bloqueo_ip_min || b.bloqueo_global) {
+        const que = b.bloqueo_global ? `acceso con contraseña en pausa ${BLOQUEO.globalMin} min (muchos fallos desde varias conexiones)` : `IP bloqueada ${b.bloqueo_ip_min} min`;
+        await anotar(env, { ip, accion: 'bloqueo', despues: { ...quien, que } });
+        tareas.push(avisoInterno(env, 'Intentos fallidos en tu panel', [`${que}.`, `IP ${ip}${quien.pais ? ' · ' + quien.pais : ''}`,
+          'Si no eras tú, no tienes que hacer nada: el bloqueo es automático. Si se repite, cambia tu contraseña en Ajustes.']));
+      }
+      if (Math.random() < 0.05) await podarEntradas(env);
+      const todo = Promise.allSettled(tareas);
+      if (ctx?.waitUntil) ctx.waitUntil(todo); else await todo;
+    }
+    throw e;
+  }
+  await limpiarFallos(env, ip);
+  await anotar(env, { ip, accion: 'entrada', despues: { ...quien, con_llave_inicial: res.con_llave_inicial } });
+  if (env.AVISO_ENTRADAS !== '0') {
+    tareas.push(avisoInterno(env, 'Entraron a tu panel', [`IP ${ip}${quien.pais ? ' · ' + quien.pais : ''}`, `Navegador: ${quien.navegador || '—'}`,
+      res.con_llave_inicial ? 'Con la llave inicial (ADMIN_TOKEN).' : 'Con tu contraseña.',
+      'Si no fuiste tú: abre el panel, Ajustes > Cerrar las demás sesiones, y cambia tu contraseña.']));
+  }
+  const todo = Promise.allSettled(tareas);
+  if (ctx?.waitUntil) ctx.waitUntil(todo); else await todo;
+  return json(res);
 }
 
 function avisoInterno(env, titulo, lineas) {
@@ -500,7 +623,14 @@ async function adminEstado(env, url, stripe) {
   }
   return json({
     ok: true, base: { lista: base !== null, proyectos: base }, contrasena: await estadoContrasena(env), cobro,
-    correos: Boolean(env.RESEND_API_KEY), antispam: Boolean(env.TURNSTILE_SECRET), sitio: env.SITE_URL || null, aviso_interno: Boolean(env.ADMIN_EMAIL)
+    correos: Boolean(env.RESEND_API_KEY), antispam: Boolean(env.TURNSTILE_SECRET), sitio: env.SITE_URL || null, aviso_interno: Boolean(env.ADMIN_EMAIL),
+    version_api: 2,
+    defensas: {
+      bloqueo: BLOQUEO,
+      turnstile_panel: env.PANEL_TURNSTILE === '1' && Boolean(env.TURNSTILE_SECRET),
+      aviso_entradas: env.AVISO_ENTRADAS !== '0' && Boolean(env.RESEND_API_KEY && env.ADMIN_EMAIL),
+      fallos_24h: await intenta(async () => (await env.DB.prepare("SELECT COUNT(*) AS n FROM historial WHERE accion = 'entrada_fallida' AND cuando >= datetime('now', '-1 day')").first()).n)
+    }
   });
 }
 
@@ -518,7 +648,7 @@ async function adminListar(env) {
   return json({ ok: true, proyectos: salida });
 }
 
-async function adminCrear(env, request) {
+async function adminCrear(env, request, ip) {
   const b = await leerJson(request, 32_768);
   const c = b.cliente || {};
   const email = texto(c.email, 254).toLowerCase();
@@ -542,8 +672,9 @@ async function adminCrear(env, request) {
   }
   const proyecto = { id: idAleatorio('prj_', 12), codigo: codigoProyecto(), moneda: 'mxn' };
   const publicacion = ['coautoria', 'anonimizado', 'no_publicar', 'pendiente'].includes(b.publicacion) ? b.publicacion : 'pendiente';
-  const lote = [env.DB.prepare('INSERT INTO proyectos (id, codigo, cliente_id, servicio, titulo, descripcion, total_centavos, publicacion) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(proyecto.id, proyecto.codigo, cliente.id, servicio, titulo, texto(b.descripcion, 2000) || null, total, publicacion)];
+  const esPrueba = b.es_prueba === true || b.es_prueba === 1 || b.es_prueba === '1' ? 1 : 0;
+  const lote = [env.DB.prepare('INSERT INTO proyectos (id, codigo, cliente_id, servicio, titulo, descripcion, total_centavos, publicacion, es_prueba) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(proyecto.id, proyecto.codigo, cliente.id, servicio, titulo, texto(b.descripcion, 2000) || null, total, publicacion, esPrueba)];
   // Reparte el total; el último pago absorbe el redondeo para que la suma sea exacta.
   let acumulado = 0;
   const pagos = plan.map((x, i) => {
@@ -556,6 +687,7 @@ async function adminCrear(env, request) {
       .bind(p.id, proyecto.id, p.concepto, p.monto, p.orden));
   }
   await env.DB.batch(lote);
+  await anotar(env, { ip, accion: 'crear_proyecto', entidad: 'proyecto', id: proyecto.id, despues: { codigo: proyecto.codigo, titulo, cliente: email, total_centavos: total, es_prueba: Boolean(esPrueba), pagos: pagos.length } });
   return json({
     ok: true,
     proyecto: { ...proyecto, titulo },
@@ -563,7 +695,7 @@ async function adminCrear(env, request) {
   }, 201);
 }
 
-async function adminActualizar(env, request, id) {
+async function adminActualizar(env, stripe, request, id, ip) {
   const b = await leerJson(request, 32_768);
   const p = await bd.proyecto(env, id);
   if (!p) throw new ErrorHttp(404, 'Proyecto no encontrado.');
@@ -578,20 +710,35 @@ async function adminActualizar(env, request, id) {
     if (lista.some(e => !/^https:\/\//.test(e.url))) throw new ErrorHttp(400, 'Cada entregable necesita una liga https://');
     entregables = JSON.stringify(lista);
   }
-  await env.DB.prepare("UPDATE proyectos SET estado=?, etapa=?, avance=?, publicacion=?, entregables=?, actualizado=datetime('now') WHERE id=?")
-    .bind(estado, etapa, avance, publicacion, entregables, id).run();
+  const extra = camposProyecto(b, p); // título, descripción, servicio, marca de prueba
+  if (estado === 'cancelado' && p.estado !== 'cancelado') {
+    // Antes de cancelar, se cierran en Stripe las ligas abiertas para que ya no se puedan pagar.
+    const { results } = await env.DB.prepare("SELECT checkout_session_id FROM pagos WHERE proyecto_id=? AND estado IN ('pendiente','fallido') AND checkout_session_id IS NOT NULL").bind(id).all();
+    for (const x of results) await cerrarSesionStripe(stripe, x.checkout_session_id);
+  }
+  const cols = ['estado', 'etapa', 'avance', 'publicacion', 'entregables', ...Object.keys(extra)];
+  const vals = [estado, etapa, avance, publicacion, entregables, ...Object.values(extra)];
+  await env.DB.prepare(`UPDATE proyectos SET ${cols.map(c => c + '=?').join(', ')}, actualizado=datetime('now') WHERE id=?`).bind(...vals, id).run();
   if (estado === 'cancelado') await env.DB.prepare("UPDATE pagos SET estado='cancelado' WHERE proyecto_id=? AND estado IN ('pendiente','fallido')").bind(id).run();
-  return json({ ok: true });
+  const nuevo = { estado, etapa, avance, publicacion, entregables, ...extra };
+  const antes = {}, despues = {};
+  for (const k of Object.keys(nuevo)) if ((p[k] ?? null) !== (nuevo[k] ?? null)) { antes[k] = p[k] ?? null; despues[k] = nuevo[k]; }
+  if (Object.keys(despues).length) await anotar(env, { ip, accion: 'editar_proyecto', entidad: 'proyecto', id, antes: { codigo: p.codigo, ...antes }, despues });
+  return json({ ok: true, guardado: Object.keys(despues) });
 }
 
-async function adminPagoManual(env, request, id, ctx) {
+async function adminPagoManual(env, stripe, request, id, ctx, ip) {
   const b = await leerJson(request);
   const pago = await bd.pago(env, id);
   if (!pago) throw new ErrorHttp(404, 'Pago no encontrado.');
   if (pago.estado === 'pagado') throw new ErrorHttp(409, 'Ya estaba pagado.');
+  if (pago.estado === 'esperando_oxxo') throw new ErrorHttp(409, 'Este pago tiene una ficha OXXO vigente: si el cliente la paga, se cobraría dos veces. Espera a que venza o a que Stripe confirme.');
   const metodo = ['transferencia', 'efectivo', 'otro'].includes(b.metodo) ? b.metodo : 'transferencia';
+  // La liga de tarjeta que quedara abierta se cierra, para que nadie la pague encima de la transferencia.
+  if (pago.checkout_session_id) await cerrarSesionStripe(stripe, pago.checkout_session_id);
   const r = await env.DB.prepare("UPDATE pagos SET estado='pagado', metodo=?, pagado_en=datetime('now') WHERE id=? AND estado != 'pagado'").bind(metodo, id).run();
   if (!r.meta?.changes) throw new ErrorHttp(409, 'Ya estaba pagado.');
+  await anotar(env, { ip, accion: 'pago_manual', entidad: 'pago', id, antes: { estado: pago.estado }, despues: { estado: 'pagado', metodo } });
   const tareas = await trasPago(env, { ...pago, metodo });
   const todo = Promise.allSettled(tareas);
   if (ctx?.waitUntil) ctx.waitUntil(todo); else await todo;
@@ -613,16 +760,18 @@ async function adminMetricas(env, url) {
   const { results: porEvento } = await env.DB.prepare('SELECT evento, SUM(conteo) AS total FROM metricas WHERE dia >= ? GROUP BY evento ORDER BY total DESC').bind(desde).all();
   const { results: porPagina } = await env.DB.prepare("SELECT pagina, SUM(conteo) AS total FROM metricas WHERE dia >= ? AND evento = 'vista' GROUP BY pagina ORDER BY total DESC LIMIT 20").bind(desde).all();
   const { results: porDia } = await env.DB.prepare("SELECT dia, SUM(CASE WHEN evento='vista' THEN conteo ELSE 0 END) AS vistas, SUM(CASE WHEN evento IN ('clic_whatsapp','clic_correo','clic_diagnostico') THEN conteo ELSE 0 END) AS contactos FROM metricas WHERE dia >= ? GROUP BY dia ORDER BY dia").bind(desde).all();
-  const ingresos = await env.DB.prepare("SELECT COALESCE(SUM(monto_centavos),0) AS cobrado, COUNT(*) AS pagos FROM pagos WHERE estado='pagado' AND pagado_en >= ?").bind(desde).first();
-  const porCobrar = await env.DB.prepare("SELECT COALESCE(SUM(pg.monto_centavos),0) AS monto FROM pagos pg JOIN proyectos p ON p.id = pg.proyecto_id WHERE pg.estado IN ('pendiente','esperando_oxxo','fallido') AND p.estado NOT IN ('cancelado','cerrado')").first();
-  const { results: porServicio } = await env.DB.prepare("SELECT p.servicio, COALESCE(SUM(pg.monto_centavos),0) AS cobrado FROM pagos pg JOIN proyectos p ON p.id = pg.proyecto_id WHERE pg.estado='pagado' AND pg.pagado_en >= ? GROUP BY p.servicio").bind(desde).all();
-  const { results: embudo } = await env.DB.prepare('SELECT estado, COUNT(*) AS n FROM proyectos GROUP BY estado').all();
+  // Los proyectos marcados como prueba no cuentan en ningún número.
+  const ingresos = await env.DB.prepare("SELECT COALESCE(SUM(pg.monto_centavos),0) AS cobrado, COUNT(*) AS pagos FROM pagos pg JOIN proyectos p ON p.id = pg.proyecto_id WHERE pg.estado='pagado' AND pg.pagado_en >= ? AND p.es_prueba = 0").bind(desde).first();
+  const porCobrar = await env.DB.prepare("SELECT COALESCE(SUM(pg.monto_centavos),0) AS monto FROM pagos pg JOIN proyectos p ON p.id = pg.proyecto_id WHERE pg.estado IN ('pendiente','esperando_oxxo','fallido') AND p.estado NOT IN ('cancelado','cerrado') AND p.es_prueba = 0").first();
+  const { results: porServicio } = await env.DB.prepare("SELECT p.servicio, COALESCE(SUM(pg.monto_centavos),0) AS cobrado FROM pagos pg JOIN proyectos p ON p.id = pg.proyecto_id WHERE pg.estado='pagado' AND pg.pagado_en >= ? AND p.es_prueba = 0 GROUP BY p.servicio").bind(desde).all();
+  const { results: embudo } = await env.DB.prepare('SELECT estado, COUNT(*) AS n FROM proyectos WHERE es_prueba = 0 GROUP BY estado').all();
+  const pruebas = (await env.DB.prepare('SELECT COUNT(*) AS n FROM proyectos WHERE es_prueba = 1').first()).n;
   return json({
     ok: true, dias,
     eventos: porEvento, paginas: porPagina, serie: porDia,
     ingresos: { cobrado: pesos(ingresos.cobrado), cobrado_centavos: ingresos.cobrado, pagos: ingresos.pagos, por_cobrar: pesos(porCobrar.monto) },
     por_servicio: porServicio.map(x => ({ servicio: SERVICIOS[x.servicio] || x.servicio, cobrado: pesos(x.cobrado), centavos: x.cobrado })),
-    proyectos_por_estado: embudo
+    proyectos_por_estado: embudo, proyectos_de_prueba: pruebas
   });
 }
 
@@ -639,29 +788,40 @@ export async function manejar(request, env, ctx, deps = {}) {
     const m = request.method;
     if (m === 'GET' && ruta === '/api/salud') r = json({ ok: true, servicio: 'integrity-api' });
     else if (m === 'GET' && ruta.startsWith('/api/pagos/')) r = await infoPago(env, decodeURIComponent(ruta.slice('/api/pagos/'.length)));
-    else if (m === 'POST' && ruta === '/api/checkout') r = await crearCheckout(env, stripe(), request);
+    else if (m === 'POST' && ruta === '/api/checkout') r = await crearCheckout(env, stripe(), request, ctx);
     else if (m === 'GET' && ruta === '/api/checkout/estado') r = await estadoCheckout(env, url);
-    else if (m === 'POST' && ruta === '/api/stripe/webhook') return await webhook(env, stripe(), request, ctx); // sin CORS
+    else if (m === 'POST' && ruta === '/api/stripe/webhook') { await asegurarTablas(env).catch(e => console.error('Tablas', e.message)); return await webhook(env, stripe(), request, ctx); } // sin CORS
     else if (m === 'POST' && ruta === '/api/portal/acceso') r = await pedirAcceso(env, request);
     else if (m === 'POST' && ruta === '/api/portal/sesion') r = await crearSesion(env, request);
     else if (m === 'GET' && ruta === '/api/portal/yo') r = await yo(env, request);
     else if (m === 'POST' && ruta === '/api/portal/facturacion') r = await portalFacturacion(env, stripe(), request);
     else if (m === 'POST' && ruta === '/api/portal/datos-fiscales') r = await guardarFiscales(env, request);
     else if (m === 'POST' && ruta === '/api/e') r = await medir(env, request);
-    else if (m === 'POST' && ruta === '/api/admin/entrar') { await limitar(env, `entrar:${ipDe(request)}`); r = json(await entrar(env, await leerJson(request))); }
+    else if (m === 'POST' && ruta === '/api/admin/entrar') { await asegurarTablas(env); r = await entrarPanel(env, request, ctx); }
     else if (ruta.startsWith('/api/admin/')) {
       await exigirAdmin(env, request);
+      await asegurarTablas(env);
       const sub = ruta.slice('/api/admin/'.length);
+      const ip = ipDe(request);
       let mm;
       if (m === 'GET' && sub === 'proyectos') r = await adminListar(env);
-      else if (m === 'POST' && sub === 'proyectos') r = await adminCrear(env, request);
-      else if (m === 'POST' && (mm = sub.match(/^proyectos\/(prj_[A-Za-z0-9_-]+)$/))) r = await adminActualizar(env, request, mm[1]);
-      else if (m === 'POST' && (mm = sub.match(/^pagos\/(pay_[A-Za-z0-9_-]+)\/manual$/))) r = await adminPagoManual(env, request, mm[1], ctx);
+      else if (m === 'POST' && sub === 'proyectos') r = await adminCrear(env, request, ip);
+      else if (m === 'POST' && (mm = sub.match(/^proyectos\/(prj_[A-Za-z0-9_-]+)$/))) r = await adminActualizar(env, stripe, request, mm[1], ip);
+      else if (m === 'POST' && (mm = sub.match(/^proyectos\/(prj_[A-Za-z0-9_-]+)\/borrar$/))) r = await borrarProyecto(env, stripe, request, mm[1], ip);
+      else if (m === 'POST' && (mm = sub.match(/^proyectos\/(prj_[A-Za-z0-9_-]+)\/pagos$/))) r = await agregarPago(env, request, mm[1], ip, ligaPago);
+      else if (m === 'POST' && (mm = sub.match(/^pagos\/(pay_[A-Za-z0-9_-]+)\/manual$/))) r = await adminPagoManual(env, stripe, request, mm[1], ctx, ip);
+      else if (m === 'POST' && (mm = sub.match(/^pagos\/(pay_[A-Za-z0-9_-]+)$/))) r = await editarPago(env, stripe, request, mm[1], ip);
+      else if (m === 'POST' && (mm = sub.match(/^pagos\/(pay_[A-Za-z0-9_-]+)\/cancelar$/))) r = await cancelarPago(env, stripe, request, mm[1], ip);
+      else if (m === 'POST' && (mm = sub.match(/^pagos\/(pay_[A-Za-z0-9_-]+)\/reactivar$/))) r = await reactivarPago(env, request, mm[1], ip);
+      else if (m === 'GET' && sub === 'clientes') r = await listarClientes(env);
+      else if (m === 'POST' && (mm = sub.match(/^clientes\/(cli_[A-Za-z0-9_-]+)$/))) r = await editarCliente(env, request, mm[1], ip);
+      else if (m === 'POST' && (mm = sub.match(/^clientes\/(cli_[A-Za-z0-9_-]+)\/borrar$/))) r = await borrarCliente(env, request, mm[1], ip);
+      else if (m === 'GET' && sub === 'historial') r = await verHistorial(env, url);
       else if (m === 'POST' && sub === 'enlace-portal') r = await adminEnlace(env, request);
       else if (m === 'GET' && sub === 'metricas') r = await adminMetricas(env, url);
       else if (m === 'GET' && sub === 'estado') r = await adminEstado(env, url, stripe);
-      else if (m === 'POST' && sub === 'contrasena') { await limitar(env, `contrasena:${ipDe(request)}`); r = json(await cambiarContrasena(env, await leerJson(request))); }
-      else if (m === 'POST' && sub === 'cerrar-sesiones') r = json(await cerrarSesiones(env));
+      else if (m === 'POST' && sub === 'contrasena') { await limitar(env, `contrasena:${ip}`); r = json(await cambiarContrasena(env, await leerJson(request))); await anotar(env, { ip, accion: 'contrasena' }); }
+      else if (m === 'POST' && sub === 'cerrar-sesiones') { r = json(await cerrarSesiones(env)); await anotar(env, { ip, accion: 'cerrar_sesiones' }); }
       else r = error(404, 'Ruta no encontrada.');
     } else r = error(404, 'Ruta no encontrada.');
     for (const [k, v] of Object.entries(h)) r.headers.set(k, v);

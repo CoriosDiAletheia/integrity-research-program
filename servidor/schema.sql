@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS proyectos (
   avance INTEGER NOT NULL DEFAULT 0 CHECK (avance BETWEEN 0 AND 100),
   entregables TEXT NOT NULL DEFAULT '[]', -- JSON: [{"nombre":"Reporte final","url":"https://..."}]
   publicacion TEXT NOT NULL DEFAULT 'pendiente', -- coautoria | anonimizado | no_publicar | pendiente
+  es_prueba INTEGER NOT NULL DEFAULT 0, -- 1 = proyecto de prueba: no cuenta en métricas y se puede borrar
   creado TEXT NOT NULL DEFAULT (datetime('now')),
   actualizado TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -88,4 +89,25 @@ CREATE TABLE IF NOT EXISTS ajustes (
   clave TEXT PRIMARY KEY,
   valor TEXT NOT NULL,
   actualizado TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Historial de cambios hechos desde el panel y de entradas al panel (el servidor también la crea sola).
+CREATE TABLE IF NOT EXISTS historial (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  cuando TEXT NOT NULL DEFAULT (datetime('now')),
+  ip TEXT,
+  accion TEXT NOT NULL,                 -- crear_proyecto, editar_pago, entrada, entrada_fallida, cobro_duplicado…
+  entidad TEXT,
+  entidad_id TEXT,
+  antes TEXT,                           -- JSON
+  despues TEXT                          -- JSON
+);
+CREATE INDEX IF NOT EXISTS historial_cuando ON historial(cuando);
+
+-- Contraseñas equivocadas en el panel, por IP y en total (bloqueo progresivo).
+CREATE TABLE IF NOT EXISTS intentos_panel (
+  clave TEXT PRIMARY KEY,               -- ip:<dirección> o global
+  fallos INTEGER NOT NULL DEFAULT 0,
+  desde INTEGER NOT NULL,               -- milisegundos
+  bloqueado_hasta INTEGER NOT NULL DEFAULT 0
 );

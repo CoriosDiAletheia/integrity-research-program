@@ -25,7 +25,7 @@
   <script src="assets/js/space.js?v=17" defer></script>
   <script src="assets/js/word.js?v=13" defer></script>
   <script src="assets/js/topo.js?v=13" defer></script>
-  <script src="assets/js/admin.js?v=7" defer></script>
+  <script src="assets/js/admin.js?v=8" defer></script>
   <script src="assets/js/clientes-fx.js?v=1" defer></script>
 </head>
 <body class="tone-night" data-page="admin" data-tone="night" data-orbita=".72">
@@ -48,8 +48,9 @@
             <label for="a-token">Contraseña del panel</label>
             <input type="text" name="username" value="Panel de Integrity" autocomplete="username" class="oculto" tabindex="-1" aria-hidden="true" readonly>
             <input id="a-token" name="password" type="password" autocomplete="current-password" required>
-            <p class="help">La sesión dura 12 horas y se cierra al cerrar esta pestaña.</p>
+            <p class="help">La sesión dura 12 horas y se cierra al cerrar esta pestaña. Tras 5 contraseñas equivocadas, la conexión se bloquea unos minutos.</p>
           </div>
+          <div data-turnstile-panel></div>
           <details data-ayuda-clave>
             <summary>Es mi primera vez o la olvidé</summary>
             <div class="stack">
@@ -69,8 +70,10 @@
           <nav class="pestanas no-print" aria-label="Secciones">
             <button type="button" data-tab="nuevo">Nueva cotización</button>
             <button type="button" data-tab="proyectos">Proyectos y pagos</button>
+            <button type="button" data-tab="clientes">Clientes</button>
             <button type="button" data-tab="documentos">Documentos</button>
             <button type="button" data-tab="metricas">Métricas</button>
+            <button type="button" data-tab="historial">Historial</button>
             <button type="button" data-tab="ajustes">Ajustes</button>
           </nav>
           <div class="aviso aviso--alerta oculto" data-aviso-llave>
@@ -114,6 +117,7 @@ Liquidación 50 % | 50</textarea></div>
                     <option value="no_publicar">No publicar</option>
                   </select></div>
               </div>
+              <label class="check-row"><input type="checkbox" name="es_prueba"><span>Proyecto de prueba: no cuenta en métricas y se puede borrar después. Ojo: si lo pagas con tarjeta real en modo real, Stripe sí cobra.</span></label>
               <button class="btn btn--primary" type="submit">Crear proyecto y ligas</button>
             </form>
             <div class="stack oculto" data-resultado></div>
@@ -129,6 +133,30 @@ Liquidación 50 % | 50</textarea></div>
               <div class="stack oculto" data-enlace></div>
             </div>
             <div data-lista></div>
+          </section>
+
+          <section class="stack oculto" data-vista="clientes">
+            <div class="panel stack">
+              <p class="h3">Clientes</p>
+              <p class="muted">Corrige nombre, correo, organización o WhatsApp. Cada cambio queda en el Historial.</p>
+            </div>
+            <div data-clientes></div>
+          </section>
+
+          <section class="stack oculto" data-vista="historial">
+            <div class="panel stack">
+              <div class="flex wrap gap-s" style="justify-content:space-between;align-items:center">
+                <p class="h3">Historial de cambios y entradas</p>
+                <div class="pestanas pestanas--chicas">
+                  <button type="button" data-hist="">Todo</button>
+                  <button type="button" data-hist="cambios">Cambios</button>
+                  <button type="button" data-hist="entradas">Entradas</button>
+                  <button type="button" data-hist="alertas">Alertas</button>
+                </div>
+              </div>
+              <p class="muted">Quién cambió qué y cuándo, entradas al panel y contraseñas equivocadas. Nadie puede borrarlo desde el panel.</p>
+            </div>
+            <div data-historial></div>
           </section>
 
           <section class="panel stack oculto" data-vista="documentos">

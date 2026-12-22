@@ -30,9 +30,34 @@ Mientras `apiBase` esté vacío en `assets/js/main.js`, las páginas nuevas mues
 ## Actualizar un servidor que ya funciona
 Doble clic en `servidor/herramientas/PUBLICAR SERVIDOR.cmd`: corre las pruebas, pide confirmar, publica y comprueba que responda. No cambia llaves, clientes ni pagos, y la tabla nueva de ajustes se crea sola.
 
-El sitio y el servidor se pueden actualizar en cualquier orden: el panel nuevo funciona con el servidor anterior (sin la pestaña Ajustes) y al revés.
+El sitio y el servidor se pueden actualizar en cualquier orden: el panel nuevo funciona con el servidor anterior (las pestañas Clientes e Historial y los botones nuevos aparecen hasta que publiques el servidor) y al revés.
 
 **Sin instalar nada en tu PC (opcional):** en Cloudflare → Workers & Pages → `integrity-api` → Settings → Builds puedes conectar este repositorio con `servidor` como carpeta raíz. Cada cambio en la rama que elijas publica el servidor solo.
+
+## Gestión desde el panel y defensas (22 dic 2026)
+Llega al servidor con `PUBLICAR SERVIDOR.cmd`. Las tablas nuevas (`historial`, `intentos_panel`) y la columna `es_prueba` se crean solas; no hay que correr nada en la base.
+
+**Qué puedes cambiar desde `admin.html`** (siempre con formularios que el servidor revisa; no hay forma de escribir comandos de base de datos desde la web, a propósito):
+- **Proyectos:** título, descripción, servicio, estado, avance, entregables. Botón “Borrar proyecto”, que pide escribir el código para confirmar.
+- **Pagos:** cambiar concepto o monto de un pago pendiente, agregar pagos, cancelar o reactivar una liga. Al cambiar el monto o cancelar, la liga anterior de Stripe se cierra en ese momento.
+- **Lo ya cobrado está protegido:** no se puede cambiar el monto de un pago pagado ni cancelar uno con ficha OXXO pendiente. Borrar un proyecto con pagos cobrados no toca nada en Stripe (los reembolsos se hacen en Stripe).
+- **Clientes:** nombre, correo, organización y WhatsApp. Un cliente solo se puede borrar si ya no tiene proyectos.
+- **Proyectos de prueba:** casilla “Proyecto de prueba” al crear. No cuentan en métricas y se pueden borrar aunque tengan pagos.
+- **Historial:** cada cambio queda guardado con fecha, IP y qué cambió (antes y después), además de las entradas al panel, los intentos fallidos y las alertas.
+
+**Defensas al entrar al panel:**
+- 5 contraseñas equivocadas desde la misma IP la bloquean 5 minutos; cada bloqueo nuevo dura el doble (hasta 24 horas). Se olvida tras 1 hora sin fallos.
+- Si llegan 30 fallos en 15 minutos desde cualquier lado, la contraseña queda en pausa 15 minutos y **solo entra la llave inicial** (`ADMIN_TOKEN`). Así nadie te deja fuera aunque ataque desde muchas IP.
+- Anti-robots (Turnstile) en la entrada del panel, apagado por defecto. Para encenderlo: pon tu *site key* en `turnstileSiteKey` de `main.js`, sube `TURNSTILE_SECRET` y cambia `PANEL_TURNSTILE = "1"` en `wrangler.toml`.
+- Aviso por correo en cada entrada al panel y en cada bloqueo (`AVISO_ENTRADAS = "1"`). Necesita los correos activos (sección 9, dominio propio); mientras tanto las entradas se ven en Historial.
+- Doble factor (un código extra del celular al entrar) no está puesto: con el bloqueo, el aviso y una llave inicial larga no hace falta por ahora. Se puede agregar como opción.
+
+## Ligas de pago: no se pueden pagar dos veces
+- La liga del sitio (`pagar.html?p=…`) deja de cobrar en cuanto el pago queda registrado: muestra “ya registrado”. El servidor también le pregunta a Stripe por la sesión anterior, así que funciona aunque el aviso de Stripe (webhook) llegue tarde o no llegue.
+- Si hay una ficha OXXO pendiente, la liga devuelve la misma ficha; no crea otra.
+- Si dos personas la abren casi al mismo tiempo, las dos reciben la misma sesión de Stripe, y Stripe solo deja completarla una vez.
+- Si aun así entrara un segundo cobro (por ejemplo, alguien paga con tarjeta un pago que ya marcaste como transferencia), queda en Historial como “Cobro duplicado” y te llega un aviso para reembolsarlo en Stripe.
+- **Ojo:** los *Payment Links* que crees a mano en el panel de Stripe son otra cosa: se pueden pagar muchas veces, salvo que en Stripe actives “Limitar el número de pagos” o los desactives después de cobrar. Para cobrar a clientes usa las ligas que genera `admin.html`.
 
 ## Mudarte a un dominio propio
 1. Doble clic en `servidor/herramientas/CAMBIAR DOMINIO.cmd` y escribe el dominio. Cambia la dirección en las páginas, el mapa para buscadores, los correos y el servidor, y conserva la anterior como válida durante la mudanza.
@@ -53,7 +78,7 @@ Necesitas Node.js 22 o más nuevo.
 ```bash
 cd servidor
 npm install
-npm test        # 15 pruebas: firmas, webhook, cobro, portal, medición, contraseña del panel
+npm test        # 38 pruebas: firmas, webhook, cobro único, portal, medición, contraseña, gestión del panel y bloqueo de intentos
 ```
 
 ## 2. Cuenta de Cloudflare (gratis)
