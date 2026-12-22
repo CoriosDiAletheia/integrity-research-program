@@ -30,7 +30,7 @@
 ## Datos personales (LFPDPPP)
 - Se guarda lo mínimo: nombre, correo, organización, teléfono opcional, datos fiscales si los capturan y el estado de pagos.
 - La medición es anónima, sin cookies ni IP.
-- `aviso-de-privacidad.html` y `terminos.html` son borradores: revisarlos con abogado y completar domicilio y RFC antes de publicar.
+- `aviso-de-privacidad.html` y `terminos.html` son la versión vigente, revisada y aprobada por Integrity el 21 de diciembre de 2026.
 
 ## Revisión periódica
 - Cada 3 meses: actualizar dependencias (`npm outdated` en `servidor/`) y correr `npm test`.

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
   <link rel="stylesheet" href="assets/css/styles.css?v=16">
-  <link rel="stylesheet" href="assets/css/clientes.css?v=3">
+  <link rel="stylesheet" href="assets/css/clientes.css?v=4">
   <script>(function(d){d.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('irp-lang')||'es';if(l!=='en')l='es';d.setAttribute('data-lang',l);d.lang=l}catch(e){}})(document.documentElement)</script>
   <script src="assets/vendor/gsap.min.js" defer></script>
   <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
@@ -22,10 +22,10 @@
   <script src="assets/vendor/DrawSVGPlugin.min.js" defer></script>
   <script src="assets/vendor/lenis.min.js" defer></script>
   <script src="assets/js/main.js?v=18" defer></script>
-  <script src="assets/js/space.js?v=16" defer></script>
+  <script src="assets/js/space.js?v=17" defer></script>
   <script src="assets/js/word.js?v=13" defer></script>
   <script src="assets/js/topo.js?v=13" defer></script>
-  <script src="assets/js/admin.js?v=6" defer></script>
+  <script src="assets/js/admin.js?v=7" defer></script>
   <script src="assets/js/clientes-fx.js?v=1" defer></script>
 </head>
 <body class="tone-night" data-page="admin" data-tone="night" data-orbita=".72">
@@ -136,6 +136,20 @@ Liquidación 50 % | 50</textarea></div>
               <p class="h3">Contrato, cotización y nota de cobro</p>
               <p class="muted">Elige un proyecto para llenar casi todo solo. Revisa lo que falte y genera el documento: se abre listo para imprimir o guardar como PDF.</p>
             </div>
+            <div class="prueba" data-prueba>
+              <button type="button" class="prueba__abrir mono" data-prueba-abrir aria-expanded="false" aria-controls="prueba-caja">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4zM4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg>Datos de prueba</button>
+              <div id="prueba-caja" class="aviso stack oculto" data-prueba-caja>
+                <p>Combina al azar <span data-prueba-cuantos>50 nombres, 50 empresas, 50 domicilios y 50 proyectos</span> inventados para ver cómo quedan los documentos. No se guarda nada y cada hoja sale con la marca PRUEBA.</p>
+                <div class="flex wrap gap-s">
+                  <button class="btn btn--primary" type="button" data-prueba-llenar>Llenar el formulario al azar</button>
+                  <button class="btn btn--ghost" type="button" data-prueba-doc="contrato">Contrato al azar</button>
+                  <button class="btn btn--ghost" type="button" data-prueba-doc="cotizacion">Cotización al azar</button>
+                  <button class="btn btn--ghost" type="button" data-prueba-doc="nota">Nota de cobro al azar</button>
+                </div>
+                <p class="oculto" data-prueba-activa role="status">El formulario tiene datos de prueba. <button type="button" class="enlace" data-prueba-quitar>Quitarlos</button></p>
+              </div>
+            </div>
             <form class="form stack" data-form-doc novalidate>
               <div class="form-row">
                 <div class="field"><label for="d-proyecto">Proyecto</label>
@@ -227,7 +241,7 @@ Liquidación 50 % | 50</textarea></div>
                 <button class="btn btn--ghost" type="button" data-generar="cotizacion">Generar cotización</button>
                 <button class="btn btn--ghost" type="button" data-generar="nota">Generar nota de cobro</button>
               </div>
-              <p class="note">Los datos del cliente pasan al documento dentro de tu navegador; no se suben a ningún lado. El documento no es factura (CFDI) ni asesoría legal.</p>
+              <p class="note">Los datos del cliente pasan al documento dentro de tu navegador; no se suben a ningún lado. Los documentos salen en hoja tamaño carta. No son factura (CFDI).</p>
             </form>
           </section>
 

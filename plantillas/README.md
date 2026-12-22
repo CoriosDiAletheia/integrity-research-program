@@ -2,7 +2,7 @@
 
 | Archivo | Para qué |
 |---|---|
-| `contrato-prestacion-servicios.html` | Contrato con anticipo 50 %, confidencialidad, propiedad intelectual y cláusula de coautoría. **Revisar con abogado antes del primer uso.** Ábrelo en el navegador y llena los campos verdes. |
+| `contrato-prestacion-servicios.html` | Contrato con anticipo 50 %, confidencialidad, propiedad intelectual y cláusula de coautoría. Hoja tamaño carta. Lo más fácil es generarlo desde el panel (Documentos). |
 | `nota-de-cobro.html` | Cotización o nota de cobro imprimible. No es CFDI. |
 | `facturacion-cfdi.md` | Cómo emitir CFDI 4.0, anticipos y retenciones. **Confirmar con contador.** |
 | `estrategia-proyecto.md` | Estrategia por cliente (Anexo B del contrato). |

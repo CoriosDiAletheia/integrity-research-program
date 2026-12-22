@@ -33,12 +33,20 @@
 
   const METODOS = { card: 'Tarjeta', oxxo: 'OXXO', link: 'Link', transferencia: 'Transferencia', efectivo: 'Efectivo', otro: 'Otro' };
 
+  const SIN_RED = 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
   async function api(ruta, { metodo = 'GET', datos } = {}) {
-    const r = await fetch(API + ruta, {
+    const pide = () => fetch(API + ruta, {
       method: metodo, credentials: 'omit',
       headers: { authorization: 'Bearer ' + token, ...(datos ? { 'content-type': 'application/json' } : {}) },
       body: datos ? JSON.stringify(datos) : undefined
     });
+    let r;
+    try { r = await pide(); }
+    catch (_) { // un corte de un instante: las consultas se repiten una vez; lo que guarda datos, nunca
+      if (metodo !== 'GET') throw new Error(SIN_RED);
+      await new Promise(s => setTimeout(s, 700));
+      try { r = await pide(); } catch (_e) { throw new Error(SIN_RED); }
+    }
     let c = {}; try { c = await r.json(); } catch (_) { /* vacío */ }
     if (r.status === 401) { salir(); throw new Error('Tu sesión terminó. Vuelve a entrar.'); }
     if (!r.ok) throw new Error(c.error || 'Error ' + r.status);
@@ -256,6 +264,7 @@
 
   function llenarDesdeProyecto(p) {
     if (!p) return;
+    marcarPrueba(false);
     const moral = p.fiscal_rfc ? p.fiscal_rfc.length === 12 : Boolean(p.cliente_org);
     ponerDoc('codigo', p.codigo);
     ponerDoc('cliente_nombre', p.fiscal_razon || p.cliente_org || p.cliente_nombre);
@@ -361,10 +370,38 @@
     return { d, avisos };
   }
 
-  $$('[data-generar]', fDoc).forEach(b => b.addEventListener('click', () => {
+  /* ---------- Datos de prueba (assets/js/datos-prueba.js, se carga al abrirlo) ---------- */
+  let prueba = null; const cajaPrueba = $('[data-prueba-caja]', raiz);
+  function marcarPrueba(juego) { prueba = juego || null; mostrar($('[data-prueba-activa]', raiz), Boolean(juego)); }
+  let cargaPrueba = null;
+  const conPrueba = () => cargaPrueba || (cargaPrueba = new Promise((si, no) => {
+    const s = document.createElement('script'); s.src = 'assets/js/datos-prueba.js?v=1'; s.onload = () => si(window.IRP_PRUEBA); s.onerror = () => { cargaPrueba = null; no(new Error('No se pudieron cargar los datos de prueba.')); }; document.head.append(s);
+  }));
+  function llenarPrueba(P) {
+    const j = P.generar();
+    campoDoc('proyecto').value = '';
+    for (const [k, v] of Object.entries(j.campos)) ponerDoc(k, v);
+    ponerDoc('servicio', SERVICIO_TXT[j.clave] || j.clave); ponerDoc('fecha', hoyISO());
+    ponerDoc('pagos', j.pagos.map(([c, m], i) => c + ' | ' + m + ' | ' + cuandoPago(i, j.pagos.length)).join('\n'));
+    ponerDoc('conceptos', j.conceptos.map(x => x.join(' | ')).join('\n'));
+    marcarPrueba(j); error(''); mostrar($('[data-doc-aviso]', fDoc), false);
+  }
+  $('[data-prueba-abrir]', raiz).addEventListener('click', async (ev) => {
+    const abrir = ev.currentTarget.getAttribute('aria-expanded') !== 'true'; ev.currentTarget.setAttribute('aria-expanded', String(abrir)); mostrar(cajaPrueba, abrir);
+    if (abrir) try { const c = (await conPrueba()).cuantos; $('[data-prueba-cuantos]', raiz).textContent = `${c.nombres} nombres, ${c.empresas} empresas, ${c.domicilios} domicilios y ${c.proyectos} proyectos`; } catch (e) { error(e.message); }
+  });
+  $('[data-prueba-llenar]', raiz).addEventListener('click', async () => { try { llenarPrueba(await conPrueba()); } catch (e) { error(e.message); } });
+  $$('[data-prueba-doc]', raiz).forEach(b => b.addEventListener('click', () => { if (!window.IRP_PRUEBA) return; llenarPrueba(window.IRP_PRUEBA); generarDocumento(b.dataset.pruebaDoc); }));
+  $('[data-prueba-quitar]', raiz).addEventListener('click', () => {
+    const mios = Object.fromEntries($$('[data-mio]', fDoc).map(x => [x.name, x.value])); fDoc.reset();
+    for (const [k, v] of Object.entries(mios)) ponerDoc(k, v); ponerDoc('fecha', hoyISO()); marcarPrueba(null);
+  });
+
+  $$('[data-generar]', fDoc).forEach(b => b.addEventListener('click', () => generarDocumento(b.dataset.generar)));
+  function generarDocumento(tipo) {
     error('');
-    const tipo = b.dataset.generar;
     const { d, avisos } = armarDocumento(tipo);
+    if (prueba) { d.prueba = true; for (const [k, v] of Object.entries(prueba.prestador)) if (!d[k]) d[k] = v; }
     const caja = $('[data-doc-aviso]', fDoc);
     caja.textContent = avisos.join(' ');
     mostrar(caja, avisos.length > 0);
@@ -375,7 +412,7 @@
     const pagina = tipo === 'contrato' ? 'plantillas/contrato-prestacion-servicios.html' : 'plantillas/nota-de-cobro.html';
     const v = window.open(pagina + '?doc=' + id, '_blank');
     if (!v) { localStorage.removeItem('irp-doc:' + id); error('El navegador bloqueó la ventana nueva. Permite ventanas emergentes para este sitio y vuelve a intentarlo.'); }
-  }));
+  }
 
   /* ---------- Métricas ---------- */
   const NOMBRES = {
@@ -505,7 +542,7 @@
     ev.preventDefault(); error('');
     const b = ev.currentTarget.querySelector('button[type=submit]'); b.setAttribute('aria-busy', 'true');
     try { entrar(await iniciar($('#a-token').value.trim())); $('#a-token').value = ''; }
-    catch (e) { error(/fetch/i.test(e.message) ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.' : e.message); }
+    catch (e) { error(/fetch/i.test(e.message) ? SIN_RED : e.message); }
     b.removeAttribute('aria-busy');
   });
   $('[data-salir]', raiz).addEventListener('click', salir);

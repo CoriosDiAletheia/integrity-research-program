@@ -8,6 +8,7 @@
    ========================================================================= */
 (function () {
   'use strict';
+  const RAIZ = document.currentScript ? new URL('../../', document.currentScript.src).href : '';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = () => window.innerWidth < 768;
   const TAU = Math.PI * 2;
@@ -57,7 +58,7 @@
     // si el siguiente tramo pide otro lado, se desvanece y reaparece ahí.
     const TXT = 'main :is(h1,h2,h3,h4,p,li,dt,dd,td,th,label,input,select,textarea,summary,blockquote,.btn,.fact,.chip,.panel,img,video,.alt-gauge)', CAJA = '.btn,.fact,.chip,.panel,.alt-gauge', CW = 32, REJ = document.createRange();
     let ruta = null, claro = 0, mapa = null, tinta = [], texto = null;
-    if (!dark) { const im = new Image(); im.onload = () => { mapa = im; entinta(); wake(); }; im.src = 'assets/img/mapa-colima.svg'; }
+    if (!dark) { const im = new Image(); im.onload = () => { mapa = im; entinta(); wake(); }; im.src = RAIZ + 'assets/img/mapa-colima.svg'; }
     const ladoMapa = () => Math.max(W * 1.1, 1500);
     // El mapa se dibuja una vez en tinta (papel) y otra en menta (noche); después solo se desplaza
     function entinta() {

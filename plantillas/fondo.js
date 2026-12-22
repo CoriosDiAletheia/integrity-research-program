@@ -7,7 +7,7 @@
     const [bot, top] = svg.match(/ d="([^"]+)"/)[1].split(/(?=M)/);
     window.IRP_LOGO = { LOGO: { top, bot } };
     const s = document.createElement('script');
-    s.src = '../assets/js/space.js?v=13';
+    s.src = '../assets/js/space.js?v=17';
     document.body.append(s);
   } catch (_) { /* sin fondo animado */ }
 })();

@@ -279,3 +279,11 @@ body.tone-night .panel { -webkit-backdrop-filter: blur(10px); backdrop-filter: b
 .revision .pill { flex: none; margin-top: 2px; }
 .pasos-lista { list-style: decimal; padding-left: 1.3em; display: grid; gap: 6px; }
 button.enlace { font-weight: 600; min-height: 24px; }
+
+/* Datos de prueba: discreto hasta que se abre */
+.prueba { display: grid; gap: 14px; justify-items: start; }
+.prueba__abrir { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px 0 10px; border: 1px dashed var(--line-strong); border-radius: 999px; font-size: .74rem; letter-spacing: .06em; color: var(--muted); transition: color var(--t-fast), border-color var(--t-fast); }
+.prueba__abrir svg { width: 18px; height: 18px; transition: transform .6s var(--ease-out); }
+.prueba__abrir:hover, .prueba__abrir[aria-expanded="true"] { color: var(--green); border-color: var(--green); }
+.prueba__abrir:hover svg, .prueba__abrir[aria-expanded="true"] svg { transform: rotate(120deg); }
+.prueba > .aviso { width: 100%; }

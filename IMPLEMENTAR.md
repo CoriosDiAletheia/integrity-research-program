@@ -11,7 +11,7 @@ Explicación técnica en [`docs/STRIPE.md`](docs/STRIPE.md) y [`docs/SEGURIDAD.m
 | Portal de clientes (avance, entregables, pagos, datos fiscales) | `portal.html` |
 | Panel interno (cotizaciones con ligas de pago, proyectos, métricas) | `admin.html` |
 | Guía de inicio para clientes | `guia-de-inicio.html` |
-| Términos del servicio y Aviso de privacidad (borradores) | `terminos.html`, `aviso-de-privacidad.html` |
+| Términos del servicio y Aviso de privacidad (versión vigente) | `terminos.html`, `aviso-de-privacidad.html` |
 | Servidor (API, Stripe, webhook, correos, medición) | `servidor/` |
 | Contrato, nota de cobro, correos, estrategia, calendario, analítica | `plantillas/` |
 | Enlaces nuevos en el pie de página y medición anónima | `assets/js/main.js` |
@@ -24,7 +24,7 @@ Mientras `apiBase` esté vacío en `assets/js/main.js`, las páginas nuevas mues
 1. **Stripe → identidad y depósitos:** ✅ ya verificada (revisado el 21 de diciembre): la cuenta puede cobrar y depositar a tu banco.
 2. **Stripe → depósitos automáticos:** hoy están en **manual**, así que el dinero se queda en Stripe hasta que tú pidas el depósito. Si prefieres que llegue solo: Configuración → Depósitos → Diario o Semanal.
 3. **Stripe → datos públicos:** logotipo, colores, teléfono y sitio ✅ ya están. Falta el **correo de soporte** (Configuración → Datos públicos). Aparece en los recibos que reciben tus clientes.
-4. **Abogado:** revisa `plantillas/contrato-prestacion-servicios.html`, `terminos.html` y `aviso-de-privacidad.html`. El domicilio para notificaciones ya está en los términos y el aviso; al publicar, cambia `[FECHA DE PUBLICACIÓN]` en ambos. En el contrato faltan `[DOMICILIO]`, `[RFC]` y el régimen.
+4. **Textos legales:** ✅ términos, aviso de privacidad y contrato revisados y aprobados (21 de diciembre de 2026). Tu RFC, régimen y domicilio se ponen una vez en el panel → Documentos → Mis datos.
 5. **Contador:** confirma régimen, IVA, retenciones y cómo facturar el anticipo (`plantillas/facturacion-cfdi.md`).
 
 ## Actualizar un servidor que ya funciona
@@ -33,6 +33,15 @@ Doble clic en `servidor/herramientas/PUBLICAR SERVIDOR.cmd`: corre las pruebas, 
 El sitio y el servidor se pueden actualizar en cualquier orden: el panel nuevo funciona con el servidor anterior (sin la pestaña Ajustes) y al revés.
 
 **Sin instalar nada en tu PC (opcional):** en Cloudflare → Workers & Pages → `integrity-api` → Settings → Builds puedes conectar este repositorio con `servidor` como carpeta raíz. Cada cambio en la rama que elijas publica el servidor solo.
+
+## Mudarte a un dominio propio
+1. Doble clic en `servidor/herramientas/CAMBIAR DOMINIO.cmd` y escribe el dominio. Cambia la dirección en las páginas, el mapa para buscadores, los correos y el servidor, y conserva la anterior como válida durante la mudanza.
+2. Sube el contenido de la carpeta al hosting (o conecta el dominio a GitHub Pages: Settings → Pages → Custom domain).
+3. Cuando el sitio abra en su dominio, doble clic en `PUBLICAR SERVIDOR.cmd`.
+4. En Stripe, cambia el sitio web en Configuración → Datos públicos. El webhook no cambia.
+
+## Datos de prueba para documentos
+En el panel → Documentos → **Datos de prueba** se llenan contratos, cotizaciones y notas con datos inventados. No guarda nada y cada hoja lleva la marca PRUEBA. Las listas están en `assets/js/datos-prueba.js`. Los documentos salen en hoja tamaño carta.
 
 ## Contraseña del panel
 - Se elige en `admin.html` → **Ajustes** → Contraseña del panel. Ahí mismo se cierran las sesiones de otros equipos.

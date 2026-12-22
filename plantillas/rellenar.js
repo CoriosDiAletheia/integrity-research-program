@@ -65,12 +65,16 @@
     });
     const marcas = Array.isArray(d.marcas) ? d.marcas : [];
     document.querySelectorAll('[data-marca]').forEach(n => n.classList.toggle('marcada', marcas.includes(n.dataset.marca)));
-    if (d.titulo_doc) document.title = String(d.titulo_doc);
+    if (d.titulo_doc) document.title = (d.prueba ? 'PRUEBA · ' : '') + String(d.titulo_doc);
+    if (d.prueba) { // datos inventados desde el panel: la marca se repite en cada hoja impresa
+      const m = document.createElement('div'); m.className = 'sello-prueba'; m.textContent = 'Prueba'; const p = document.createElement('p'); p.className = 'pie-prueba mono'; p.textContent = 'DOCUMENTO DE PRUEBA · DATOS INVENTADOS · SIN VALIDEZ';
+      document.querySelector('main').append(m, p);
+    }
 
     const faltan = document.querySelectorAll('main .campo').length;
     barra(faltan
       ? 'Documento generado desde el panel. Quedan ' + faltan + ' datos en verde por completar: llénalos en el panel y vuelve a generarlo, o escríbelos a mano después de imprimir.'
-      : 'Documento generado desde el panel. Revísalo y guárdalo como PDF.', true);
+      : d.prueba ? 'Documento de prueba con datos inventados. Sirve para ver cómo queda la hoja; no lo mandes a nadie.' : 'Documento generado desde el panel. Revísalo y guárdalo como PDF.', true);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', llenar); else llenar();

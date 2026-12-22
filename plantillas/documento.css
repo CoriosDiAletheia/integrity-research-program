@@ -48,6 +48,10 @@ h1 .campo { padding: 0 8px; }
 .barra-doc button:focus-visible { outline: 2px solid #f5f3ee; outline-offset: 3px; }
 .pie { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 14px; font-size: 12px; color: var(--muted); }
 
+/* Marca de los documentos hechos con «Datos de prueba» */
+.sello-prueba { position: fixed; left: 50%; top: 50%; z-index: 5; transform: translate(-50%, -50%) rotate(-32deg); font: 600 clamp(110px, 21vw, 230px)/1 "Big Shoulders Display", "Arial Narrow", sans-serif; letter-spacing: .04em; text-transform: uppercase; color: rgba(31, 75, 53, .1); pointer-events: none; user-select: none; }
+.pie-prueba { margin: 18px 0 0; text-align: center; color: var(--green); }
+
 @media (max-width: 760px) {
   .hoja { margin: 0; border-radius: 0; padding: 0 20px 40px; }
   .membrete, .aviso-borrador { margin-inline: -20px; padding-inline: 20px; }
@@ -77,4 +81,5 @@ h1 .campo { padding: 0 8px; }
   .casilla.marcada { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .membrete .mono { color: var(--muted); }
   h1 { font-size: 26pt; }
+  .sello-prueba { font-size: 190pt; color: rgba(31, 75, 53, .11); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

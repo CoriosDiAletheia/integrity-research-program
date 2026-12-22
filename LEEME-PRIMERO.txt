@@ -9,9 +9,11 @@ QUE HAY AQUI
   y textos de apoyo (correos, CFDI, estrategia).
 - sitemap.xml y robots.txt: le dicen a Google que paginas mostrar y cuales no.
 - servidor/: el servidor de cobros (Cloudflare Worker). Vive en Cloudflare, no en el hosting.
-  servidor/herramientas/ tiene tres programas de doble clic:
+  servidor/herramientas/ tiene cuatro programas de doble clic:
     PUBLICAR SERVIDOR.cmd          actualiza el servidor en Cloudflare. Hazlo una vez con esta
                                    version para poder elegir tu contrasena en el panel.
+    CAMBIAR DOMINIO.cmd            cuando tengas dominio propio: pregunta la direccion nueva y
+                                   la cambia en todos los archivos.
     RESPALDAR CLIENTES.cmd         descarga una copia de la base de clientes a
                                    Documentos\Integrity respaldos.
     NUEVA CONTRASENA DEL PANEL.cmd solo si olvidaste tu contrasena: crea una llave inicial
@@ -34,7 +36,8 @@ LO QUE NO VIENE, A PROPOSITO
 - La base de datos de clientes: vive en Cloudflare. Usa RESPALDAR CLIENTES para tener copia.
 
 AL MUDARTE A HOSTINGER (o cualquier dominio propio)
-- Cambia SITE_URL y SITE_ORIGIN en servidor/wrangler.toml y vuelve a desplegar el servidor.
-- Cambia la direccion en sitemap.xml, en la linea Sitemap de robots.txt y en las etiquetas
-  canonical y og: de las paginas publicas.
+1. Doble clic en servidor/herramientas/CAMBIAR DOMINIO.cmd y escribe tu dominio.
+2. Sube todo el contenido de esta carpeta a public_html.
+3. Cuando el sitio abra en su dominio, doble clic en PUBLICAR SERVIDOR.cmd.
+   La direccion anterior sigue funcionando durante la mudanza.
 - Ver la lista completa en IMPLEMENTAR.md.
