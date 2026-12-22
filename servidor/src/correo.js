@@ -50,6 +50,7 @@ export function marco(titulo, cuerpoHtml, env) {
 <tr><td style="padding:22px 28px 16px;border-top:6px solid ${verde};border-bottom:1px solid ${linea}">
   <p style="margin:0;font-family:'Arial Narrow',Arial,sans-serif;font-size:22px;font-weight:700;letter-spacing:.05em;color:${verde};text-transform:uppercase">Integrity Research Program</p>
   <p style="margin:6px 0 0;font-family:Consolas,'Courier New',monospace;font-size:12px;letter-spacing:.08em;color:${apoyo}">INVESTIGACIÓN APLICADA · COLIMA, MÉXICO</p>
+  <p style="margin:4px 0 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:${apoyo}">Uniendo mentes, conectando saberes, expandiendo horizontes</p>
 </td></tr>
 <tr><td style="padding:26px 28px;font-size:16px;line-height:1.6;color:${tinta}">${cuerpoHtml}</td></tr>
 <tr><td style="padding:18px 28px;border-top:1px solid ${linea};font-size:13px;color:${apoyo};line-height:1.6">
