@@ -326,3 +326,17 @@ test('panel: el estado revisa Stripe sin devolver ninguna llave y detecta lo que
   const e2 = await (await manejar(req('/api/admin/estado', { token: env.ADMIN_TOKEN }), env, null, { stripe: roto })).json();
   assert.equal(e2.ok, true); assert.equal(e2.cobro.cuenta, null);
 });
+
+test('portal: un proyecto sin cobros muestra "No aplica", sin montos ni ligas', async () => {
+  const env = entorno();
+  const stripe = stripeFalso();
+  await crearProyecto(env, stripe);
+  env.DB._db.prepare('DELETE FROM pagos').run();
+  const e = await (await manejar(req('/api/admin/enlace-portal', { metodo: 'POST', token: env.ADMIN_TOKEN, body: { email: 'cliente@ejemplo.test' } }), env, null, { stripe })).json();
+  const { sesion } = await (await manejar(req('/api/portal/sesion', { metodo: 'POST', body: { token: e.enlace.split('#t=')[1] } }), env, null, { stripe })).json();
+  const yo = await (await manejar(req('/api/portal/yo', { token: sesion }), env, null, { stripe })).json();
+  const p = yo.proyectos[0];
+  assert.equal(p.total, 'No aplica');
+  assert.deepEqual(p.pagos.map(x => [x.concepto, x.monto, x.estado, x.liga]), [['Pago y recibo', 'No aplica', 'No aplica', null]]);
+  assert.ok(!JSON.stringify(yo).includes('$'));
+});

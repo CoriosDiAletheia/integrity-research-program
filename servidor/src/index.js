@@ -515,9 +515,10 @@ async function yo(env, request) {
     salida.push({
       codigo: p.codigo, titulo: p.titulo, servicio: SERVICIOS[p.servicio] || p.servicio, descripcion: p.descripcion,
       estado: p.estado, etapa: p.etapa, avance: p.avance, publicacion: p.publicacion,
-      total: pesos(p.total_centavos, p.moneda), actualizado: p.actualizado,
+      total: pagos.length ? pesos(p.total_centavos, p.moneda) : 'No aplica', actualizado: p.actualizado,
       entregables: entregables.filter(e => e && /^https:\/\//.test(e.url)).map(e => ({ nombre: texto(e.nombre, 120), url: e.url })),
-      pagos: pagos.map(x => ({
+      // Proyecto sin cobros en el portal: una sola fila informativa, sin montos ni ligas.
+      pagos: !pagos.length ? [{ concepto: 'Pago y recibo', monto: 'No aplica', estado: 'No aplica', pagado_en: null, comprobante: null, ficha_oxxo: null, liga: null }] : pagos.map(x => ({
         concepto: x.concepto, monto: pesos(x.monto_centavos, p.moneda), estado: x.estado, pagado_en: x.pagado_en,
         comprobante: x.factura_stripe_url, ficha_oxxo: x.estado === 'esperando_oxxo' ? x.ficha_oxxo_url : null,
         liga: ['pendiente', 'fallido'].includes(x.estado) ? ligaPago(env, x.id) : null
