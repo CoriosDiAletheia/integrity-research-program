@@ -8,7 +8,179 @@
   const img = (id, w, h) => `assets/img/fotos/${id}-${w}x${h}.webp`;
   const ARROW = '<svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg>';
 
+
+  /* ---------- Investigación: gráficas de intervalo (punto = mediana, línea = intervalo) ---------- */
+  const intervalChart = ({ rows, pos, ticks, band, zero, cls }) => `
+<div class="iv ${cls || ''}">
+${rows.map(r => `<div class="iv__row${r.hl ? ' is-key' : ''}"><span class="iv__label">${r.label}</span><span class="iv__track" aria-hidden="true">${band ? `<i class="iv__band" style="left:${pos(band[0])}%;width:${pos(band[1]) - pos(band[0])}%"></i>` : ''}${zero != null ? `<i class="iv__zero" style="left:${pos(zero)}%"></i>` : ''}<i class="iv__line" style="left:${pos(r.lo)}%;width:${pos(r.hi) - pos(r.lo)}%"></i><i class="iv__dot" style="left:${pos(r.med)}%"></i></span><span class="iv__value">${r.value}</span></div>`).join('\n')}
+<div class="iv__row iv__axis" aria-hidden="true"><span></span><span class="iv__track">${ticks.map(t => `<i style="left:${pos(t[0])}%">${t[1]}</i>`).join('')}</span><span></span></div>
+</div>`;
+
+  // Tabla 4 del reporte MIRA-01-V2: zinc que llega al árbol por la raíz (g/ha al año), mediana e intervalo de 90 %
+  const ZN_ROWS = [
+    ['Nano, 20 nm', 'Nano, 20 nm', 2.2, 0.2, 8.2],
+    ['Fina, 200 nm', 'Fine, 200 nm', 2.5, 0.2, 10.7],
+    ['Micro, 2 µm', 'Micro, 2 µm', 1.7, 0.2, 6.8],
+    ['Sulfato de zinc', 'Zinc sulfate', 1.8, 0.2, 8.0],
+    ['Menos zinc, 0.25 %', 'Less zinc, 0.25%', 0.5, 0.03, 3.1],
+    ['Más zinc, 2 %', 'More zinc, 2%', 5.7, 0.9, 23.6],
+    ['Gránulo de 1.5 mm', '1.5 mm granule', 1.4, 0.1, 7.8],
+    ['Gránulo de 5 mm', '5 mm granule', 2.0, 0.3, 8.8],
+    ['Urea lenta', 'Slow-release urea', 2.4, 0.3, 7.6]
+  ];
+  const znChart = (l) => intervalChart({
+    rows: ZN_ROWS.map(r => ({ label: r[l === 'en' ? 1 : 0], med: r[2], lo: r[3], hi: r[4], value: `<b>${r[2]} g</b> <small>${r[3]}–${r[4]}</small>` })),
+    pos: v => +(Math.log10(v / 0.02) * 25).toFixed(2),
+    ticks: [[0.1, '0.1'], [1, '1'], [10, '10'], [100, '100']], band: [45, 127]
+  });
+
+  // Tabla 5 del reporte: [es, en, fruta t/ha, cambio %, mín, máx, N perdido kg/ha, N tomado %, huertas que ganan > 5 %]
+  const N_ROWS = [
+    ['180 kg, 3 veces, a 5 cm', '180 kg, 3 times, 5 cm deep', 19.1, -3, -5, 0, 102, 38, 0],
+    ['180 kg, 12 veces, al voleo', '180 kg, 12 times, broadcast', 23.3, 20, 3, 29, 72, 55, 84],
+    ['180 kg, 12 veces, a 5 cm', '180 kg, 12 times, 5 cm deep', 22.9, 16, 3, 26, 71, 54, 83],
+    ['180 kg lenta, 3 veces, al voleo', '180 kg slow, 3 times, broadcast', 23.8, 23, 3, 36, 58, 58, 84],
+    ['180 kg lenta, 3 veces, a 5 cm', '180 kg slow, 3 times, 5 cm deep', 23.2, 18, 3, 30, 62, 55, 83],
+    ['135 kg lenta, 3 veces, a 5 cm', '135 kg slow, 3 times, 5 cm deep', 22.8, 14, 3, 23, 34, 65, 81],
+    ['110 kg lenta, 3 veces, a 5 cm', '110 kg slow, 3 times, 5 cm deep', 22.0, 9, 1, 17, 21, 72, 71],
+    ['90 kg lenta, 3 veces, a 5 cm', '90 kg slow, 3 times, 5 cm deep', 20.8, 4, -5, 11, 14, 75, 43]
+  ];
+  const pc = (l) => (l === 'en' ? '%' : ' %');
+  const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+  const nChart = (l) => intervalChart({
+    cls: 'iv--wide', zero: 0,
+    rows: N_ROWS.map(r => ({ label: r[l === 'en' ? 1 : 0], med: r[3], lo: r[4], hi: r[5], hl: r[0].startsWith('135'), value: `<b>${sg(r[3])}${pc(l)}</b> <small>${l === 'en' ? 'loses' : 'pierde'} ${r[6]} kg N/ha</small>` })),
+    pos: v => +((v + 10) * 2).toFixed(2),
+    ticks: [[-10, '−10' + pc(l)], [0, '0'], [10, '+10'], [20, '+20'], [30, '+30'], [40, '+40' + pc(l)]]
+  });
+  const nTable = (l) => {
+    const H = l === 'en' ? ['Recipe (N per hectare)', 'Fruit (t/ha)', 'Change', 'N lost (kg/ha)', 'N taken up', 'Orchards gaining > 5%'] : ['Receta (N por hectárea)', 'Fruta (t/ha)', 'Cambio', 'N perdido (kg/ha)', 'N tomado', 'Huertas que ganan > 5 %'];
+    const base = [l === 'en' ? 'Today: 180 kg, 3 times, broadcast' : 'Hoy: 180 kg, 3 veces, al voleo', '19.7', l === 'en' ? 'reference' : 'referencia', 100, '39' + pc(l), '–'];
+    const rows = [base, ...N_ROWS.map(r => [r[l === 'en' ? 1 : 0], r[2].toFixed(1), `${sg(r[3])}${pc(l)} (${sg(r[4])} ${l === 'en' ? 'to' : 'a'} ${sg(r[5])})`, r[6], r[7] + pc(l), r[8] + pc(l)])];
+    return `<details class="fig-data"><summary>${l === 'en' ? 'See the data table' : 'Ver la tabla de datos'}</summary><div class="table-scroll" tabindex="0"><table class="spec-table"><thead><tr>${H.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${i ? ' class="num"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+  };
+  const INV = 'assets/investigacion/';
+  const figImg = (file, w, h, alt, cap, zoom) => `<figure class="fig"><a class="fig__frame" href="${INV}${file}" target="_blank" rel="noopener" aria-label="${zoom}"><img src="${INV}${file}" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${alt}"></a><figcaption>${cap}</figcaption></figure>`;
+  const figVideo = (label, cap) => `<figure class="fig"><video class="fig__frame" controls playsinline preload="none" width="1280" height="720" poster="${INV}zinc-60-dias.webp" aria-label="${label}"><source src="${INV}zinc-60-dias.mp4" type="video/mp4"></video><figcaption>${cap}</figcaption></figure>`;
+  const pdfLink = (t) => `<p><a class="btn btn--primary" href="${INV}zinc-urea-limon-reporte.pdf" target="_blank" rel="noopener">${t}</a></p>`;
+
   const POSTS = [
+    {
+      slug: 'zinc-limon', page: 'nanoparticulas-de-zinc-para-el-limon.html', // página propia
+      date: '2026-12-25', minutes: 6,
+      cat: { es: 'Investigación', en: 'Research' },
+      img: 'irp-zinc',
+      alt: { es: 'Simulación de dos gránulos de urea con zinc en un cubo de suelo: primero se extiende el nitrógeno, después queda el zinc junto al gránulo', en: 'Simulation of two zinc-coated urea granules in a cube of soil: nitrogen spreads first, then zinc remains next to the granule' },
+      title: { es: 'Nanopartículas de zinc para el limón: el nitrógeno viaja, el zinc se queda', en: 'Zinc nanoparticles for lime trees: nitrogen travels, zinc stays' },
+      excerpt: {
+        es: 'Simulamos urea recubierta con zinc en el suelo de Tecomán, del gránulo a la huerta. El zinc casi no llega al árbol; repartir mejor el nitrógeno sí ayudaría.',
+        en: 'We simulated zinc-coated urea in the soil of Tecomán, from granule to orchard. Hardly any zinc reaches the tree; spreading nitrogen out better would help.'
+      },
+      body: {
+        es: `
+<div class="keyfacts">
+<p><b>≈ 2 g</b><span>de zinc por hectárea al año llegarían al árbol desde el gránulo</span></p>
+<p><b>≈ 80 g</b><span>por hectárea al año le faltan</span></p>
+<p><b>+14 %</b><span>de fruta con menos nitrógeno, mejor repartido (de 3 a 23 %)</span></p>
+</div>
+<p class="sim-note"><strong>Es un estudio simulado.</strong> Usa modelos por computadora y datos publicados. No se midió nada en Tecomán y no ha pasado por revisión de pares. Sirve para decidir qué probar en campo, no como receta de fertilización.</p>
+<p>El limón mexicano de Tecomán crece en suelos calcáreos, donde es común que falte zinc. Una idea atractiva es recubrir la urea con óxido de zinc, incluso en nanopartículas, para dar nitrógeno y zinc en una sola aplicación. Quisimos saber si funcionaría antes de gastar en un ensayo.</p>
+<h2>La pregunta</h2>
+<p>Para que la idea sirva tienen que cumplirse tres cosas: que el zinc se disuelva, que una raíz lo encuentre antes de que el suelo lo atrape, y que lo que tome alcance para el árbol. Simulamos los tres pasos, del gránulo a la huerta: unas 8,800 simulaciones del gránulo y 520 recetas de nitrógeno en 200 huertas posibles.</p>
+<h2>El nitrógeno viaja, el zinc se queda</h2>
+<p>La urea se disuelve en horas y a los tres días ya llenó el centímetro vecino. El zinc también se disuelve, pero el suelo lo atrapa enseguida: el 90 % queda a cerca de un milímetro del gránulo.</p>
+${figVideo('Video sin sonido: 60 días de simulación alrededor de dos gránulos de urea con zinc', 'Sesenta días en 16 segundos, sin sonido. En azul, el nitrógeno amoniacal; en naranja, el zinc disponible para la raíz.')}
+${figImg('zinc-cubo-3d.webp', 1800, 1274, 'Seis momentos de un cubo de suelo de 24 milímetros: el nitrógeno llena el cubo hacia el día 3 y se va; el zinc forma una capa delgada junto a cada gránulo', 'Dos gránulos en un cubo de suelo de 24 mm, del día 0.5 al 60. Solo aprovecha el zinc la raíz que pasa pegada al gránulo, y cuatro de cada cinco gránulos no tienen ninguna en su zona.', 'Abrir la figura en grande')}
+<h2>¿Nano o micro? Casi da igual</h2>
+<p>La nanopartícula se disuelve primero, pero también queda fija primero. Probamos nueve gránulos distintos y ninguno se acercó a lo que el árbol necesita. El tipo de suelo pesó mucho más que el tamaño de la partícula.</p>
+<figure class="fig fig--chart"><p class="fig__title">Zinc que llega al árbol por la raíz</p><p class="fig__sub">Gramos por hectárea al año. Cada marca del eje es 10 veces la anterior.</p>
+<p class="fig__key"><span><i class="k-dot"></i>Mediana e intervalo de 90 %</span><span><i class="k-band"></i>Lo que falta: 45 a 127 g</span></p>
+${znChart('es')}
+<figcaption>Con 180 kg de nitrógeno por hectárea al año. Cada gránulo se simuló en los mismos 60 suelos.</figcaption></figure>
+<p>La vía más directa es la hoja. En la simulación, el gránulo casi no mueve el zinc foliar, mientras que en cítricos la aspersión llega a multiplicarlo por cinco, según un estudio publicado (Du y otros, 2015).</p>
+<h2>Lo que sí movería la cosecha</h2>
+<p>El resultado más útil no fue sobre el zinc. Con la práctica de referencia, 180 kg de nitrógeno por hectárea en tres aplicaciones al voleo, se pierden unos 100 kg. Repartir mejor esa dosis es lo que más ayuda.</p>
+<figure class="fig fig--chart"><p class="fig__title">Cambio de cosecha contra la práctica actual</p><p class="fig__sub">Nitrógeno por hectárea al año. La práctica actual pierde 100 kg.</p>
+<p class="fig__key"><span><i class="k-dot"></i>Mediana y 80 % de las huertas</span></p>
+${nChart('es')}
+<figcaption>200 huertas simuladas, promedio de tres años. «Lenta» es urea que se libera en unos 60 días. Resaltada, la receta que proponemos probar.</figcaption>
+${nTable('es')}</figure>
+<ul>
+<li><span><strong>Repartir ayuda.</strong> Doce aplicaciones, o urea de liberación lenta, suben la cosecha simulada cerca de 20 %.</span></li>
+<li><span><strong>Enterrar sin repartir no basta.</strong> Se escapa menos al aire, pero más se va con el agua.</span></li>
+<li><span><strong>Se puede bajar la dosis.</strong> Con 135 kg de liberación lenta se cosecha más que hoy y la pérdida baja a un tercio.</span></li>
+<li><span><strong>Hay un piso.</strong> Con 90 kg la ganancia casi desaparece.</span></li>
+</ul>
+<p>Si la huerta ya fertiliza por goteo cada semana, queda poco por ganar: el riego hace el mismo trabajo.</p>
+${figImg('zinc-huerta-un-anio.webp', 1800, 1426, 'Comparación de un año de nitrógeno en la huerta: con la práctica actual entra en tres golpes y se lava; con liberación lenta hay poco nitrógeno, pero todo el año', 'Un año día por día: a la izquierda la práctica actual, a la derecha 135 kg de liberación lenta. Abajo, a dónde va el nitrógeno.', 'Abrir la figura en grande')}
+<h2>Corregimos nuestro propio estudio</h2>
+<p>Esta es la segunda versión. La primera llegó a conclusiones prácticas parecidas, pero con una explicación equivocada: decía que el amoníaco de la urea disolvía el zinc. Con el amoníaco que se mide en campo, ese efecto es mínimo. También usaba un indicador que cambiaba según la resolución del cálculo. El reporte muestra ambas versiones lado a lado.</p>
+<h2>Lo que falta</h2>
+<ul>
+<li><span>No hay mediciones propias de campo: el suelo y la huerta vienen de publicaciones.</span></li>
+<li><span>La toma de zinc por la raíz usa datos de maíz, porque no encontramos los de cítricos.</span></li>
+<li><span>No se calculó el costo. La urea de liberación lenta cuesta más por kilo.</span></li>
+<li><span>No se incluyeron micorrizas ni la acumulación de zinc durante varios años.</span></li>
+</ul>
+<p>El siguiente paso sería un ensayo con cuatro tratamientos y unos 50 árboles en cada uno. Si el zinc nano en el gránulo gana, nuestro modelo está mal, y también queremos saberlo.</p>
+<blockquote>Un buen modelo también dice cómo demostrar que se equivoca.</blockquote>
+<h2>Reporte completo</h2>
+<p>Quince páginas con las ecuaciones, la verificación, las tablas de parámetros y las referencias. Clave MIRA-01-V2.</p>
+${pdfLink('Leer el reporte (PDF, 5.8 MB)')}
+<p>¿Tienes una huerta en Colima y te interesa probarlo? <a href="contacto.html">Escríbenos</a>.</p>`,
+        en: `
+<div class="keyfacts">
+<p><b>≈ 2 g</b><span>of zinc per hectare per year would reach the tree from the granule</span></p>
+<p><b>≈ 80 g</b><span>per hectare per year is what it lacks</span></p>
+<p><b>+14%</b><span>more fruit with less nitrogen, better spread out (3 to 23%)</span></p>
+</div>
+<p class="sim-note"><strong>This is a simulated study.</strong> It uses computer models and published data. Nothing was measured in Tecomán and it has not been peer reviewed. It helps decide what to test in the field; it is not a fertilization recipe.</p>
+<p>Mexican lime in Tecomán grows in calcareous soils, where zinc is often lacking. One appealing idea is to coat urea with zinc oxide, even as nanoparticles, to supply nitrogen and zinc in a single application. We wanted to know whether it would work before spending on a trial.</p>
+<h2>The question</h2>
+<p>Three things must happen for the idea to work: the zinc has to dissolve, a root has to find it before the soil traps it, and what the root takes up has to be enough for the tree. We simulated all three steps, from granule to orchard: about 8,800 granule simulations and 520 nitrogen recipes across 200 possible orchards.</p>
+<h2>Nitrogen travels, zinc stays</h2>
+<p>Urea dissolves within hours and fills the surrounding centimeter by day three. Zinc dissolves too, but the soil traps it right away: 90% stays within about a millimeter of the granule.</p>
+${figVideo('Silent video: 60 simulated days around two zinc-coated urea granules', 'Sixty days in 16 seconds, silent, with labels in Spanish. Blue is ammoniacal nitrogen; orange is zinc available to roots.')}
+${figImg('zinc-cubo-3d.webp', 1800, 1274, 'Six moments in a 24-millimeter cube of soil: nitrogen fills the cube around day 3 and leaves; zinc forms a thin layer around each granule', 'Two granules in a 24 mm cube of soil, from day 0.5 to day 60 (labels in Spanish). Only a root passing right next to a granule can use its zinc, and four out of five granules have none in their zone.', 'Open the full-size figure')}
+<h2>Nano or micro? It hardly matters</h2>
+<p>The nanoparticle dissolves first, but it also gets locked up first. We tried nine different granules and none came close to what the tree needs. Soil type mattered far more than particle size.</p>
+<figure class="fig fig--chart"><p class="fig__title">Zinc reaching the tree through its roots</p><p class="fig__sub">Grams per hectare per year. Each axis mark is 10 times the previous one.</p>
+<p class="fig__key"><span><i class="k-dot"></i>Median and 90% interval</span><span><i class="k-band"></i>What is lacking: 45 to 127 g</span></p>
+${znChart('en')}
+<figcaption>With 180 kg of nitrogen per hectare per year. Every granule was simulated in the same 60 soils.</figcaption></figure>
+<p>The most direct route is the leaf. In the simulation the granule barely changes leaf zinc, while in citrus, foliar spraying can multiply it by up to five, according to a published study (Du et al., 2015).</p>
+<h2>What would move the harvest</h2>
+<p>The most useful result was not about zinc. Under the reference practice, 180 kg of nitrogen per hectare in three broadcast applications, about 100 kg is lost. Spreading that dose out better is what helps most.</p>
+<figure class="fig fig--chart"><p class="fig__title">Change in harvest versus current practice</p><p class="fig__sub">Nitrogen per hectare per year. Current practice loses 100 kg.</p>
+<p class="fig__key"><span><i class="k-dot"></i>Median and 80% of orchards</span></p>
+${nChart('en')}
+<figcaption>200 simulated orchards, three-year average. “Slow” is urea released over about 60 days. Highlighted: the recipe we propose testing.</figcaption>
+${nTable('en')}</figure>
+<ul>
+<li><span><strong>Spreading it out helps.</strong> Twelve applications, or slow-release urea, raise the simulated harvest by about 20%.</span></li>
+<li><span><strong>Burying without spreading is not enough.</strong> Less escapes to the air, but more leaves with the water.</span></li>
+<li><span><strong>The dose can go down.</strong> With 135 kg of slow-release urea the harvest is higher than today and losses fall to a third.</span></li>
+<li><span><strong>There is a floor.</strong> At 90 kg the gain almost disappears.</span></li>
+</ul>
+<p>If the orchard already fertilizes through weekly drip irrigation, there is little left to gain: the irrigation does the same job.</p>
+${figImg('zinc-huerta-un-anio.webp', 1800, 1426, 'One year of nitrogen in the orchard: under current practice it arrives in three pulses and washes away; with slow release there is little nitrogen, but all year long', 'One year, day by day (labels in Spanish): current practice on the left, 135 kg of slow-release urea on the right. Bottom row: where the nitrogen goes.', 'Open the full-size figure')}
+<h2>We corrected our own study</h2>
+<p>This is the second version. The first reached similar practical conclusions with the wrong explanation: it said ammonia from the urea dissolved the zinc. At the ammonia levels measured in the field, that effect is minimal. It also relied on an indicator that changed with the resolution of the calculation. The report shows both versions side by side.</p>
+<h2>What is missing</h2>
+<ul>
+<li><span>There are no field measurements of our own: soil and orchard data come from publications.</span></li>
+<li><span>Root zinc uptake uses corn data, because we did not find an equivalent for citrus.</span></li>
+<li><span>Cost was not calculated. Slow-release urea costs more per kilo.</span></li>
+<li><span>Mycorrhizae and zinc build-up over several years were not included.</span></li>
+</ul>
+<p>The next step would be a trial with four treatments and about 50 trees in each. If nano zinc in the granule wins, our model is wrong, and we want to know that too.</p>
+<blockquote>A good model also tells you how to prove it wrong.</blockquote>
+<h2>Full report</h2>
+<p>Fifteen pages, in Spanish, with the equations, verification, parameter tables and references. Code MIRA-01-V2.</p>
+${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
+<p>Do you have an orchard in Colima and want to try it? <a href="contacto.html">Write to us</a>.</p>`
+      }
+    },
     {
       slug: 'boceto-al-prototipo',
       date: '2026-12-22', minutes: 3,
@@ -336,6 +508,7 @@
 
   const fmtDate = (iso, lang) => new Date(iso + 'T12:00:00').toLocaleDateString(lang === 'en' ? 'en-US' : 'es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
   const both = (fn) => `<span lang="es">${fn('es')}</span><span lang="en">${fn('en')}</span>`;
+  const url = (p) => p.page || `articulo.html#${p.slug}`;
   const AUTHOR = 'Victor Quintero Esquivel';
 
   function meta(p) {
@@ -346,7 +519,7 @@
   const list = document.querySelector('[data-blog-list]');
   if (list) {
     list.innerHTML = POSTS.map((p, i) => `
-      <a class="post-card ${i === 0 ? 'post-card--feature' : ''}" href="articulo.html#${p.slug}">
+      <a class="post-card ${i === 0 ? 'post-card--feature' : ''}" href="${url(p)}">
         <div class="post-card__media photo-wrap" data-reveal="media" style="--d:${i * 80}ms">
           <img class="photo" src="${img(p.img, i === 0 ? 1400 : 900, i === 0 ? 875 : 600)}" width="${i === 0 ? 1400 : 900}" height="${i === 0 ? 875 : 600}" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async" alt="${p.alt.es}" data-en-alt="${p.alt.en}">
         </div>
@@ -363,11 +536,13 @@
   const art = document.querySelector('[data-article]');
   if (art) {
     // El artículo se elige con el hash (articulo.html#origenes); ?p= sigue funcionando
-    const slug = (location.hash || '').slice(1) || new URLSearchParams(location.search).get('p');
+    const propia = document.body.dataset.post;
+    const slug = propia || (location.hash || '').slice(1) || new URLSearchParams(location.search).get('p');
     // "Siguiente artículo" solo cambia el hash: recarga para mostrar el nuevo
-    window.addEventListener('hashchange', () => { window.scrollTo(0, 0); location.reload(); });
+    if (!propia) window.addEventListener('hashchange', () => { window.scrollTo(0, 0); location.reload(); });
     const idx = Math.max(0, POSTS.findIndex(p => p.slug === slug));
     const p = POSTS[idx];
+    if (p.page && !propia) { location.replace(p.page + location.search); return; }
     const next = POSTS[(idx + 1) % POSTS.length];
     document.title = `${p.title.es} — Integrity Research Program`;
     document.body.dataset.titleEn = `${p.title.en} — Integrity Research Program`;
@@ -385,7 +560,7 @@
       <div class="article__body" lang="es">${p.body.es}</div>
       <div class="article__body" lang="en">${p.body.en}</div>
       <hr class="rule mt-xl">
-      <a class="post-card mt-l" href="articulo.html#${next.slug}" style="gap:8px">
+      <a class="post-card mt-l" href="${url(next)}" style="gap:8px">
         <span class="mono muted">${both(l => (l === 'en' ? 'NEXT ARTICLE' : 'SIGUIENTE ARTÍCULO'))}</span>
         <span class="post-card__title">${both(l => next.title[l])}</span>
       </a>`;
