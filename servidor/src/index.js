@@ -94,6 +94,9 @@ function ligaPago(env, pagoId) {
   return `${env.SITE_URL}/pagar.html?p=${encodeURIComponent(pagoId)}`;
 }
 
+// Días que dura el enlace que se manda por WhatsApp. Se puede abrir las veces que haga falta mientras esté vigente.
+const DIAS_ENLACE = 30;
+
 async function enlacePortal(env, email, segundos = 15 * 60) {
   const t = await crearToken(env.SESSION_SECRET, 'acceso', { email: email.toLowerCase(), jti: idAleatorio('', 12) }, segundos);
   // El token va después de "#": el navegador no lo manda a ningún servidor ni queda en registros.
@@ -399,7 +402,7 @@ async function trasPago(env, pago) {
   const cliente = await bd.cliente(env, proyecto.cliente_id);
   if (proyecto.estado === 'cotizado') {
     await env.DB.prepare("UPDATE proyectos SET estado = 'activo', etapa = COALESCE(etapa, 'Arranque'), actualizado = datetime('now') WHERE id = ?").bind(proyecto.id).run();
-    const enlace = await enlacePortal(env, cliente.email, 72 * 3600);
+    const enlace = await enlacePortal(env, cliente.email, DIAS_ENLACE * 86400);
     const c = correoBienvenida(env, { nombre: cliente.nombre, proyecto, enlacePortal: enlace });
     tareas.push(enviarCorreo(env, { para: cliente.email, ...c }));
   } else {
@@ -486,8 +489,9 @@ async function crearSesion(env, request) {
   const body = await leerJson(request);
   const carga = await verificarToken(env.SESSION_SECRET, 'acceso', texto(body.token, 2048));
   if (!carga) throw new ErrorHttp(401, 'El enlace no es válido o ya caducó. Pide uno nuevo.');
-  const r = await env.DB.prepare('INSERT OR IGNORE INTO accesos_usados (jti) VALUES (?)').bind(carga.jti).run();
-  if (!r.meta?.changes) throw new ErrorHttp(401, 'Este enlace ya se usó. Pide uno nuevo.');
+  // El enlace vale por tiempo, no por número de usos. accesos_usados guarda solo los que ya no deben servir.
+  const anulado = await env.DB.prepare('SELECT 1 AS si FROM accesos_usados WHERE jti = ?').bind(carga.jti).first();
+  if (anulado) throw new ErrorHttp(401, 'Este enlace ya no está activo. Pide uno nuevo.');
   const cliente = await bd.clientePorEmail(env, carga.email);
   if (!cliente) throw new ErrorHttp(401, 'No encontramos tu cuenta.');
   const sesion = await crearToken(env.SESSION_SECRET, 'sesion', { cid: cliente.id }, 7 * 24 * 3600);
@@ -513,7 +517,7 @@ async function yo(env, request) {
     let entregables = [];
     try { entregables = JSON.parse(p.entregables || '[]'); } catch { entregables = []; }
     salida.push({
-      codigo: p.codigo, titulo: p.titulo, servicio: SERVICIOS[p.servicio] || p.servicio, descripcion: p.descripcion,
+      codigo: p.codigo, titulo: p.titulo, servicio: SERVICIOS[p.servicio] || p.servicio, descripcion: p.descripcion, brief: p.brief || null,
       estado: p.estado, etapa: p.etapa, avance: p.avance, publicacion: p.publicacion,
       total: pagos.length ? pesos(p.total_centavos, p.moneda) : 'No aplica', actualizado: p.actualizado,
       entregables: entregables.filter(e => e && /^https:\/\//.test(e.url)).map(e => ({ nombre: texto(e.nombre, 120), url: e.url })),
@@ -751,8 +755,8 @@ async function adminEnlace(env, request) {
   const email = texto(b.email, 254).toLowerCase();
   const cliente = await bd.clientePorEmail(env, email);
   if (!cliente) throw new ErrorHttp(404, 'No hay cliente con ese correo.');
-  // 72 h, un solo uso: para mandarlo por WhatsApp cuando el correo no está configurado.
-  return json({ ok: true, enlace: await enlacePortal(env, email, 72 * 3600) });
+  // Para mandarlo por WhatsApp cuando el correo no está configurado.
+  return json({ ok: true, dias: DIAS_ENLACE, enlace: await enlacePortal(env, email, DIAS_ENLACE * 86400) });
 }
 
 async function adminMetricas(env, url) {

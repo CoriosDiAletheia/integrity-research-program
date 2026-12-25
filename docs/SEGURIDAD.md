@@ -20,7 +20,7 @@
 - Una liga solo tiene una sesión de Stripe abierta a la vez; las sesiones viejas se cierran al cambiar el monto, cancelar o marcar pagado a mano. Un segundo cobro se detecta y genera alerta.
 
 ## Portal de clientes
-- Sin contraseñas: enlace mágico firmado (HMAC-SHA256) de **un solo uso**, que caduca en 15 minutos (72 horas si lo generas desde el panel).
+- Sin contraseñas: enlace mágico firmado (HMAC-SHA256) que vale **por tiempo**: 30 días si lo generas desde el panel, 15 minutos si se pide por correo. Mientras esté vigente se puede abrir varias veces, así que quien lo tenga puede entrar: mándalo solo al cliente.
 - El enlace va después de `#`, así que no se manda a ningún servidor ni queda en registros; la página lo borra de la barra al entrar.
 - La respuesta de “te mandamos el enlace” es igual exista o no el correo, para que nadie averigüe quién es cliente.
 - Sesión de 7 días firmada. Si cambias `SESSION_SECRET`, se cierran todas las sesiones.

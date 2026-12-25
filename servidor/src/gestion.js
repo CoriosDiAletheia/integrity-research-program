@@ -13,7 +13,7 @@ import { json, ErrorHttp, leerJson, texto, emailValido, aCentavos, pesos, idAlea
 
 const listas = new WeakMap();
 
-/** Crea historial, intentos_panel y la columna es_prueba si faltan. Una vez por base y por proceso. */
+/** Crea historial, intentos_panel y las columnas es_prueba y brief si faltan. Una vez por base y por proceso. */
 export function asegurarTablas(env) {
   if (!env.DB) return Promise.resolve();
   let p = listas.get(env.DB);
@@ -25,8 +25,10 @@ export function asegurarTablas(env) {
       await env.DB.prepare('CREATE INDEX IF NOT EXISTS historial_cuando ON historial(cuando)').run();
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS intentos_panel (
         clave TEXT PRIMARY KEY, fallos INTEGER NOT NULL DEFAULT 0, desde INTEGER NOT NULL, bloqueado_hasta INTEGER NOT NULL DEFAULT 0)`).run();
-      try { await env.DB.prepare('ALTER TABLE proyectos ADD COLUMN es_prueba INTEGER NOT NULL DEFAULT 0').run(); }
-      catch (e) { if (!/duplicate column/i.test(e.message)) throw e; }
+      for (const col of ['es_prueba INTEGER NOT NULL DEFAULT 0', 'brief TEXT']) {
+        try { await env.DB.prepare('ALTER TABLE proyectos ADD COLUMN ' + col).run(); }
+        catch (e) { if (!/duplicate column/i.test(e.message)) throw e; }
+      }
     })();
     listas.set(env.DB, p);
     p.catch(() => listas.delete(env.DB)); // si falló, se reintenta en la siguiente petición
@@ -184,6 +186,7 @@ export function camposProyecto(b, p) {
   const c = {};
   if (b.titulo != null) { c.titulo = texto(b.titulo, 160); if (!c.titulo) throw new ErrorHttp(400, 'El título no puede quedar vacío.'); }
   if (b.descripcion != null) c.descripcion = texto(b.descripcion, 2000) || null;
+  if (b.brief != null) c.brief = String(b.brief).replace(/\r\n?/g, '\n').trim().slice(0, 6000) || null;
   if (b.servicio != null) { if (!SERVICIOS[b.servicio]) throw new ErrorHttp(400, 'Servicio inválido.'); c.servicio = b.servicio; }
   if (b.es_prueba != null) c.es_prueba = b.es_prueba === true || b.es_prueba === 1 || b.es_prueba === '1' ? 1 : 0;
   for (const k of Object.keys(c)) if (c[k] === (p[k] ?? null)) delete c[k];

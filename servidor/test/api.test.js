@@ -165,7 +165,7 @@ test('webhook: un monto distinto no marca el pago', async () => {
   assert.equal(env.DB._db.prepare('SELECT estado FROM pagos WHERE id = ?').get(pagoId).estado, 'pendiente');
 });
 
-test('portal: enlace de un solo uso, sesión, datos del cliente y datos fiscales', async () => {
+test('portal: enlace que vale por tiempo, sesión, datos del cliente y datos fiscales', async () => {
   const env = entorno();
   const stripe = stripeFalso();
   await crearProyecto(env, stripe);
@@ -175,7 +175,15 @@ test('portal: enlace de un solo uso, sesión, datos del cliente y datos fiscales
   assert.equal(s1.status, 200);
   const { sesion } = await s1.json();
   const s2 = await manejar(req('/api/portal/sesion', { metodo: 'POST', body: { token } }), env, null, { stripe });
-  assert.equal(s2.status, 401, 'el enlace no se puede usar dos veces');
+  assert.equal(s2.status, 200, 'el enlace se puede abrir varias veces');
+  assert.equal(e.dias, 30);
+  const vence = JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString());
+  assert.equal(vence.exp - vence.iat, 30 * 86400, 'dura 30 días');
+  const viejo = await crearToken(env.SESSION_SECRET, 'acceso', { email: 'cliente@ejemplo.test', jti: 'viejo' }, -1);
+  assert.equal((await manejar(req('/api/portal/sesion', { metodo: 'POST', body: { token: viejo } }), env, null, { stripe })).status, 401, 'vencido no entra');
+  const anulado = await crearToken(env.SESSION_SECRET, 'acceso', { email: 'cliente@ejemplo.test', jti: 'anulado' }, 3600);
+  env.DB._db.prepare("INSERT INTO accesos_usados (jti) VALUES ('anulado')").run();
+  assert.equal((await manejar(req('/api/portal/sesion', { metodo: 'POST', body: { token: anulado } }), env, null, { stripe })).status, 401, 'anulado no entra');
 
   const yo = await (await manejar(req('/api/portal/yo', { token: sesion }), env, null, { stripe })).json();
   assert.equal(yo.proyectos.length, 1);
@@ -339,4 +347,19 @@ test('portal: un proyecto sin cobros muestra "No aplica", sin montos ni ligas', 
   assert.equal(p.total, 'No aplica');
   assert.deepEqual(p.pagos.map(x => [x.concepto, x.monto, x.estado, x.liga]), [['Pago y recibo', 'No aplica', 'No aplica', null]]);
   assert.ok(!JSON.stringify(yo).includes('$'));
+});
+
+test('portal: el brief se guarda desde el panel, conserva los renglones y lo ve el cliente', async () => {
+  const env = entorno();
+  const stripe = stripeFalso();
+  await crearProyecto(env, stripe);
+  const id = env.DB._db.prepare('SELECT id FROM proyectos').get().id;
+  const g = await manejar(req('/api/admin/proyectos/' + id, { metodo: 'POST', token: env.ADMIN_TOKEN, body: { brief: 'Resumen.\r\n## Sitio\r\n- Punto' } }), env, null, { stripe });
+  assert.equal(g.status, 200);
+  await manejar(req('/api/admin/proyectos/' + id, { metodo: 'POST', token: env.ADMIN_TOKEN, body: { avance: 100 } }), env, null, { stripe });
+  const e = await (await manejar(req('/api/admin/enlace-portal', { metodo: 'POST', token: env.ADMIN_TOKEN, body: { email: 'cliente@ejemplo.test' } }), env, null, { stripe })).json();
+  const { sesion } = await (await manejar(req('/api/portal/sesion', { metodo: 'POST', body: { token: e.enlace.split('#t=')[1] } }), env, null, { stripe })).json();
+  const yo = await (await manejar(req('/api/portal/yo', { token: sesion }), env, null, { stripe })).json();
+  assert.equal(yo.proyectos[0].brief, 'Resumen.\n## Sitio\n- Punto');
+  assert.equal(yo.proyectos[0].avance, 100);
 });

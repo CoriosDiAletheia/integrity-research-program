@@ -54,10 +54,10 @@ function boton(url, etiqueta) {
 export function correoAcceso(env, { nombre, enlace }) {
   const html = marco('Tu acceso al portal', `
     <p style="margin:0 0 12px">Hola ${escHtml(nombre)}:</p>
-    <p style="margin:0 0 12px">Este es tu enlace para entrar al portal de clientes de Integrity. Funciona una sola vez y caduca en 15 minutos.</p>
+    <p style="margin:0 0 12px">Este es tu enlace para entrar al portal de clientes de Integrity. Caduca en 15 minutos.</p>
     ${boton(enlace, 'Entrar al portal')}
     <p style="margin:0;color:#5b6058;font-size:13px">Si tú no lo pediste, ignora este correo: nadie puede entrar sin abrir este enlace.</p>`, env);
-  const texto = `Hola ${nombre}:\n\nEntra al portal de clientes de Integrity con este enlace (un solo uso, caduca en 15 minutos):\n${enlace}\n\nSi tú no lo pediste, ignora este correo.`;
+  const texto = `Hola ${nombre}:\n\nEntra al portal de clientes de Integrity con este enlace (caduca en 15 minutos):\n${enlace}\n\nSi tú no lo pediste, ignora este correo.`;
   return { asunto: 'Tu acceso al portal de Integrity', html, texto };
 }
 

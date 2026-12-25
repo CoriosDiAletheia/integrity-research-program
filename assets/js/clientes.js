@@ -183,6 +183,35 @@
     catch (_) { return null; }
   };
 
+  // "Grupo · Nombre" se muestra bajo el título del grupo; sin " · ", va en la lista de siempre.
+  function gruposDe(lista) {
+    const grupos = [];
+    for (const e of lista) {
+      const i = e.nombre.indexOf(' · ');
+      const nombre = i > 0 ? e.nombre.slice(0, i) : '';
+      let g = grupos.find(x => x.nombre === nombre);
+      if (!g) grupos.push(g = { nombre, lista: [] });
+      g.lista.push({ nombre: i > 0 ? e.nombre.slice(i + 3) : e.nombre, url: e.url });
+    }
+    return grupos;
+  }
+  function liDocumento(e) {
+    let href = null; try { const u = new URL(e.url); if (u.protocol === 'https:') href = u.href; } catch (_) { /* nada */ }
+    return el('li', {}, href ? el('a', { href, target: '_blank', rel: 'noopener noreferrer', text: e.nombre }) : el('span', { text: e.nombre }));
+  }
+  // Texto sencillo: "## " abre un apartado, "- " es un punto y lo demás es un párrafo.
+  function pintarBrief(txt) {
+    const intro = el('div', { class: 'brief__intro' }), apartados = el('div', { class: 'brief__apartados' });
+    let donde = intro, ul = null;
+    for (const l of String(txt).split('\n').map(x => x.trim())) {
+      if (!l) { ul = null; continue; }
+      if (l.startsWith('## ')) { donde = el('section', {}, el('h3', { class: 'docs__grupo', text: l.slice(3) })); apartados.append(donde); ul = null; }
+      else if (l.startsWith('- ')) { if (!ul) { ul = el('ul', { class: 'check-list' }); donde.append(ul); } ul.append(el('li', {}, el('span', { text: l.slice(2) }))); }
+      else { ul = null; donde.append(el('p', { text: l })); }
+    }
+    return [intro.childNodes.length ? intro : null, apartados.childNodes.length ? apartados : null].filter(Boolean);
+  }
+
   function tarjetaProyecto(p) {
     const avance = Math.max(0, Math.min(100, Number(p.avance) || 0));
     const barra = el('div', { class: 'barra', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(avance) }, el('span'));
@@ -204,11 +233,13 @@
       el('tbody', {}, filas)
     ]));
 
-    const entregables = p.entregables.length
-      ? el('ul', { class: 'check-list' }, p.entregables.map(e => {
-          let href = null; try { const u = new URL(e.url); if (u.protocol === 'https:') href = u.href; } catch (_) { /* nada */ }
-          return el('li', {}, href ? el('a', { href, target: '_blank', rel: 'noopener', text: e.nombre }) : el('span', { text: e.nombre }));
-        }))
+    const grupos = gruposDe(p.entregables);
+    const agrupado = grupos.some(g => g.nombre);
+    const entregables = grupos.length
+      ? el('div', { class: agrupado ? 'docs' : '' }, grupos.map(g => el('section', {}, [
+          g.nombre ? el('h3', { class: 'docs__grupo', text: g.nombre }) : null,
+          el('ul', { class: 'check-list' }, g.lista.map(liDocumento))
+        ])))
       : el('p', { class: 'muted', text: 'Aquí aparecerán tus entregables conforme estén listos.' });
 
     return el('article', { class: 'panel proy' }, [
@@ -224,13 +255,15 @@
         ]),
         barra
       ]),
+      p.brief ? el('section', { class: 'brief' }, [el('p', { class: 'etiqueta', text: 'Brief' }), ...pintarBrief(p.brief)]) : null,
+      agrupado ? el('section', { class: 'proy__docs' }, [el('p', { class: 'etiqueta', text: 'Documentos' }), entregables]) : null,
       el('div', { class: 'proy__cols' }, [
         el('dl', { class: 'kv' }, [
           el('dt', { text: 'Total' }), el('dd', { text: p.total }),
           el('dt', { text: 'Actualizado' }), el('dd', { text: fecha(p.actualizado) || '—' }),
           el('dt', { text: 'Publicación' }), el('dd', { text: PUBLICACION[p.publicacion] || PUBLICACION.pendiente })
         ]),
-        el('div', {}, [el('p', { class: 'etiqueta', text: 'Entregables' }), entregables])
+        agrupado ? null : el('div', {}, [el('p', { class: 'etiqueta', text: 'Entregables' }), entregables])
       ]),
       el('div', {}, [el('p', { class: 'etiqueta', text: 'Pagos' }), tabla])
     ]);

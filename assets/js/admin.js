@@ -165,6 +165,7 @@
     const form = el('form', { class: 'form stack' }, [
       v2 && el('div', { class: 'field' }, [el('label', { text: 'Título' }), el('input', { name: 'titulo', value: p.titulo || '', maxlength: '160' })]),
       v2 && el('div', { class: 'field' }, [el('label', { text: 'Descripción (la ve el cliente)' }), el('textarea', { name: 'descripcion', rows: '2', maxlength: '2000' }, p.descripcion || '')]),
+      v2 && el('div', { class: 'field' }, [el('label', { text: 'Brief (lo ve el cliente; "## " abre un apartado y "- " un punto)' }), el('textarea', { name: 'brief', rows: '5', maxlength: '6000' }, p.brief || '')]),
       el('div', { class: 'form-row' }, [
         el('div', { class: 'field' }, [el('label', { text: 'Estado' }), sel('estado', ESTADOS.map(e => [e, ESTADO_TXT[e][0]]), p.estado)]),
         el('div', { class: 'field' }, [el('label', { text: 'Publicación' }), sel('publicacion', Object.entries(PUB), p.publicacion)])
@@ -174,7 +175,7 @@
         el('div', { class: 'field' }, [el('label', { text: 'Avance %' }), el('input', { name: 'avance', type: 'number', min: '0', max: '100', value: String(p.avance || 0) })])
       ]),
       el('div', { class: 'field' }, [
-        el('label', { text: 'Entregables (una línea: nombre | https://liga)' }),
+        el('label', { text: 'Entregables (una línea: grupo · nombre | https://liga)' }),
         el('textarea', { name: 'entregables', rows: '3' }, entregables.map(e => e.nombre + ' | ' + e.url).join('\n'))
       ]),
       v2 && el('label', { class: 'check-row' }, [casillaPrueba, el('span', { text: 'Proyecto de prueba (no cuenta en métricas y se puede borrar)' })]),
@@ -188,7 +189,7 @@
       });
       if (fd.get('estado') === 'cancelado' && p.estado !== 'cancelado' && !confirm('¿Cancelar ' + p.codigo + '? Las ligas sin pagar dejan de funcionar. Lo ya cobrado no se toca.')) return;
       const datos = { estado: fd.get('estado'), publicacion: fd.get('publicacion'), etapa: fd.get('etapa'), avance: fd.get('avance'), entregables: lista };
-      if (v2) Object.assign(datos, { titulo: fd.get('titulo'), descripcion: fd.get('descripcion'), es_prueba: casillaPrueba.checked });
+      if (v2) Object.assign(datos, { titulo: fd.get('titulo'), descripcion: fd.get('descripcion'), brief: fd.get('brief'), es_prueba: casillaPrueba.checked });
       try {
         await api('/api/admin/proyectos/' + p.id, { metodo: 'POST', datos });
         cargarProyectos();
@@ -308,7 +309,7 @@
     try {
       const r = await api('/api/admin/enlace-portal', { metodo: 'POST', datos: { email } });
       const box = $('[data-enlace]', raiz);
-      box.replaceChildren(filaLiga('Portal', r.enlace), el('p', { class: 'note', text: 'Sirve una vez y caduca en 72 horas. Mándalo solo al cliente.' }));
+      box.replaceChildren(filaLiga('Portal', r.enlace), el('p', { class: 'note', text: 'Dura ' + (r.dias || 30) + ' días y se puede abrir varias veces. Quien lo tenga puede entrar: mándalo solo al cliente.' }));
       mostrar(box);
     } catch (e) { error(e.message); }
   });

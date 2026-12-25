@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS proyectos (
   servicio TEXT NOT NULL,               -- mira | ibe | prototipado | datos | web | campo | consultoria
   titulo TEXT NOT NULL,
   descripcion TEXT,
+  brief TEXT,                           -- resumen que ve el cliente; "## " abre un apartado y "- " un punto
   total_centavos INTEGER NOT NULL CHECK (total_centavos > 0),
   moneda TEXT NOT NULL DEFAULT 'mxn',
   estado TEXT NOT NULL DEFAULT 'cotizado', -- cotizado | activo | en_revision | entregado | cerrado | cancelado
@@ -61,7 +62,7 @@ CREATE TABLE IF NOT EXISTS datos_fiscales (
   actualizado TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- Enlaces de acceso de un solo uso (solo se guarda el identificador, no el enlace).
+-- Enlaces de acceso que ya no sirven (solo se guarda el identificador, no el enlace).
 CREATE TABLE IF NOT EXISTS accesos_usados (
   jti TEXT PRIMARY KEY,
   usado TEXT NOT NULL DEFAULT (datetime('now'))

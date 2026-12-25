@@ -1,5 +1,5 @@
 // Tokens firmados con HMAC-SHA256 (formato propio, compacto, sin dependencias).
-// Se usan para: enlace de acceso de un solo uso (15 min) y sesión del portal (7 días).
+// Se usan para: enlace de acceso (30 días; 15 min si se pide por correo) y sesión del portal (7 días).
 // Cuerpo = base64url(JSON) · firma = base64url(HMAC(secreto, cuerpo)).
 
 import { b64url, desdeB64url, igualesSeguro } from './util.js';
