@@ -429,7 +429,7 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
       }
     },
     {
-      slug: 'boceto-al-prototipo',
+      slug: 'boceto-al-prototipo', page: 'del-boceto-al-prototipo.html',
       date: '2026-12-22', minutes: 3,
       cat: { es: 'Diseño y prototipado', en: 'Design & prototyping' },
       img: 'nasa-despegue',
@@ -483,7 +483,7 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
       }
     },
     {
-      slug: 'microensayo',
+      slug: 'microensayo', page: 'que-es-un-microensayo-y-cuando-conviene.html',
       date: '2026-12-18', minutes: 4,
       cat: { es: 'Microensayos MIRA', en: 'MIRA micro-studies' },
       img: 'nasa-airglow2',
@@ -533,7 +533,7 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
       }
     },
     {
-      slug: 'datos-con-respuestas',
+      slug: 'datos-con-respuestas', page: 'tus-datos-ya-tienen-respuestas.html',
       date: '2026-12-15', minutes: 3,
       cat: { es: 'Análisis de datos', en: 'Data analysis' },
       img: 'nasa-himalaya',
@@ -567,7 +567,7 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
       }
     },
     {
-      slug: 'sitio-propio',
+      slug: 'sitio-propio', page: 'tu-negocio-necesita-un-lugar-propio-en-internet.html',
       date: '2026-12-11', minutes: 3,
       cat: { es: 'Desarrollo web', en: 'Web development' },
       img: 'nasa-luces',
@@ -609,7 +609,7 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
       }
     },
     {
-      slug: 'comparte',
+      slug: 'comparte', page: 'comparte-tu-investigacion.html',
       date: '2024-12-12', minutes: 2,
       cat: { es: 'Conocimiento compartido', en: 'Shared knowledge' },
       img: 'pexels-11730899',
@@ -643,7 +643,7 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
       }
     },
     {
-      slug: 'vision',
+      slug: 'vision', page: 'nuestra-vision-sobre-el-futuro.html',
       date: '2024-12-10', minutes: 2,
       cat: { es: 'Sobre nosotros', en: 'About us' },
       img: 'pexels-27489977',
@@ -675,7 +675,7 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
       }
     },
     {
-      slug: 'metodologia',
+      slug: 'metodologia', page: 'nuestra-metodologia.html',
       date: '2024-12-08', minutes: 1,
       cat: { es: 'Sobre nosotros', en: 'About us' },
       img: 'pexels-5583253',
@@ -717,7 +717,7 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
       }
     },
     {
-      slug: 'origenes',
+      slug: 'origenes', page: 'conoce-nuestros-origenes.html',
       date: '2024-12-06', minutes: 3,
       cat: { es: 'Sobre nosotros', en: 'About us' },
       img: 'pexels-17841907',

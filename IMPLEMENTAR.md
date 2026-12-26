@@ -199,3 +199,8 @@ Todo sale de `assets/js/posts.js`:
 1. **Estudio terminado:** agrega una entrada a `INVESTIGACIONES` y cambia la fecha de `CORTE`. `investigaciones.html` y las cifras se actualizan solas.
 2. **Confidencial:** solo área, tipo de método y año. Nunca cliente, lugar, clave ni resultados.
 3. **Resumen del año:** copia la entrada `anio-2026` de `POSTS` como `anio-2027` y la página `integrity-en-2026.html` como `integrity-en-2027.html` (cambia título, descripción, dirección, imagen y `data-post`). Agrega la página a `sitemap.xml`.
+
+## Artículo nuevo en la bitácora
+1. Agrega la entrada al principio de `POSTS`, en `assets/js/posts.js`, con `page: 'nombre-del-articulo.html'`.
+2. Copia la página de otro artículo con ese nombre y cambia título, descripción, dirección, imagen (`assets/img/og/`) y `data-post`.
+3. Agrega la página a `sitemap.xml`. `articulo.html` solo existe para que los enlaces viejos lleguen a la página nueva: no se borra.
