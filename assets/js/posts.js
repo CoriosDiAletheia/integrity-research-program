@@ -104,7 +104,149 @@ ${rows.map(r => `<div class="iv__row${r.hl ? ' is-key' : ''}"><span class="iv__l
     ].filter(Boolean).map(([a, b]) => `<p><b>${a}</b><span>${b}</span></p>`).join('');
   }
 
+  /* ---------- Terreno: mapa por capas, corte del valle, temporadas del río y lluvia ----------
+     Desembocadura del río Armería, Colima. Relieve Copernicus GLO-30; Sentinel-2 L2A 2018–2026; JRC Global Surface Water 1984–2021; NASA POWER 2001–2025. */
+  const TER = INV + 'terreno/';
+  const CAPAS = [
+    ['foto', 'Foto', 'Photo', 'Sentinel-2, 21 de enero de 2026. Cada píxel mide 10 metros.', 'Sentinel-2, January 21, 2026. Each pixel is 10 meters wide.', []],
+    ['relieve', 'Relieve', 'Terrain', 'Altura sobre el mar, exagerada para que se note. Las líneas marcan cada 5 metros.', 'Height above sea level, exaggerated so it shows. Lines mark every 5 meters.', [['#1f4b35', '0 m', '0 m'], ['#a9bd8b', '15 m', '15 m'], ['#c9a36b', '30 m', '30 m']]],
+    ['agua', 'Agua', 'Water', 'Dónde vio agua el satélite Landsat entre 1984 y 2021, y qué tan seguido.', 'Where the Landsat satellites saw water between 1984 and 2021, and how often.', [['#a9cfe0', 'Rara vez', 'Rarely'], ['#0f5a86', 'Seguido', 'Often']]],
+    ['vegetacion', 'Verdor', 'Greenness', 'Once meses de 2026 (en septiembre las nubes no dejaron ver).', 'Eleven months of 2026 (clouds blocked the view in September).', [['#1f6b45', 'Verde todos los meses', 'Green every month'], ['#e3b45c', 'Verde a veces', 'Green at times'], ['#cdbf9f', 'Sin verdor claro', 'No clear greenness']]]
+  ];
+  const mapaCapas = (l) => { const e = l === 'en'; return `<figure class="fig capas"><fieldset><legend>${e ? 'Choose what to see' : 'Elige qué ver'}</legend>${CAPAS.map((c, i) => `<input type="radio" name="capa-${l}" id="capa-${l}-${c[0]}" class="capas__r capas__r--${i}"${i === 1 ? ' checked' : ''}><label for="capa-${l}-${c[0]}">${c[e ? 2 : 1]}</label>`).join('')}
+<div class="capas__marco">${CAPAS.map((c, i) => `<img class="capas__img capas__img--${i}" src="${TER}${c[0]}.webp" width="1200" height="1190" loading="lazy" decoding="async" alt="${e ? c[2] + ' of the Armería river mouth. ' + c[4] : c[1] + ' de la desembocadura del río Armería. ' + c[3]}">`).join('')}
+<span class="capas__lugar" style="left:67%;top:21%">${e ? 'Armería River' : 'Río Armería'}</span><span class="capas__lugar" style="left:45%;top:68%">Boca de Pascuales</span><span class="capas__lugar capas__lugar--mar" style="left:12%;top:82%">${e ? 'Pacific Ocean' : 'Océano Pacífico'}</span><span class="capas__escala" aria-hidden="true">1 km</span></div>
+${CAPAS.map((c, i) => `<div class="capas__txt capas__txt--${i}">${c[5].length ? `<p class="fig__key">${c[5].map(k => `<span><i class="k-cuadro" style="background:${k[0]}"></i>${k[e ? 2 : 1]}</span>`).join('')}</p>` : ''}<p>${c[e ? 4 : 3]}</p></div>`).join('')}</fieldset></figure>`; };
+
+  // Altura cada 50 m sobre una línea de oeste a este que cruza el río (5.7 km), en metros sobre el mar
+  const CORTE_VALLE = [8.8, 8.7, 8.2, 7.9, 8.9, 10.9, 13.0, 15.7, 15.1, 12.0, 11.2, 11.7, 12.8, 12.4, 11.7, 11.5, 11.3, 10.6, 10.0, 10.1, 10.7, 12.1, 14.1, 11.9, 8.7, 7.8, 7.8, 8.0, 8.4, 9.0, 9.6, 11.0, 10.1, 9.2, 9.9, 9.2, 10.6, 12.9, 12.2, 11.5, 11.4, 10.8, 12.2, 11.3, 10.3, 8.6, 6.6, 6.7, 7.3, 8.0, 8.1, 6.8, 6.1, 8.1, 10.7, 10.3, 10.2, 10.1, 10.2, 10.5, 9.9, 11.4, 10.9, 9.9, 9.5, 10.6, 10.9, 10.5, 9.9, 10.4, 10.0, 11.2, 16.7, 18.7, 20.0, 19.9, 19.8, 19.9, 19.6, 20.0, 20.3, 20.6, 20.8, 21.2, 20.8, 20.9, 20.6, 21.1, 20.9, 20.3, 20.3, 21.3, 21.6, 20.7, 20.7, 21.7, 22.0, 21.7, 23.4, 22.8, 23.2, 23.0, 23.0, 22.4, 22.8, 23.1, 23.3, 24.5, 24.8, 25.1, 24.6, 24.1, 24.2, 25.1];
+  const corteValle = (l) => { const e = l === 'en', n = CORTE_VALLE.length - 1, pts = CORTE_VALLE.map((h, i) => `${(i / n * 100).toFixed(2)},${(100 - h / 30 * 100).toFixed(2)}`).join(' ');
+    return `<div class="corte" role="img" aria-label="${e ? 'Profile from west to east: the river lies at about 7 meters; one kilometer to the east the land climbs from 10 to 20 meters in a single step' : 'Corte de oeste a este: el río queda a unos 7 metros; un kilómetro al este el terreno sube de 10 a 20 metros en un solo escalón'}">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${pts} 100,100"/><polyline points="${pts}"/></svg>
+${[10, 20, 30].map(v => `<i class="corte__y" style="bottom:${v / 30 * 100}%">${v} m</i>`).join('')}
+<b class="corte__n" style="left:42.5%;bottom:47%">${e ? 'River' : 'Río'}</b><b class="corte__n" style="left:62.5%;bottom:76%">${e ? 'Step' : 'Escalón'}</b></div>
+<p class="corte__x"><span>${e ? 'West' : 'Oeste'}</span><span>5.7 km</span><span>${e ? 'East' : 'Este'}</span></p>`; };
+
+  const RIO_HA = [[2018, 16.7], [2019, 9.3], [2020, 7.7], [2021, 16.4], [2022, 30.1], [2023, 16.6], [2024, 17.7], [2025, 6.1], [2026, 5.8]];
+  const rioAnios = (l) => `<ol class="rios">${RIO_HA.map(([a, h]) => `<li><img src="${TER}rio-${a}.webp" width="600" height="700" loading="lazy" decoding="async" alt="${l === 'en' ? `Visible water in the ${a} dry season` : `Agua visible en la temporada seca de ${a}`}"><span><b>${a}</b> ${h} ha</span></li>`).join('')}</ol>`;
+
+  const LLUVIA = [10, 16, 8, 1, 15, 130, 176, 194, 213, 111, 25, 7]; // mm al mes, promedio 2001–2025
+  const MES = { es: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
+  const lluviaMes = (l) => `<ol class="lluvia">${LLUVIA.map((v, i) => `<li><b>${v}</b><i style="height:${Math.round(v / 213 * 190)}px"></i><span>${MES[l][i]}</span></li>`).join('')}</ol>`;
+
   const POSTS = [
+    {
+      slug: 'terreno-sin-pisarlo', page: 'que-se-puede-saber-de-un-terreno-sin-pisarlo.html', // página propia
+      date: '2026-12-25', minutes: 5,
+      cat: { es: 'Métodos', en: 'Methods' },
+      img: 'irp-terreno',
+      alt: { es: 'La costa de Colima junto al río Armería: a la izquierda, la imagen de satélite; a la derecha, el relieve en colores', en: 'The Colima coast by the Armería River: satellite image on the left, colored terrain on the right' },
+      title: { es: 'Qué se puede saber de un terreno sin pisarlo', en: 'What you can learn about land without setting foot on it' },
+      excerpt: {
+        es: 'Relieve, agua, vegetación y lluvia de un pedazo de Colima, vistos solo con datos públicos. Y lo que solo se sabe yendo.',
+        en: 'Terrain, water, vegetation and rainfall for a piece of Colima, seen only through public data. And what you can only learn by going.'
+      },
+      body: {
+        es: () => `
+<div class="keyfacts">
+<p><b>69 km²</b><span>de tierra revisados desde una computadora</span></p>
+<p><b>42 años</b><span>de imágenes públicas consultadas, de 1984 a 2026</span></p>
+<p><b>0 visitas</b><span>y por eso hay preguntas que quedan abiertas</span></p>
+</div>
+<p>Antes de comprar, sembrar o construir conviene caminar el terreno. Pero mucho se puede averiguar antes, gratis y desde lejos. Para mostrarlo elegimos un lugar que cualquiera puede ubicar en el mapa: la desembocadura del río Armería, en la costa de Colima. Es un ejemplo hecho para este artículo, no el estudio de un cliente.</p>
+${mapaCapas('es')}
+<h2>1. Qué tan alto y plano es</h2>
+<p>Un modelo de relieve gratuito cubre casi todo el planeta. Aquí muestra una planicie baja: 44 % de la tierra está a menos de 10 metros sobre el mar, y lo más alto no llega a 40.</p>
+<p>También enseña algo que en la foto casi no se nota. Al este del río hay un escalón: el terreno sube unos 10 metros en cerca de 200 metros de distancia.</p>
+<figure class="fig fig--chart"><p class="fig__title">Un corte del valle, de oeste a este</p><p class="fig__sub">Metros sobre el nivel del mar. La altura está muy exagerada respecto al ancho.</p>
+${corteValle('es')}
+<figcaption>El modelo mide lo primero que encuentra desde arriba, así que los bultos pequeños pueden ser árboles. Puede fallar varios metros, y sus datos son de 2011 a 2015.</figcaption></figure>
+<p><strong>Para qué sirve:</strong> saber qué partes son bajas, hacia dónde escurre el agua y dónde conviene medir con más detalle.</p>
+<h2>2. Por dónde anda el agua</h2>
+<p>El río no ocupa siempre el mismo lugar. Comparamos nueve temporadas secas, de 2018 a 2026, en los últimos kilómetros antes del mar. El agua visible fue de 6 a 30 hectáreas según el año, y ningún punto tuvo agua en las nueve.</p>
+<figure class="fig fig--chart"><p class="fig__title">El mismo tramo, nueve temporadas secas</p><p class="fig__sub">Agua visible entre febrero y abril, en hectáreas.</p>
+<p class="fig__key"><span><i class="k-cuadro" style="background:#0f5a86"></i>Agua ese año</span><span><i class="k-cuadro" style="background:#cfdde0"></i>Agua en otro de los nueve años</span></p>
+${rioAnios('es')}
+<figcaption>Cada mapa junta cuatro fechas. Donde el cauce es más angosto que un píxel, el satélite puede no verlo aunque lleve agua.</figcaption></figure>
+<p><strong>Para qué sirve:</strong> ver qué franja ha usado el río antes de poner algo junto a la orilla. No es un mapa de inundación: las crecidas suelen venir con nubes, y casi no quedan en estas imágenes.</p>
+<h2>3. Qué está verde y cuándo</h2>
+<p>Las plantas sanas reflejan mucha luz infrarroja, y el satélite la mide. Revisamos once meses de 2026: 61 % de la tierra se mantuvo verde en todos, incluso en plena temporada seca. Otro 36 % estuvo verde solo una parte del año.</p>
+<p><strong>Para qué sirve:</strong> distinguir terrenos con riego o árboles de los que dependen de la lluvia, y encontrar manchas débiles dentro de una huerta. No dice qué cultivo es ni por qué está débil.</p>
+<h2>4. Cuándo llueve</h2>
+<p>En un año promedio caen unos 900 mm, y 91 % llega entre junio y octubre. El resto del año, una huerta vive del riego.</p>
+<figure class="fig fig--chart"><p class="fig__title">Lluvia promedio por mes</p><p class="fig__sub">Milímetros, de 2001 a 2025.</p>
+${lluviaMes('es')}
+<figcaption>Estimación de la NASA para una zona de unos 50 km de lado. Sirve para conocer el ritmo del año, no la lluvia exacta de una parcela.</figcaption></figure>
+<h2>Lo que solo se sabe yendo</h2>
+<ul>
+<li><span><strong>Cómo es el suelo:</strong> textura, sales, nutrientes y profundidad.</span></li>
+<li><span><strong>Si aguanta una construcción:</strong> requiere un estudio de mecánica de suelos.</span></li>
+<li><span><strong>Agua subterránea:</strong> si hay, a qué profundidad y de qué calidad.</span></li>
+<li><span><strong>Los linderos:</strong> los dan las escrituras y un levantamiento, no una foto satelital.</span></li>
+<li><span><strong>Alturas exactas:</strong> para nivelar o drenar hace falta topografía.</span></li>
+<li><span><strong>Lo que sabe la gente:</strong> hasta dónde llegó el agua en la última crecida.</span></li>
+</ul>
+<blockquote>Lo remoto no reemplaza la visita: dice a dónde ir primero.</blockquote>
+<h2>De dónde salen los datos</h2>
+<ul>
+<li><span><a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM" target="_blank" rel="noopener">Copernicus DEM GLO-30</a>, relieve con celdas de 30 metros.</span></li>
+<li><span><a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/" target="_blank" rel="noopener">Sentinel-2</a>, imágenes de 2018 a 2026. Contiene datos modificados de Copernicus Sentinel.</span></li>
+<li><span><a href="https://global-surface-water.appspot.com/" target="_blank" rel="noopener">Global Surface Water</a>, agua superficial de 1984 a 2021. Fuente: EC JRC/Google.</span></li>
+<li><span><a href="https://power.larc.nasa.gov/" target="_blank" rel="noopener">NASA POWER</a>, lluvia mensual de 2001 a 2025.</span></li>
+</ul>
+<p>El agua se detectó con el índice MNDWI mayor que cero, y el verdor con un NDVI de 0.4 o más. Son umbrales comunes, no verificados en este sitio.</p>
+<p>¿Tienes un terreno y no sabes por dónde empezar? <a href="contacto.html">Cuéntanos qué quieres hacer con él</a>.</p>`,
+        en: () => `
+<div class="keyfacts">
+<p><b>69 km²</b><span>of land reviewed from a computer</span></p>
+<p><b>42 years</b><span>of public imagery consulted, 1984 to 2026</span></p>
+<p><b>0 visits</b><span>which is why some questions stay open</span></p>
+</div>
+<p>Before you buy, plant or build, it pays to walk the land. But a lot can be learned beforehand, for free and from afar. To show how, we picked a place anyone can find on a map: the mouth of the Armería River, on the coast of Colima, Mexico. It is an example made for this article, not a client's study.</p>
+${mapaCapas('en')}
+<h2>1. How high and flat it is</h2>
+<p>A free terrain model covers almost the whole planet. Here it shows a low plain: 44% of the land is less than 10 meters above the sea, and the highest point is under 40.</p>
+<p>It also reveals something the photo barely shows. East of the river there is a step: the land climbs about 10 meters over some 200 meters of distance.</p>
+<figure class="fig fig--chart"><p class="fig__title">A slice through the valley, west to east</p><p class="fig__sub">Meters above sea level. Height is greatly exaggerated relative to width.</p>
+${corteValle('en')}
+<figcaption>The model measures the first thing it meets from above, so small bumps may be trees. It can be off by several meters, and its data dates from 2011 to 2015.</figcaption></figure>
+<p><strong>What it is good for:</strong> knowing which parts are low, which way water drains and where to measure in more detail.</p>
+<h2>2. Where the water goes</h2>
+<p>The river does not always sit in the same place. We compared nine dry seasons, 2018 to 2026, over the last few kilometers before the sea. Visible water ranged from 6 to 30 hectares depending on the year, and no single point had water in all nine.</p>
+<figure class="fig fig--chart"><p class="fig__title">The same stretch, nine dry seasons</p><p class="fig__sub">Visible water between February and April, in hectares.</p>
+<p class="fig__key"><span><i class="k-cuadro" style="background:#0f5a86"></i>Water that year</span><span><i class="k-cuadro" style="background:#cfdde0"></i>Water in another of the nine years</span></p>
+${rioAnios('en')}
+<figcaption>Each map combines four dates. Where the channel is narrower than a pixel, the satellite may miss it even if it carries water.</figcaption></figure>
+<p><strong>What it is good for:</strong> seeing which strip the river has used before putting anything near the bank. It is not a flood map: floods usually come with clouds and barely appear in these images.</p>
+<h2>3. What is green, and when</h2>
+<p>Healthy plants reflect a lot of infrared light, and the satellite measures it. We reviewed eleven months of 2026: 61% of the land stayed green in all of them, even at the height of the dry season. Another 36% was green for only part of the year.</p>
+<p><strong>What it is good for:</strong> telling irrigated or tree-covered land from land that depends on rain, and finding weak patches inside an orchard. It does not say which crop it is or why it is weak.</p>
+<h2>4. When it rains</h2>
+<p>An average year brings about 900 mm, and 91% of it falls between June and October. The rest of the year, an orchard lives on irrigation.</p>
+<figure class="fig fig--chart"><p class="fig__title">Average rainfall by month</p><p class="fig__sub">Millimeters, 2001 to 2025.</p>
+${lluviaMes('en')}
+<figcaption>NASA estimate for an area about 50 km across. It shows the rhythm of the year, not the exact rainfall on one plot.</figcaption></figure>
+<h2>What you only learn by going</h2>
+<ul>
+<li><span><strong>What the soil is like:</strong> texture, salts, nutrients and depth.</span></li>
+<li><span><strong>Whether it can hold a building:</strong> that takes a geotechnical study.</span></li>
+<li><span><strong>Groundwater:</strong> whether there is any, how deep and how good.</span></li>
+<li><span><strong>Boundaries:</strong> they come from deeds and a survey, not from a satellite photo.</span></li>
+<li><span><strong>Exact heights:</strong> leveling or draining needs a topographic survey.</span></li>
+<li><span><strong>What people know:</strong> how far the water came in the last flood.</span></li>
+</ul>
+<blockquote>Remote work does not replace the visit: it tells you where to go first.</blockquote>
+<h2>Where the data comes from</h2>
+<ul>
+<li><span><a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM" target="_blank" rel="noopener">Copernicus DEM GLO-30</a>, terrain in 30-meter cells.</span></li>
+<li><span><a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/" target="_blank" rel="noopener">Sentinel-2</a>, images from 2018 to 2026. Contains modified Copernicus Sentinel data.</span></li>
+<li><span><a href="https://global-surface-water.appspot.com/" target="_blank" rel="noopener">Global Surface Water</a>, surface water from 1984 to 2021. Source: EC JRC/Google.</span></li>
+<li><span><a href="https://power.larc.nasa.gov/" target="_blank" rel="noopener">NASA POWER</a>, monthly rainfall from 2001 to 2025.</span></li>
+</ul>
+<p>Water was detected with an MNDWI index above zero, and greenness with an NDVI of 0.4 or more. These are common thresholds, not verified at this site.</p>
+<p>Do you have a piece of land and don't know where to start? <a href="contacto.html">Tell us what you want to do with it</a>.</p>`
+      }
+    },
     {
       slug: 'anio-2026', page: 'integrity-en-2026.html', // página propia
       date: '2026-12-25', minutes: 3,
