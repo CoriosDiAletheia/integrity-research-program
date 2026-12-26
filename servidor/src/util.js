@@ -72,7 +72,8 @@ export function error(estado, mensaje, extra = {}) {
 }
 
 export class ErrorHttp extends Error {
-  constructor(estado, mensaje) { super(mensaje); this.estado = estado; }
+  /** `datos` viaja junto al mensaje para que el panel sepa qué preguntar (p. ej. { codigo: 'cliente_distinto' }). */
+  constructor(estado, mensaje, datos = null) { super(mensaje); this.estado = estado; this.datos = datos; }
 }
 
 /** Lee JSON con límite de tamaño (evita cuerpos gigantes). */

@@ -50,7 +50,7 @@
     }
     let c = {}; try { c = await r.json(); } catch (_) { /* vacío */ }
     if (r.status === 401) { salir(); throw new Error('Tu sesión terminó. Vuelve a entrar.'); }
-    if (!r.ok) throw new Error(c.error || 'Error ' + r.status);
+    if (!r.ok) throw Object.assign(new Error(c.error || 'Error ' + r.status), { datos: c });
     return c;
   }
 
@@ -69,7 +69,7 @@
   };
 
   function salir() {
-    token = ''; v2 = null;
+    token = ''; v2 = null; v3 = false; clientes = null;
     try { sessionStorage.removeItem(CLAVE); } catch (_) { /* nada */ }
     mostrar($('[data-zona]', raiz), false);
     mostrar($('[data-salir]', raiz), false);
@@ -82,7 +82,7 @@
     mostrar($('[data-salir]', raiz));
     mostrar($('[data-aviso-llave]', raiz), conLlaveInicial);
     mostrar($('[data-ayuda-clave]', raiz), false);
-    tab('nuevo');
+    tab('nuevo'); traerClientes();
   }
 
   function guardarSesion(s) {
@@ -103,10 +103,11 @@
 
   /* El servidor nuevo trae gestión de datos e historial. Con el servidor anterior esas partes se
      esconden y se avisa que hay que actualizarlo; todo lo demás funciona igual. */
-  let v2 = null;
+  let v2 = null, v3 = false; // v3: clientes que repiten (enlace por proyecto, anular accesos, mover proyectos)
+  const leerVersion = (s) => { v2 = (s.version_api || 0) >= 2; v3 = (s.version_api || 0) >= 3; };
   async function capacidades() {
     if (v2 !== null) return v2;
-    try { const s = await api('/api/admin/estado'); v2 = (s.version_api || 0) >= 2; }
+    try { leerVersion(await api('/api/admin/estado')); }
     catch (e) { if (e.message === 'Ruta no encontrada.') v2 = false; else return false; }
     return v2;
   }
@@ -120,29 +121,69 @@
     });
   }
 
-  $('[data-form-nuevo]', raiz).addEventListener('submit', async (ev) => {
+  /* Clientes que repiten: la lista se usa para sugerir correos y avisar a qué cuenta entra el proyecto. */
+  let clientes = null;
+  async function traerClientes(otraVez = false) {
+    if (clientes && !otraVez) return clientes;
+    if (!await capacidades()) return [];
+    try { clientes = (await api('/api/admin/clientes')).clientes; } catch (_) { return clientes || []; }
+    $('#lista-clientes').replaceChildren(...clientes.map(c => el('option', { value: c.email, text: c.nombre + (c.organizacion ? ' · ' + c.organizacion : '') })));
+    return clientes;
+  }
+  const cuantos = (n) => n + (n === 1 ? ' proyecto' : ' proyectos');
+  const fNuevo = $('[data-form-nuevo]', raiz), avisoCliente = $('[data-cliente-conocido]', raiz);
+  async function reconocerCliente() {
+    const email = fNuevo.elements.email.value.trim().toLowerCase();
+    mostrar(avisoCliente, false);
+    if (!email) return;
+    const c = (await traerClientes()).find(x => x.email.toLowerCase() === email);
+    if (!c || fNuevo.elements.email.value.trim().toLowerCase() !== email) return;
+    for (const n of ['nombre', 'organizacion', 'telefono']) if (!fNuevo.elements[n].value.trim() && c[n]) fNuevo.elements[n].value = c[n];
+    avisoCliente.textContent = 'Cliente frecuente: ' + c.nombre + ', con ' + cuantos(c.proyectos) + '. El nuevo se suma a su misma cuenta y será el primero que vea en su portal.';
+    mostrar(avisoCliente);
+  }
+  fNuevo.elements.email.addEventListener('change', reconocerCliente);
+
+  fNuevo.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     error('');
     const f = ev.currentTarget, v = (n) => f.elements[n].value.trim();
-    const b = f.querySelector('button[type=submit]'); b.setAttribute('aria-busy', 'true');
+    const b = f.querySelector('button[type=submit]');
+    if (b.getAttribute('aria-busy') === 'true') return; // doble Enter
+    const plan = leerPlan(f.elements.plan.value), suma = plan.reduce((a, x) => a + x.porcentaje, 0);
+    if (plan.some(x => !(x.porcentaje > 0)) || Math.abs(suma - 100) > 0.01) { error('Revisa el plan de pagos: una línea por pago (concepto | %) y que sumen 100.'); return; }
+    b.setAttribute('aria-busy', 'true');
     const prueba = f.elements.es_prueba.checked;
     if (prueba && !await capacidades()) { b.removeAttribute('aria-busy'); error(AVISO_VIEJO); return; }
     try {
-      const r = await api('/api/admin/proyectos', { metodo: 'POST', datos: {
+      const datos = {
         cliente: { email: v('email'), nombre: v('nombre'), organizacion: v('organizacion'), telefono: v('telefono') },
         servicio: v('servicio'), titulo: v('titulo'), descripcion: v('descripcion'), total: v('total'),
-        pagos: leerPlan(f.elements.plan.value), publicacion: v('publicacion'), es_prueba: prueba
-      } });
-      const nombre = v('nombre').split(' ')[0];
+        pagos: plan, publicacion: v('publicacion'), es_prueba: prueba
+      };
+      let r;
+      while (!r) {
+        try { r = await api('/api/admin/proyectos', { metodo: 'POST', datos }); }
+        catch (e) { // el servidor pregunta antes de meter el proyecto a la cuenta de otro o de repetirlo
+          const que = e.datos?.codigo;
+          if (que === 'cliente_distinto' && !datos.confirmar_cliente && confirm(e.message + '\n\n¿Es la misma cuenta y quieres agregarlo ahí?')) datos.confirmar_cliente = true;
+          else if (que === 'posible_duplicado' && !datos.confirmar_duplicado && confirm(e.message + '\n\n¿Crear otro igual de todos modos?')) datos.confirmar_duplicado = true;
+          else throw e;
+        }
+      }
+      const email = v('email'), telefono = v('telefono') || (clientes || []).find(c => c.email.toLowerCase() === email.toLowerCase())?.telefono || '';
+      const nombre = (r.cliente?.nombre || v('nombre')).split(' ')[0];
       const res = $('[data-resultado]', raiz);
       res.replaceChildren(
-        el('p', { class: 'aviso', text: 'Proyecto ' + r.proyecto.codigo + (prueba ? ' de prueba' : '') + ' creado. Manda la liga del primer pago al cliente.' }),
-        ...r.pagos.map(p => filaLiga(p.concepto + ' (' + p.monto + ')', p.liga, v('telefono'),
-          'Hola ' + nombre + ', te comparto la liga para el ' + p.concepto.toLowerCase() + ' de tu proyecto con Integrity (' + r.proyecto.codigo + '). Puedes pagar con tarjeta o en OXXO:'))
+        el('p', { class: 'aviso', text: 'Proyecto ' + r.proyecto.codigo + (prueba ? ' de prueba' : '') + ' creado' + (r.cliente?.recurrente ? ' en la cuenta de ' + r.cliente.nombre : '') + '. Manda la liga del primer pago al cliente.' }),
+        ...r.pagos.map(p => filaLiga(p.concepto + ' (' + p.monto + ')', p.liga, telefono,
+          'Hola ' + nombre + ', te comparto la liga para el ' + p.concepto.toLowerCase() + ' de tu proyecto con Integrity (' + r.proyecto.codigo + '). Puedes pagar con tarjeta o en OXXO:')),
+        botonEnlace({ id: r.proyecto.id, codigo: r.proyecto.codigo, cliente_email: email, cliente_nombre: nombre, cliente_tel: telefono })
       );
       mostrar(res);
       f.reset();
       f.elements.plan.value = 'Anticipo 50 % | 50\nLiquidación 50 % | 50';
+      mostrar(avisoCliente, false); traerClientes(true);
     } catch (e) { error(e.message); }
     b.removeAttribute('aria-busy');
   });
@@ -153,6 +194,28 @@
   const PAGO_TXT = { pendiente: ['Pendiente', 'espera'], esperando_oxxo: ['Espera OXXO', 'espera'], pagado: ['Pagado', 'ok'], fallido: ['Fallido', 'mal'], cancelado: ['Cancelado', ''] };
   const pill = ([txt, tipo]) => el('span', { class: 'pill' + (tipo ? ' pill--' + tipo : ''), text: txt });
   const PUB = { pendiente: 'Pendiente', coautoria: 'Coautoría', anonimizado: 'Anonimizado', no_publicar: 'No publicar' };
+
+  const fechaCorta = (s) => { const d = new Date(String(s || '').replace(' ', 'T') + 'Z'); return isNaN(d) ? '' : d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }); };
+
+  /* Enlace al portal. Con un proyecto, el cliente lo ve primero; los demás siguen abajo, en la misma página. */
+  async function pintarEnlace(caja, datos, respaldo = {}) {
+    const r = await api('/api/admin/enlace-portal', { metodo: 'POST', datos });
+    const nombre = r.cliente?.nombre || respaldo.nombre || '', tel = r.cliente?.telefono || respaldo.tel || '';
+    const que = r.primero ? 'Al abrirlo ve primero ' + r.primero.codigo + ' · ' + r.primero.titulo + (r.total > 1 ? ', y abajo ' + (r.total === 2 ? 'su otro proyecto' : 'sus otros ' + (r.total - 1) + ' proyectos') : '') + '. ' : r.total === 0 ? 'Este cliente todavía no tiene proyectos. ' : '';
+    caja.replaceChildren(
+      filaLiga('Portal' + (nombre ? ' de ' + nombre : ''), r.enlace, tel, 'Hola ' + nombre.split(' ')[0] + ', este es tu enlace personal al portal de Integrity' + (respaldo.codigo ? ' para tu proyecto ' + respaldo.codigo : '') + '. Dura ' + (r.dias || 30) + ' días:'),
+      el('p', { class: 'note', text: que + 'Dura ' + (r.dias || 30) + ' días y se puede abrir varias veces. Quien lo tenga puede entrar: mándalo solo al cliente.' }));
+    mostrar(caja);
+  }
+  function botonEnlace(p) {
+    const caja = el('div', { class: 'stack oculto' });
+    const b = el('button', { class: 'copy-btn mono', type: 'button', text: 'Enlace al portal', onclick: async () => {
+      error(''); b.disabled = true;
+      try { await pintarEnlace(caja, { email: p.cliente_email, proyecto_id: p.id }, { nombre: p.cliente_nombre, tel: p.cliente_tel, codigo: p.codigo }); } catch (e) { error(e.message); }
+      b.disabled = false;
+    } });
+    return el('div', { class: 'enlace-portal' }, [b, caja]);
+  }
 
   function tarjeta(p) {
     let entregables = [];
@@ -185,14 +248,14 @@
       ev.preventDefault(); error('');
       const fd = new FormData(form);
       const lista = String(fd.get('entregables')).split('\n').map(l => l.trim()).filter(Boolean).map(l => {
-        const i = l.lastIndexOf('|'); return { nombre: l.slice(0, i).trim(), url: l.slice(i + 1).trim() };
+        const i = l.lastIndexOf('|'); return { nombre: (i > 0 ? l.slice(0, i).trim() : '') || 'Documento', url: l.slice(i + 1).trim() };
       });
       if (fd.get('estado') === 'cancelado' && p.estado !== 'cancelado' && !confirm('¿Cancelar ' + p.codigo + '? Las ligas sin pagar dejan de funcionar. Lo ya cobrado no se toca.')) return;
       const datos = { estado: fd.get('estado'), publicacion: fd.get('publicacion'), etapa: fd.get('etapa'), avance: fd.get('avance'), entregables: lista };
       if (v2) Object.assign(datos, { titulo: fd.get('titulo'), descripcion: fd.get('descripcion'), brief: fd.get('brief'), es_prueba: casillaPrueba.checked });
       try {
         await api('/api/admin/proyectos/' + p.id, { metodo: 'POST', datos });
-        cargarProyectos();
+        cargarProyectos(p.id);
       } catch (e) { error(e.message); }
     });
 
@@ -206,7 +269,7 @@
           el('button', { class: 'copy-btn mono', type: 'button', text: 'Copiar liga', onclick: (e) => copiar(x.liga, e.currentTarget) }),
           el('button', { class: 'copy-btn mono', type: 'button', text: 'Marcar pagado (transferencia)', onclick: async () => {
             if (!confirm('¿Confirmas que ya ves ' + x.monto + ' en tu cuenta? Avísale tú al cliente: los correos automáticos todavía no están activos.')) return;
-            try { await api('/api/admin/pagos/' + x.id + '/manual', { metodo: 'POST', datos: { metodo: 'transferencia' } }); cargarProyectos(); }
+            try { await api('/api/admin/pagos/' + x.id + '/manual', { metodo: 'POST', datos: { metodo: 'transferencia' } }); cargarProyectos(p.id); }
             catch (e) { error(e.message); }
           } }),
           v2 && el('button', { class: 'copy-btn mono', type: 'button', text: 'Cancelar liga', onclick: () => {
@@ -216,17 +279,20 @@
       ])))
     ]);
 
-    return el('article', { class: 'panel proy' }, [
+    const suyos = proyectos.filter(x => x.cliente_id === p.cliente_id), numero = suyos.length - suyos.indexOf(p);
+    return el('article', { class: 'panel proy', 'data-id': p.id, tabindex: '-1' }, [
       el('div', { class: 'proy__head' }, [
         el('div', {}, [
-          el('p', { class: 'etiqueta', text: p.codigo + ' · ' + p.servicio + ' · ' + (p.creado || '').slice(0, 10) + (p.es_prueba ? ' · PRUEBA' : '') }),
+          el('p', { class: 'etiqueta', text: p.codigo + ' · ' + p.servicio + ' · ' + fechaCorta(p.creado) + (p.es_prueba ? ' · PRUEBA' : '') }),
           el('p', { class: 'h3', text: p.titulo }),
-          el('p', { class: 'muted', text: p.cliente_nombre + ' · ' + p.cliente_email + (p.cliente_org ? ' · ' + p.cliente_org : '') })
+          el('p', { class: 'muted', text: p.cliente_nombre + ' · ' + p.cliente_email + (p.cliente_org ? ' · ' + p.cliente_org : '') }),
+          suyos.length > 1 ? el('button', { class: 'copy-btn mono', type: 'button', text: 'Cliente frecuente: proyecto ' + numero + ' de ' + suyos.length, onclick: () => verDeCliente(p.cliente_email) }) : null
         ]),
         pill(ESTADO_TXT[p.estado] || [p.estado, ''])
       ]),
       el('div', { class: 'tabla-scroll' }, pagos),
       el('div', { class: 'flex wrap gap-s' }, [el('button', { class: 'copy-btn mono', type: 'button', text: 'Contrato y notas', onclick: () => tab('documentos', p.id) })]),
+      botonEnlace(p),
       el('details', {}, [el('summary', { text: 'Editar datos, estado, avance y entregables' }), form]),
       v2 ? el('details', {}, [el('summary', { text: 'Pagos: cambiar, agregar o borrar el proyecto' }), masAcciones(p)]) : null
     ]);
@@ -234,7 +300,7 @@
 
   async function accionPago(x, que) {
     error('');
-    try { await api('/api/admin/pagos/' + x.id + '/' + que, { metodo: 'POST', datos: {} }); cargarProyectos(); }
+    try { await api('/api/admin/pagos/' + x.id + '/' + que, { metodo: 'POST', datos: {} }); cargarProyectos(x.proyecto_id); }
     catch (e) { error(e.message); }
   }
 
@@ -260,7 +326,7 @@
         if (!confirm('Ese pago ya está cobrado. Solo se cambiará el texto del concepto. ¿Seguir?')) return;
         datos.confirmar = true;
       } else if (monto && !confirm('¿Cambiar ' + x.concepto + ' de ' + x.monto + ' a $' + monto + '? Si el cliente tenía la página de pago abierta, tendrá que recargarla.')) return;
-      try { await api('/api/admin/pagos/' + x.id, { metodo: 'POST', datos }); cargarProyectos(); } catch (e) { error(e.message); }
+      try { await api('/api/admin/pagos/' + x.id, { metodo: 'POST', datos }); cargarProyectos(p.id); } catch (e) { error(e.message); }
     });
     const fNuevo = el('form', { class: 'form stack' }, [
       el('p', { class: 'etiqueta', text: 'Agregar un pago' }),
@@ -272,7 +338,7 @@
     ]);
     fNuevo.addEventListener('submit', async (ev) => {
       ev.preventDefault(); error('');
-      try { await api('/api/admin/proyectos/' + p.id + '/pagos', { metodo: 'POST', datos: { concepto: fNuevo.elements.concepto.value, monto: fNuevo.elements.monto.value } }); cargarProyectos(); }
+      try { await api('/api/admin/proyectos/' + p.id + '/pagos', { metodo: 'POST', datos: { concepto: fNuevo.elements.concepto.value, monto: fNuevo.elements.monto.value } }); cargarProyectos(p.id); }
       catch (e) { error(e.message); }
     });
     const cobrado = p.pagos.some(x => ['pagado', 'esperando_oxxo'].includes(x.estado));
@@ -290,27 +356,56 @@
         } catch (e) { error(e.message); }
       } }))
     ]);
-    return el('div', { class: 'stack' }, [p.pagos.length ? fPago : null, fNuevo, borrar]);
+    const fMover = v3 && el('form', { class: 'form stack' }, [
+      el('p', { class: 'etiqueta', text: 'Pasar a otro cliente' }),
+      el('p', { class: 'help', text: 'Por si quedó en la cuenta equivocada, o si la misma persona tiene dos correos. Se va con todos sus pagos y deja de verse en el portal de ' + p.cliente_nombre + '.' }),
+      el('div', { class: 'field' }, [el('label', { text: 'Correo del otro cliente (ya registrado)' }), el('input', { name: 'email', type: 'email', list: 'lista-clientes', required: '' })]),
+      el('button', { class: 'btn btn--ghost btn--sm', type: 'submit', text: 'Pasar proyecto' })
+    ]);
+    if (fMover) fMover.addEventListener('submit', async (ev) => {
+      ev.preventDefault(); error('');
+      const email = fMover.elements.email.value.trim(), c = (await traerClientes()).find(x => x.email.toLowerCase() === email.toLowerCase());
+      if (!confirm('¿Pasar ' + p.codigo + ' a ' + (c ? c.nombre + ' (' + c.email + ')' : email) + '? Esa persona lo verá en su portal.')) return;
+      try { await api('/api/admin/proyectos/' + p.id + '/cliente', { metodo: 'POST', datos: { email } }); traerClientes(true); cargarProyectos(p.id); } catch (e) { error(e.message); }
+    });
+    return el('div', { class: 'stack' }, [p.pagos.length ? fPago : null, fNuevo, fMover, borrar]);
   }
 
-  async function cargarProyectos() {
+  /* Lista con búsqueda. Tras guardar algo se vuelve a la misma tarjeta, no al principio de la página. */
+  let proyectos = [], totalProyectos = 0, grupoProy = '';
+  const buscador = $('[data-buscar]', raiz);
+  const GRUPO_PROY = { curso: ['cotizado', 'activo', 'en_revision'], listos: ['entregado', 'cerrado'], cancelado: ['cancelado'] };
+  const plano = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function pintarProyectos() {
+    const palabras = plano(buscador.value).split(/\s+/).filter(Boolean);
+    const visibles = proyectos.filter(p => (!grupoProy || GRUPO_PROY[grupoProy].includes(p.estado))
+      && palabras.every(w => plano([p.codigo, p.titulo, p.cliente_nombre, p.cliente_email, p.cliente_org, SERVICIO_TXT[p.servicio]].join(' ')).includes(w)));
+    $$('[data-grupo]', raiz).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.grupo === grupoProy)));
+    $('[data-cuenta-proy]', raiz).textContent = visibles.length === proyectos.length ? cuantos(proyectos.length) + (totalProyectos > proyectos.length ? ' más recientes de ' + totalProyectos : '') : visibles.length + ' de ' + cuantos(proyectos.length);
+    $('[data-lista]', raiz).replaceChildren(...(visibles.length ? visibles.map(tarjeta) : [el('p', { class: 'muted', text: proyectos.length ? 'Ningún proyecto coincide con la búsqueda.' : 'Aún no hay proyectos.' })]));
+  }
+  async function cargarProyectos(foco) {
     const lista = $('[data-lista]', raiz);
-    lista.replaceChildren(el('p', { class: 'muted', text: 'Cargando…' }));
+    if (!foco) lista.replaceChildren(el('p', { class: 'muted', text: 'Cargando…' }));
     await capacidades();
     try {
       const r = await api('/api/admin/proyectos');
-      lista.replaceChildren(...(r.proyectos.length ? r.proyectos.map(tarjeta) : [el('p', { class: 'muted', text: 'Aún no hay proyectos.' })]));
-    } catch (e) { error(e.message); lista.replaceChildren(); }
+      proyectos = r.proyectos; totalProyectos = r.total || r.proyectos.length;
+      pintarProyectos();
+      const t = foco && $('[data-id="' + foco + '"]', lista);
+      if (t) { t.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true }); t.classList.add('recien'); setTimeout(() => t.classList.remove('recien'), 1800); }
+    } catch (e) { error(e.message); if (!foco) lista.replaceChildren(); }
   }
+  function verDeCliente(email) { buscador.value = email; grupoProy = ''; tab('proyectos'); }
+  buscador.addEventListener('input', pintarProyectos);
+  $$('[data-grupo]', raiz).forEach(b => b.addEventListener('click', () => { grupoProy = b.dataset.grupo; pintarProyectos(); }));
 
   $('[data-form-enlace]', raiz).addEventListener('submit', async (ev) => {
     ev.preventDefault(); error('');
     const email = ev.currentTarget.elements.email.value.trim();
     try {
-      const r = await api('/api/admin/enlace-portal', { metodo: 'POST', datos: { email } });
-      const box = $('[data-enlace]', raiz);
-      box.replaceChildren(filaLiga('Portal', r.enlace), el('p', { class: 'note', text: 'Dura ' + (r.dias || 30) + ' días y se puede abrir varias veces. Quien lo tenga puede entrar: mándalo solo al cliente.' }));
-      mostrar(box);
+      const c = (await traerClientes()).find(x => x.email.toLowerCase() === email.toLowerCase());
+      await pintarEnlace($('[data-enlace]', raiz), { email }, { nombre: c?.nombre, tel: c?.telefono });
     } catch (e) { error(e.message); }
   });
 
@@ -320,8 +415,10 @@
     caja.replaceChildren(el('p', { class: 'muted', text: 'Cargando…' }));
     if (!await capacidades()) { caja.replaceChildren(avisoViejo()); return; }
     let r; try { r = await api('/api/admin/clientes'); } catch (e) { caja.replaceChildren(); error(e.message); return; }
+    clientes = null; traerClientes();
     if (!r.clientes.length) { caja.replaceChildren(el('p', { class: 'muted', text: 'Aún no hay clientes.' })); return; }
     caja.replaceChildren(...r.clientes.map(c => {
+      const cajaEnlace = el('div', { class: 'stack oculto' });
       const f = el('form', { class: 'form stack' }, [
         el('div', { class: 'form-row' }, [
           el('div', { class: 'field' }, [el('label', { text: 'Nombre' }), el('input', { name: 'nombre', value: c.nombre, maxlength: '120', required: '' })]),
@@ -344,7 +441,7 @@
       f.addEventListener('submit', async (ev) => {
         ev.preventDefault(); error('');
         const v = (n) => f.elements[n].value.trim();
-        if (v('email').toLowerCase() !== c.email.toLowerCase() && !confirm('El cliente entrará a su portal con el correo nuevo: ' + v('email') + '. ¿Seguir?')) return;
+        if (v('email').toLowerCase() !== c.email.toLowerCase() && !confirm('Su correo cambia a ' + v('email') + '.' + (v3 ? ' Los enlaces que ya le mandaste siguen sirviendo.' : ' Tendrás que mandarle un enlace nuevo.') + ' ¿Seguir?')) return;
         try { await api('/api/admin/clientes/' + c.id, { metodo: 'POST', datos: { nombre: v('nombre'), email: v('email'), organizacion: v('organizacion'), telefono: v('telefono') } }); cargarClientes(); }
         catch (e) { error(e.message); }
       });
@@ -353,6 +450,18 @@
           el('p', { class: 'h3', text: c.nombre }),
           el('p', { class: 'muted', text: c.email + (c.organizacion ? ' · ' + c.organizacion : '') + ' · ' + c.proyectos + (c.proyectos === 1 ? ' proyecto' : ' proyectos') })
         ]),
+        el('div', { class: 'flex wrap gap-s' }, [
+          c.proyectos ? el('button', { class: 'copy-btn mono', type: 'button', text: 'Ver sus proyectos', onclick: () => verDeCliente(c.email) }) : null,
+          el('button', { class: 'copy-btn mono', type: 'button', text: 'Nueva cotización', onclick: () => { fNuevo.reset(); fNuevo.elements.email.value = c.email; mostrar($('[data-resultado]', raiz), false); tab('nuevo'); reconocerCliente(); fNuevo.elements.titulo.focus(); } }),
+          el('button', { class: 'copy-btn mono', type: 'button', text: 'Enlace al portal', onclick: async () => { error(''); try { await pintarEnlace(cajaEnlace, { email: c.email }, { nombre: c.nombre, tel: c.telefono }); } catch (e) { error(e.message); } } }),
+          v3 ? el('button', { class: 'copy-btn mono', type: 'button', text: 'Anular sus enlaces', onclick: async (ev) => {
+            const b = ev.currentTarget;
+            if (!confirm('¿Anular los enlaces y sesiones de ' + c.nombre + '? Todos dejan de servir al instante y tendrás que mandarle uno nuevo.')) return;
+            error('');
+            try { await api('/api/admin/clientes/' + c.id + '/cerrar-accesos', { metodo: 'POST', datos: {} }); mostrar(cajaEnlace, false); b.textContent = 'Anulados'; setTimeout(() => (b.textContent = 'Anular sus enlaces'), 2500); } catch (e) { error(e.message); }
+          } }) : null
+        ]),
+        cajaEnlace,
         el('details', {}, [el('summary', { text: 'Editar datos' }), f])
       ]);
     }));
@@ -364,7 +473,7 @@
     editar_proyecto: 'Proyecto editado', borrar_proyecto: 'Proyecto borrado', editar_cliente: 'Cliente editado', borrar_cliente: 'Cliente borrado',
     editar_pago: 'Pago editado', cancelar_pago: 'Liga cancelada', reactivar_pago: 'Liga reactivada', agregar_pago: 'Pago agregado',
     pago_manual: 'Pago marcado a mano', cobro_duplicado: 'COBRO DUPLICADO: reembolsa uno', pago_sin_registro: 'Cobro de una liga borrada',
-    contrasena: 'Contraseña cambiada', cerrar_sesiones: 'Sesiones cerradas'
+    contrasena: 'Contraseña cambiada', cerrar_sesiones: 'Sesiones cerradas', cerrar_accesos: 'Enlaces de un cliente anulados', mover_proyecto: 'Proyecto pasado a otro cliente'
   };
   const GRUPOS = { entradas: ['entrada', 'entrada_fallida', 'bloqueo'], alertas: ['cobro_duplicado', 'pago_sin_registro', 'bloqueo'] };
   let filtroHist = '';
@@ -675,7 +784,7 @@
 
   async function cargarEstado() {
     const caja = $('[data-estado]', raiz), nota = $('[data-clave-estado]', raiz); caja.replaceChildren(el('p', { class: 'muted', text: 'Revisando…' }));
-    let s; try { s = await api('/api/admin/estado'); v2 = (s.version_api || 0) >= 2; } catch (e) { nota.textContent = ''; caja.replaceChildren(el('p', { class: 'aviso aviso--alerta', text: e.message === 'Ruta no encontrada.' ? AVISO_VIEJO : e.message })); return; }
+    let s; try { s = await api('/api/admin/estado'); leerVersion(s); } catch (e) { nota.textContent = ''; caja.replaceChildren(el('p', { class: 'aviso aviso--alerta', text: e.message === 'Ruta no encontrada.' ? AVISO_VIEJO : e.message })); return; }
     nota.textContent = s.contrasena.propia ? 'Ya tienes contraseña propia, guardada el ' + new Date(s.contrasena.desde.replace(' ', 'T') + 'Z').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'Todavía entras con la llave inicial. Elige aquí tu contraseña.';
     const c = s.cobro, cta = c.cuenta, av = c.aviso, SI = ['Listo', 'ok'], OJO = ['Revisar', 'espera'], NO = ['Falta', 'mal'], OPC = ['Opcional', ''];
     const nombres = { card: 'tarjeta', oxxo: 'OXXO', link: 'Link' }, lista = (x) => x.map(m => nombres[m] || m).join(', ');

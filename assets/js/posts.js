@@ -64,7 +64,112 @@ ${rows.map(r => `<div class="iv__row${r.hl ? ' is-key' : ''}"><span class="iv__l
   const figVideo = (label, cap) => `<figure class="fig"><video class="fig__frame" controls playsinline preload="none" width="1280" height="720" poster="${INV}zinc-60-dias.webp" aria-label="${label}"><source src="${INV}zinc-60-dias.mp4" type="video/mp4"></video><figcaption>${cap}</figcaption></figure>`;
   const pdfLink = (t) => `<p><a class="btn btn--primary" href="${INV}zinc-urea-limon-reporte.pdf" target="_blank" rel="noopener">${t}</a></p>`;
 
+  /* ---------- Récord de investigación ----------
+     Una entrada por estudio TERMINADO. investigaciones.html y el resumen de cada año se arman solos con esta lista.
+     Confidencial: solo área, tipo de método y año. Nunca cliente, lugar, clave ni resultados. */
+  const CORTE = '2026-12-25'; // hasta qué día está al corriente la lista
+  const INVESTIGACIONES = [
+    {
+      anio: 2026, estado: 'publicado', clave: 'MIRA-01-V2', url: 'nanoparticulas-de-zinc-para-el-limon.html',
+      titulo: { es: 'Urea con nanopartículas de zinc para el limón de Tecomán', en: 'Urea with zinc nanoparticles for Tecomán lime trees' },
+      area: { es: 'Agricultura y suelo', en: 'Agriculture and soil' },
+      metodo: { es: 'Simulación por computadora con datos publicados', en: 'Computer simulation with published data' },
+      hallazgo: { es: 'El zinc casi no llega al árbol; repartir mejor el nitrógeno sí ayudaría.', en: 'Hardly any zinc reaches the tree; spreading nitrogen out better would help.' },
+      cifras: { simulaciones: 8800, fuentes: 25 }
+    },
+    {
+      anio: 2026, estado: 'confidencial',
+      titulo: { es: 'Estudio técnico remoto de terreno', en: 'Remote technical land study' },
+      area: { es: 'Territorio y agua', en: 'Land and water' },
+      metodo: { es: 'Imágenes satelitales, relieve y simulación', en: 'Satellite imagery, terrain and simulation' }
+    }
+  ];
+  const ESTADO_INV = { publicado: { es: 'Publicado', en: 'Published' }, confidencial: { es: 'Confidencial', en: 'Confidential' } };
+  function numerosDe(anio) {
+    const l = INVESTIGACIONES.filter(x => x.anio === anio), suma = (k) => l.reduce((a, x) => a + ((x.cifras || {})[k] || 0), 0);
+    return {
+      estudios: l.length, publicados: l.filter(x => x.estado === 'publicado').length, confidenciales: l.filter(x => x.estado === 'confidencial').length,
+      simulaciones: suma('simulaciones'), fuentes: suma('fuentes'), articulos: POSTS.filter(p => p.date.startsWith(anio + '-')).length
+    };
+  }
+  function cifrasDe(anio, l) {
+    const n = numerosDe(anio), f = (v) => v.toLocaleString('en-US'), en = l === 'en', uno = (v, a, b) => (v === 1 ? a : b);
+    return [
+      [f(n.estudios), en ? uno(n.estudios, 'study completed', 'studies completed') : uno(n.estudios, 'estudio terminado', 'estudios terminados')],
+      [f(n.publicados), en ? 'published in full' : uno(n.publicados, 'publicado completo', 'publicados completos')],
+      [f(n.confidenciales), en ? 'confidential' : uno(n.confidenciales, 'confidencial', 'confidenciales')],
+      n.simulaciones && ['≈ ' + f(n.simulaciones), en ? 'simulations in published studies' : 'simulaciones en los estudios publicados'],
+      n.fuentes && [f(n.fuentes), en ? 'sources cited' : 'fuentes citadas'],
+      [f(n.articulos), en ? uno(n.articulos, 'journal article', 'journal articles') : uno(n.articulos, 'artículo en la bitácora', 'artículos en la bitácora')]
+    ].filter(Boolean).map(([a, b]) => `<p><b>${a}</b><span>${b}</span></p>`).join('');
+  }
+
   const POSTS = [
+    {
+      slug: 'anio-2026', page: 'integrity-en-2026.html', // página propia
+      date: '2026-12-25', minutes: 3,
+      cat: { es: 'Resumen del año', en: 'Year in review' },
+      img: 'irp-anio-2026',
+      alt: { es: 'El número 2026 sobre curvas de nivel del terreno de Colima', en: 'The number 2026 over contour lines of the Colima terrain' },
+      title: { es: 'Integrity en 2026: el año en números', en: 'Integrity in 2026: the year in numbers' },
+      excerpt: {
+        es: 'Qué estudios terminamos, cuáles puedes leer completos, qué aprendimos y qué sigue abierto.',
+        en: 'Which studies we completed, which you can read in full, what we learned and what remains open.'
+      },
+      // Función: usa los números de la lista de arriba, que se cuentan cuando ya existen todos los artículos
+      body: {
+        es: () => `
+<div class="keyfacts">${cifrasDe(2026, 'es')}</div>
+<p>Este es el primer resumen anual de Integrity. La idea es sencilla: contar qué se terminó, qué se puede leer completo y qué queda reservado, sin inflar nada.</p>
+<h2>Lo que investigamos</h2>
+<h3>Zinc para el limón de Tecomán</h3>
+<p>Simulamos qué pasa con la urea recubierta de zinc desde el gránulo hasta la huerta. El zinc casi no llega al árbol. Lo que sí movería la cosecha es repartir mejor el nitrógeno. El artículo, las gráficas y el reporte están <a href="nanoparticulas-de-zinc-para-el-limon.html">publicados completos</a>.</p>
+<h3>Un estudio técnico remoto de terreno</h3>
+<p>Combinó imágenes satelitales, relieve y simulación para entender un terreno a distancia. Es confidencial: solo contamos que existe y con qué tipo de métodos se hizo.</p>
+<h2>Lo que aprendimos</h2>
+<ul>
+<li><span><strong>Revisar lo propio vale la pena.</strong> Rehicimos nuestro estudio de zinc y encontramos que una explicación estaba equivocada. La corrección está en el reporte.</span></li>
+<li><span><strong>Un resultado negativo también sirve.</strong> Saber que una idea no funcionaría ahorra un ensayo caro.</span></li>
+<li><span><strong>Falta campo.</strong> El estudio de zinc es simulado y necesita mediciones en una huerta real.</span></li>
+</ul>
+<h2>Lo que construimos</h2>
+<ul>
+<li><span>Un sitio nuevo, en español e inglés.</span></li>
+<li><span>Un portal donde cada cliente ve el avance, los documentos y los pagos de sus proyectos.</span></li>
+<li><span>El <a href="investigaciones.html">récord de investigación</a>, una lista pública de los estudios terminados.</span></li>
+</ul>
+<h2>Lo que sigue abierto</h2>
+<p>Buscamos una huerta en Colima para probar en campo lo que encontró la simulación. El telescopio Tenacity de 10 pulgadas sigue en desarrollo. GloCo y Ad Astra siguen siendo propuestas, sin lanzamientos a la fecha.</p>
+<blockquote>Contar lo que hicimos, y también lo que falta.</blockquote>
+<p>Si tienes una pregunta que valga un estudio en 2027, <a href="contacto.html">escríbenos</a>.</p>
+<p class="muted">Corte: 25 de diciembre de 2026.</p>`,
+        en: () => `
+<div class="keyfacts">${cifrasDe(2026, 'en')}</div>
+<p>This is Integrity's first yearly recap. The idea is simple: say what was completed, what can be read in full and what stays private, without inflating anything.</p>
+<h2>What we researched</h2>
+<h3>Zinc for Tecomán lime trees</h3>
+<p>We simulated what happens to zinc-coated urea from the granule to the orchard. Hardly any zinc reaches the tree. What would move the harvest is spreading nitrogen out better. The article, charts and report are <a href="nanoparticulas-de-zinc-para-el-limon.html">published in full</a>.</p>
+<h3>A remote technical land study</h3>
+<p>It combined satellite imagery, terrain and simulation to understand a piece of land from a distance. It is confidential: we only say that it exists and what kind of methods it used.</p>
+<h2>What we learned</h2>
+<ul>
+<li><span><strong>Checking your own work pays off.</strong> We redid our zinc study and found that one explanation was wrong. The correction is in the report.</span></li>
+<li><span><strong>A negative result is useful too.</strong> Knowing an idea would not work saves an expensive trial.</span></li>
+<li><span><strong>Field work is missing.</strong> The zinc study is simulated and needs measurements in a real orchard.</span></li>
+</ul>
+<h2>What we built</h2>
+<ul>
+<li><span>A new site, in Spanish and English.</span></li>
+<li><span>A portal where each client sees the progress, documents and payments of their projects.</span></li>
+<li><span>The <a href="investigaciones.html">research record</a>, a public list of completed studies.</span></li>
+</ul>
+<h2>What remains open</h2>
+<p>We are looking for an orchard in Colima to test in the field what the simulation found. The 10-inch Tenacity telescope is still in development. GloCo and Ad Astra are still proposals, with no launches to date.</p>
+<blockquote>Telling what we did, and also what is missing.</blockquote>
+<p>If you have a question worth a study in 2027, <a href="contacto.html">write to us</a>.</p>
+<p class="muted">As of December 25, 2026.</p>`
+      }
+    },
     {
       slug: 'zinc-limon', page: 'nanoparticulas-de-zinc-para-el-limon.html', // página propia
       date: '2026-12-25', minutes: 6,
@@ -125,7 +230,7 @@ ${figImg('zinc-huerta-un-anio.webp', 1800, 1426, 'Comparación de un año de nit
 <p>El siguiente paso sería un ensayo con cuatro tratamientos y unos 50 árboles en cada uno. Si el zinc nano en el gránulo gana, nuestro modelo está mal, y también queremos saberlo.</p>
 <blockquote>Un buen modelo también dice cómo demostrar que se equivoca.</blockquote>
 <h2>Reporte completo</h2>
-<p>Quince páginas con las ecuaciones, la verificación, las tablas de parámetros y las referencias. Clave MIRA-01-V2.</p>
+<p>Quince páginas con las ecuaciones, la verificación, las tablas de parámetros y las referencias. Clave MIRA-01-V2, en nuestro <a href="investigaciones.html">récord de investigación</a>.</p>
 ${pdfLink('Leer el reporte (PDF, 5.8 MB)')}
 <p>¿Tienes una huerta en Colima y te interesa probarlo? <a href="contacto.html">Escríbenos</a>.</p>`,
         en: `
@@ -176,7 +281,7 @@ ${figImg('zinc-huerta-un-anio.webp', 1800, 1426, 'One year of nitrogen in the or
 <p>The next step would be a trial with four treatments and about 50 trees in each. If nano zinc in the granule wins, our model is wrong, and we want to know that too.</p>
 <blockquote>A good model also tells you how to prove it wrong.</blockquote>
 <h2>Full report</h2>
-<p>Fifteen pages, in Spanish, with the equations, verification, parameter tables and references. Code MIRA-01-V2.</p>
+<p>Fifteen pages, in Spanish, with the equations, verification, parameter tables and references. Code MIRA-01-V2, in our <a href="investigaciones.html">research record</a>.</p>
 ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
 <p>Do you have an orchard in Colima and want to try it? <a href="contacto.html">Write to us</a>.</p>`
       }
@@ -532,6 +637,51 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
       </a>`).join('');
   }
 
+  /* ---------- Récord de investigación (investigaciones.html y franja de la bitácora) ---------- */
+  const texto = (b) => (typeof b === 'function' ? b() : b);
+  const FLECHA = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg>';
+  const anios = [...new Set(INVESTIGACIONES.map(x => x.anio))].sort((a, b) => b - a);
+  const record = document.querySelector('[data-investigaciones]');
+  if (record) {
+    record.innerHTML = anios.map(a => {
+      const resumen = POSTS.find(p => p.slug === 'anio-' + a);
+      return `
+      <section class="anio" id="${a}" aria-labelledby="anio-${a}">
+        <div class="anio__cab">
+          <h2 class="anio__n" id="anio-${a}" data-reveal>${a}</h2>
+          ${resumen ? `<a class="link-arrow" href="${url(resumen)}">${both(l => (l === 'en' ? 'Read the year in review' : 'Leer el resumen del año'))}${FLECHA}</a>` : ''}
+        </div>
+        <div data-reveal><div class="keyfacts" lang="es">${cifrasDe(a, 'es')}</div><div class="keyfacts" lang="en">${cifrasDe(a, 'en')}</div></div>
+        <ul class="estudios">
+          ${INVESTIGACIONES.filter(x => x.anio === a).map(x => `
+          <li class="estudio" data-reveal>
+            <p class="estudio__estado estudio__estado--${x.estado}">${both(l => ESTADO_INV[x.estado][l])}</p>
+            <div class="stack">
+              <h3 class="estudio__t">${both(l => x.titulo[l])}</h3>
+              ${x.hallazgo ? `<p>${both(l => x.hallazgo[l])}</p>` : `<p class="muted">${both(l => (l === 'en' ? 'Results, place and client are kept private.' : 'Los resultados, el lugar y el cliente se mantienen en reserva.'))}</p>`}
+              ${x.url ? `<a class="link-arrow" href="${x.url}">${both(l => (l === 'en' ? 'Read the study' : 'Leer el estudio'))}${FLECHA}</a>` : ''}
+            </div>
+            <dl class="estudio__datos">
+              <div><dt>${both(l => (l === 'en' ? 'Field' : 'Área'))}</dt><dd>${both(l => x.area[l])}</dd></div>
+              <div><dt>${both(l => (l === 'en' ? 'Method' : 'Método'))}</dt><dd>${both(l => x.metodo[l])}</dd></div>
+              ${x.clave ? `<div><dt>${both(l => (l === 'en' ? 'Code' : 'Clave'))}</dt><dd class="mono">${x.clave}</dd></div>` : ''}
+            </dl>
+          </li>`).join('')}
+        </ul>
+      </section>`;
+    }).join('') + `<p class="muted mono anio__corte">${both(l => (l === 'en' ? 'Up to date as of ' : 'Al corriente hasta el ') + fmtDate(CORTE, l))}</p>`;
+  }
+  const franja = document.querySelector('[data-record]');
+  if (franja) {
+    const n = numerosDe(anios[0]);
+    franja.innerHTML = `
+      <p class="record__t">${both(l => (l === 'en' ? 'Research record' : 'Récord de investigación'))}</p>
+      <p class="muted">${both(l => (l === 'en'
+        ? `${anios[0]}: ${n.estudios} ${n.estudios === 1 ? 'study' : 'studies'} completed, ${n.publicados} published in full.`
+        : `${anios[0]}: ${n.estudios} ${n.estudios === 1 ? 'estudio terminado' : 'estudios terminados'}, ${n.publicados} ${n.publicados === 1 ? 'publicado completo' : 'publicados completos'}.`))}</p>
+      <a class="link-arrow" href="investigaciones.html">${both(l => (l === 'en' ? 'See the record' : 'Ver el récord'))}${FLECHA}</a>`;
+  }
+
   /* ---------- Artículo ---------- */
   const art = document.querySelector('[data-article]');
   if (art) {
@@ -557,8 +707,8 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
       <figure class="article__cover photo-wrap" data-reveal="media">
         <img class="photo" src="${img(p.img, 1600, 900)}" width="1600" height="900" decoding="async" alt="${p.alt.es}" data-en-alt="${p.alt.en}">
       </figure>
-      <div class="article__body" lang="es">${p.body.es}</div>
-      <div class="article__body" lang="en">${p.body.en}</div>
+      <div class="article__body" lang="es">${texto(p.body.es)}</div>
+      <div class="article__body" lang="en">${texto(p.body.en)}</div>
       <hr class="rule mt-xl">
       <a class="post-card mt-l" href="${url(next)}" style="gap:8px">
         <span class="mono muted">${both(l => (l === 'en' ? 'NEXT ARTICLE' : 'SIGUIENTE ARTÍCULO'))}</span>

@@ -294,3 +294,17 @@ button.enlace { font-weight: 600; min-height: 24px; }
 .prueba__abrir:hover, .prueba__abrir[aria-expanded="true"] { color: var(--green); border-color: var(--green); }
 .prueba__abrir:hover svg, .prueba__abrir[aria-expanded="true"] svg { transform: rotate(120deg); }
 .prueba > .aviso { width: 100%; }
+
+/* ---------- Clientes con varios proyectos ---------- */
+.otros__t { padding-top: 16px; }
+.otro > summary { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; }
+.otro > summary::-webkit-details-marker { display: none; }
+.otro > summary::after { content: ""; width: 9px; height: 9px; border: solid var(--green); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform var(--t-fast); }
+.otro[open] > summary::after { transform: rotate(-135deg); }
+.otro[open] > summary { margin-bottom: 28px; }
+.otro__txt { flex: 1 1 260px; min-width: 0; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.otro__txt b { font-weight: 500; font-size: 1.15rem; line-height: 1.35; }
+.proy[data-id] { scroll-margin-top: calc(var(--header-h) + 16px); outline: 0; transition: box-shadow .6s; }
+.proy.recien { box-shadow: 0 0 0 2px var(--green); }
+.enlace-portal { display: grid; gap: 10px; }
+.admin [data-clientes] > * + * { margin-top: 24px; }

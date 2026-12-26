@@ -21,6 +21,8 @@
 
 ## Portal de clientes
 - Sin contraseñas: enlace mágico firmado (HMAC-SHA256) que vale **por tiempo**: 30 días si lo generas desde el panel, 15 minutos si se pide por correo. Mientras esté vigente se puede abrir varias veces, así que quien lo tenga puede entrar: mándalo solo al cliente.
+- El enlace apunta a la **cuenta** del cliente, no a su correo: si corriges el correo, sigue sirviendo, y nunca abre la cuenta de otra persona. Un cliente tiene un solo portal con todos sus proyectos; el enlace de un proyecto solo decide cuál se muestra primero.
+- ¿Mandaste un enlace a quien no era? Panel → Clientes → **Anular sus enlaces**: dejan de servir todos sus enlaces y sesiones al instante.
 - El enlace va después de `#`, así que no se manda a ningún servidor ni queda en registros; la página lo borra de la barra al entrar.
 - La respuesta de “te mandamos el enlace” es igual exista o no el correo, para que nadie averigüe quién es cliente.
 - Sesión de 7 días firmada. Si cambias `SESSION_SECRET`, se cierran todas las sesiones.

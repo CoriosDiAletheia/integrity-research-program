@@ -1021,3 +1021,27 @@ a.fig__frame { padding: clamp(8px, 2vw, 24px); }
 .fig-data summary { cursor: pointer; font-weight: 500; color: var(--green); }
 .fig-data .spec-table { margin-top: 8px; min-width: 700px; font-size: .86rem; }
 .article__body p > a:not(.btn) { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Récord de investigación ---------- */
+.record { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 28px; padding-block: 22px; margin-bottom: clamp(40px, 5vw, 64px); border-block: 1px solid var(--line-strong); }
+.record__t { font-family: var(--f-display); font-weight: 500; text-transform: uppercase; font-size: 1.7rem; line-height: 1; }
+.record .link-arrow { margin-left: auto; }
+@media (max-width: 699px) { .record .link-arrow { margin-left: 0; } }
+.anio { scroll-margin-top: calc(var(--header-h) + 24px); }
+.anio + .anio { margin-top: clamp(72px, 9vw, 120px); }
+.anio__cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; margin-bottom: 28px; }
+.anio__n { font-family: var(--f-display); font-weight: 500; font-size: clamp(5rem, 15vw, 11rem); line-height: .8; letter-spacing: -.01em; }
+.anio .keyfacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) { .anio .keyfacts { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .article__body .keyfacts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.estudios { list-style: none; padding: 0; }
+.estudio { display: grid; gap: 18px 40px; padding-block: clamp(28px, 4vw, 44px); border-bottom: 1px solid var(--line); }
+@media (min-width: 900px) { .estudio { grid-template-columns: 130px 1.5fr 1fr; } }
+.estudio__estado { font-family: var(--f-mono); font-size: .76rem; letter-spacing: .06em; padding-top: .5em; }
+.estudio__estado::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 9px; border: 1.5px solid var(--green); border-radius: 50%; }
+.estudio__estado--publicado::before { background: var(--green); }
+.estudio__t { font-family: var(--f-display); font-weight: 500; text-transform: uppercase; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.05; }
+.estudio .link-arrow { justify-self: start; }
+.estudio__datos { display: grid; gap: 14px; align-content: start; font-size: .95rem; }
+.estudio__datos dt { font-size: .84rem; color: var(--muted); }
+.anio__corte { margin-top: 28px; font-size: .8rem; }

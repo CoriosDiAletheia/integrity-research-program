@@ -78,7 +78,7 @@ Necesitas Node.js 22 o más nuevo.
 ```bash
 cd servidor
 npm install
-npm test        # 38 pruebas: firmas, webhook, cobro único, portal, medición, contraseña, gestión del panel y bloqueo de intentos
+npm test        # 53 pruebas: firmas, webhook, cobro único, portal, clientes que repiten, medición, contraseña, gestión del panel y bloqueo de intentos
 ```
 
 ## 2. Cuenta de Cloudflare (gratis)
@@ -193,3 +193,9 @@ Todo lo que está en este repositorio se ve en GitHub (las plantillas, la guía 
 - **Política de cancelación** de `terminos.html`: es una propuesta razonable, no algo que hayas decidido.
 - **Dominio propio:** con `integrity.com.mx` puedes mover el servidor a `api.integrity.com.mx` (línea `routes` en `wrangler.toml`) y activar los correos.
 - **Librerías de animación:** GSAP y Lenis están copiadas en `assets/vendor/` (sin CDN, por la CSP). Para actualizarlas: cambia la versión en `package.json`, `npm install --ignore-scripts` y `npm run vendor`. El movimiento de estas páginas vive en `assets/js/clientes-fx.js` y no toca la lógica de cobro.
+
+## Récord de investigación y resumen del año
+Todo sale de `assets/js/posts.js`:
+1. **Estudio terminado:** agrega una entrada a `INVESTIGACIONES` y cambia la fecha de `CORTE`. `investigaciones.html` y las cifras se actualizan solas.
+2. **Confidencial:** solo área, tipo de método y año. Nunca cliente, lugar, clave ni resultados.
+3. **Resumen del año:** copia la entrada `anio-2026` de `POSTS` como `anio-2027` y la página `integrity-en-2026.html` como `integrity-en-2027.html` (cambia título, descripción, dirección, imagen y `data-post`). Agrega la página a `sitemap.xml`.

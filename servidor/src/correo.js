@@ -61,11 +61,12 @@ export function correoAcceso(env, { nombre, enlace }) {
   return { asunto: 'Tu acceso al portal de Integrity', html, texto };
 }
 
-export function correoBienvenida(env, { nombre, proyecto, enlacePortal }) {
+export function correoBienvenida(env, { nombre, proyecto, enlacePortal, recurrente = false }) {
+  const gracias = recurrente ? 'Gracias por volver a confiar en Integrity Research Program.' : 'Gracias por confiar en Integrity Research Program.';
   const guia = `${env.SITE_URL}/guia-de-inicio.html`;
   const html = marco('Bienvenida a Integrity', `
     <p style="margin:0 0 12px">Hola ${escHtml(nombre)}:</p>
-    <p style="margin:0 0 12px">Gracias por confiar en Integrity Research Program. Recibimos tu anticipo y tu proyecto <strong>${escHtml(proyecto.titulo)}</strong> (código <span style="font-family:'IBM Plex Mono',Consolas,monospace">${escHtml(proyecto.codigo)}</span>) ya está en marcha.</p>
+    <p style="margin:0 0 12px">${gracias} Recibimos tu anticipo y tu proyecto <strong>${escHtml(proyecto.titulo)}</strong> (código <span style="font-family:'IBM Plex Mono',Consolas,monospace">${escHtml(proyecto.codigo)}</span>) ya está en marcha.</p>
     <p style="margin:18px 0 6px;font-weight:600">Lo que sigue</p>
     <ol style="margin:0 0 12px;padding-left:20px">
       <li>En los próximos 2 días hábiles te escribimos para agendar la reunión de arranque (30–45 min, por videollamada).</li>
@@ -82,8 +83,8 @@ export function correoBienvenida(env, { nombre, proyecto, enlacePortal }) {
     <p style="margin:0 0 12px">La <a href="${guia}" style="color:#1f4b35">guía de inicio</a> explica paso a paso cómo trabajamos, qué incluye cada etapa y cómo se paga.</p>
     <p style="margin:0">Cualquier duda, responde este correo o escríbenos por WhatsApp.</p>
     <p style="margin:18px 0 0">Víctor Quintero<br><span style="color:#5b6058">Fundador · Integrity Research Program</span></p>`, env);
-  const texto = `Hola ${nombre}:\n\nGracias por confiar en Integrity Research Program. Recibimos tu anticipo y tu proyecto "${proyecto.titulo}" (código ${proyecto.codigo}) ya está en marcha.\n\nLo que sigue:\n1. En los próximos 2 días hábiles te escribimos para agendar la reunión de arranque.\n2. Ahí confirmamos la pregunta, los datos o muestras y el calendario.\n3. Cada avance aparece en tu portal.\n\nPortal: ${enlacePortal}\nGuía de inicio: ${guia}\n\nVíctor Quintero\nFundador · Integrity Research Program`;
-  return { asunto: `Bienvenida a Integrity · ${proyecto.codigo}`, html, texto };
+  const texto = `Hola ${nombre}:\n\n${gracias} Recibimos tu anticipo y tu proyecto "${proyecto.titulo}" (código ${proyecto.codigo}) ya está en marcha.\n\nLo que sigue:\n1. En los próximos 2 días hábiles te escribimos para agendar la reunión de arranque.\n2. Ahí confirmamos la pregunta, los datos o muestras y el calendario.\n3. Cada avance aparece en tu portal.\n\nPortal: ${enlacePortal}\nGuía de inicio: ${guia}\n\nVíctor Quintero\nFundador · Integrity Research Program`;
+  return { asunto: `${recurrente ? 'Tu nuevo proyecto con Integrity' : 'Bienvenida a Integrity'} · ${proyecto.codigo}`, html, texto };
 }
 
 export function correoPagoRecibido(env, { nombre, proyecto, pago }) {

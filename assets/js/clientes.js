@@ -212,6 +212,23 @@
     return [intro.childNodes.length ? intro : null, apartados.childNodes.length ? apartados : null].filter(Boolean);
   }
 
+  /* Varios proyectos: el más reciente (o el del enlace) va abierto; los demás, plegados con lo esencial a la vista. */
+  function plegado(p) {
+    const debe = p.pagos.filter(x => x.liga || x.ficha_oxxo).length;
+    const t = tarjetaProyecto(p); t.className = 'proy';
+    return el('details', { class: 'panel otro' }, [
+      el('summary', {}, [
+        el('span', { class: 'otro__txt' }, [el('span', { class: 'etiqueta', text: p.codigo + ' · ' + p.servicio + (p.creado ? ' · ' + fecha(p.creado) : '') }), el('b', { text: p.titulo })]),
+        el('span', { class: 'flex wrap gap-s' }, [debe && p.estado !== 'cancelado' ? pill([debe === 1 ? '1 pago pendiente' : debe + ' pagos pendientes', 'espera']) : null, pill(ESTADOS[p.estado] || [p.estado, ''])])
+      ]), t
+    ]);
+  }
+  function listaProyectos(lista, elegido) {
+    if (!lista.length) return [el('p', { class: 'muted', text: 'Todavía no hay proyectos en tu cuenta.' })];
+    const primero = lista.find(p => p.codigo === elegido) || lista[0], otros = lista.filter(p => p !== primero);
+    return [tarjetaProyecto(primero), otros.length ? el('p', { class: 'h3 otros__t', text: otros.length === 1 ? 'Tu otro proyecto' : 'Tus otros proyectos (' + otros.length + ')' }) : null, ...otros.map(plegado)].filter(Boolean);
+  }
+
   function tarjetaProyecto(p) {
     const avance = Math.max(0, Math.min(100, Number(p.avance) || 0));
     const barra = el('div', { class: 'barra', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(avance) }, el('span'));
@@ -301,15 +318,21 @@
     };
 
     // 1) ¿Viene de un enlace del correo? (#t=...)
+    // Abrir otro enlace en esta misma pestaña solo cambia lo que va después de "#": hay que recargar.
+    window.addEventListener('hashchange', () => { if (/^#t=/.test(location.hash)) location.reload(); });
+    let elegido = null;
     const m = location.hash.match(/^#t=([A-Za-z0-9_.-]+)$/);
     if (m) {
       history.replaceState(null, '', location.pathname); // el token no se queda en la barra ni en el historial
       mostrar(vCargando);
       try {
         const r = await llamar('/api/portal/sesion', { metodo: 'POST', datos: { token: m[1] } });
-        guardar(r.sesion);
+        guardar(r.sesion); elegido = r.proyecto || null;
         medir('portal_acceso');
-      } catch (e) { errorEn(raiz, e.message); verEntrada(); return engancharAcceso(); }
+      } catch (e) {
+        // Enlace caducado, pero este navegador ya tenía una sesión vigente: se sigue con ella.
+        if (!sesion || e.estado !== 401) { errorEn(raiz, e.message); verEntrada(); return engancharAcceso(); }
+      }
     }
 
     if (!sesion) { verEntrada(); return engancharAcceso(); }
@@ -328,8 +351,7 @@
       $('[data-hola]', raiz).textContent = 'Hola, ' + String(d.cliente.nombre).split(' ')[0] + '.';
       $('[data-cuenta]', raiz).textContent = d.cliente.email + (d.cliente.organizacion ? ' · ' + d.cliente.organizacion : '');
       const cont = $('[data-proyectos]', raiz);
-      cont.replaceChildren(...(d.proyectos.length ? d.proyectos.map(tarjetaProyecto)
-        : [el('p', { class: 'muted', text: 'Todavía no hay proyectos en tu cuenta.' })]));
+      cont.replaceChildren(...listaProyectos(d.proyectos, elegido));
       const f = $('[data-form-fiscal]', raiz);
       if (d.datos_fiscales) for (const [k, v] of Object.entries(d.datos_fiscales)) if (f.elements[k] && v) f.elements[k].value = v;
       mostrar($('[data-facturacion]', raiz), d.puede_facturacion_stripe);

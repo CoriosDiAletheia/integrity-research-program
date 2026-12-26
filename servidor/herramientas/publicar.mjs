@@ -5,7 +5,7 @@ import readline from 'node:readline/promises';
 import { preparar, servidor, wrangler } from './preparar.mjs';
 preparar();
 console.log('1/3  Probando el servidor...');
-const p = spawnSync(process.execPath, ['--test', '--no-warnings', 'test/api.test.js'], { cwd: servidor, encoding: 'utf8' });
+const p = spawnSync(process.execPath, ['--test', '--no-warnings', 'test/api.test.js', 'test/gestion.test.js', 'test/recurrentes.test.js'], { cwd: servidor, encoding: 'utf8' });
 if (p.status !== 0) { console.error((p.stdout || '').slice(-1500) + '\nUna prueba falló, así que no publiqué nada.'); process.exit(1); }
 console.log('     Todas las pruebas pasan.');
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });

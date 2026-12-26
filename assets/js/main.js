@@ -130,6 +130,7 @@
             <p class="footer-title">${t('Navegación', 'Navigate')}</p>
             <ul class="footer-links">
               ${NAV.map(n => `<li><a href="${n.href}">${t(n.es, n.en)}</a></li>`).join('')}
+              <li><a href="investigaciones.html">${t('Récord de investigación', 'Research record')}</a></li>
               <li><a href="https://coriosdialetheia.github.io/mis-paginas-web/reales/tenacity-telescope/">Tenacity Telescope</a></li>
             </ul>
           </div>

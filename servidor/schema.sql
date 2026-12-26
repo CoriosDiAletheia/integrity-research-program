@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS clientes (
   organizacion TEXT,
   telefono TEXT,
   stripe_customer_id TEXT,
+  version_acceso INTEGER NOT NULL DEFAULT 0, -- sube al anular enlaces: los enlaces y sesiones anteriores dejan de servir
   creado TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

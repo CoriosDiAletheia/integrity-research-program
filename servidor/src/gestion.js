@@ -13,7 +13,7 @@ import { json, ErrorHttp, leerJson, texto, emailValido, aCentavos, pesos, idAlea
 
 const listas = new WeakMap();
 
-/** Crea historial, intentos_panel y las columnas es_prueba y brief si faltan. Una vez por base y por proceso. */
+/** Crea historial, intentos_panel y las columnas nuevas (es_prueba, brief, version_acceso) si faltan. Una vez por base y por proceso. */
 export function asegurarTablas(env) {
   if (!env.DB) return Promise.resolve();
   let p = listas.get(env.DB);
@@ -25,8 +25,8 @@ export function asegurarTablas(env) {
       await env.DB.prepare('CREATE INDEX IF NOT EXISTS historial_cuando ON historial(cuando)').run();
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS intentos_panel (
         clave TEXT PRIMARY KEY, fallos INTEGER NOT NULL DEFAULT 0, desde INTEGER NOT NULL, bloqueado_hasta INTEGER NOT NULL DEFAULT 0)`).run();
-      for (const col of ['es_prueba INTEGER NOT NULL DEFAULT 0', 'brief TEXT']) {
-        try { await env.DB.prepare('ALTER TABLE proyectos ADD COLUMN ' + col).run(); }
+      for (const col of ['proyectos ADD COLUMN es_prueba INTEGER NOT NULL DEFAULT 0', 'proyectos ADD COLUMN brief TEXT', 'clientes ADD COLUMN version_acceso INTEGER NOT NULL DEFAULT 0']) {
+        try { await env.DB.prepare('ALTER TABLE ' + col).run(); }
         catch (e) { if (!/duplicate column/i.test(e.message)) throw e; }
       }
     })();
@@ -162,8 +162,34 @@ export async function editarCliente(env, request, id, ip) {
     .bind(nuevo.email, nuevo.nombre, nuevo.organizacion, nuevo.telefono, id).run();
   const antes = { email: c.email, nombre: c.nombre, organizacion: c.organizacion, telefono: c.telefono };
   await anotar(env, { ip, accion: 'editar_cliente', entidad: 'cliente', id, antes, despues: nuevo });
+  // Sus enlaces al portal siguen sirviendo: apuntan a su cuenta, no a su correo.
   // Nota: el cliente de Stripe (si existe) conserva el correo anterior; Stripe usa el de cada pago nuevo.
   return json({ ok: true });
+}
+
+/** Anula todos los enlaces y sesiones del portal de un cliente (enlace mandado a otra persona, celular perdido). */
+export async function cerrarAccesos(env, id, ip) {
+  const r = await env.DB.prepare('UPDATE clientes SET version_acceso = version_acceso + 1 WHERE id = ?').bind(id).run();
+  if (!r.meta?.changes) throw new ErrorHttp(404, 'Cliente no encontrado.');
+  const c = await env.DB.prepare('SELECT email FROM clientes WHERE id = ?').bind(id).first();
+  await anotar(env, { ip, accion: 'cerrar_accesos', entidad: 'cliente', id, despues: { cliente: c.email } });
+  return json({ ok: true });
+}
+
+/** Pasa un proyecto, con sus pagos, a la cuenta de otro cliente que ya existe (correo equivocado o cliente con dos correos). */
+export async function moverProyecto(env, stripe, request, id, ip) {
+  const b = await leerJson(request);
+  const p = await env.DB.prepare('SELECT p.id, p.codigo, p.cliente_id, c.email FROM proyectos p JOIN clientes c ON c.id = p.cliente_id WHERE p.id = ?').bind(id).first();
+  if (!p) throw new ErrorHttp(404, 'Proyecto no encontrado.');
+  const destino = await env.DB.prepare('SELECT id, email, nombre FROM clientes WHERE email = ?').bind(texto(b.email, 254).toLowerCase()).first();
+  if (!destino) throw new ErrorHttp(404, 'No hay cliente con ese correo. Primero corrige o crea al cliente.');
+  if (destino.id === p.cliente_id) throw new ErrorHttp(409, 'El proyecto ya es de ese cliente.');
+  // Las sesiones de pago abiertas llevan el correo del cliente anterior: se cierran y la misma liga abre una nueva.
+  const { results } = await env.DB.prepare("SELECT checkout_session_id FROM pagos WHERE proyecto_id = ? AND estado IN ('pendiente','fallido') AND checkout_session_id IS NOT NULL").bind(id).all();
+  for (const x of results) await cerrarSesionStripe(stripe, x.checkout_session_id);
+  await env.DB.prepare("UPDATE proyectos SET cliente_id = ?, actualizado = datetime('now') WHERE id = ?").bind(destino.id, id).run();
+  await anotar(env, { ip, accion: 'mover_proyecto', entidad: 'proyecto', id, antes: { codigo: p.codigo, cliente: p.email }, despues: { cliente: destino.email } });
+  return json({ ok: true, cliente: { nombre: destino.nombre, email: destino.email } });
 }
 
 export async function borrarCliente(env, request, id, ip) {
@@ -270,6 +296,8 @@ export async function cancelarPago(env, stripe, request, id, ip) {
 
 export async function reactivarPago(env, request, id, ip) {
   await leerJson(request).catch(() => ({}));
+  const de = await env.DB.prepare('SELECT p.estado FROM pagos pg JOIN proyectos p ON p.id = pg.proyecto_id WHERE pg.id = ?').bind(id).first();
+  if (de?.estado === 'cancelado') throw new ErrorHttp(409, 'El proyecto está cancelado. Cambia primero su estado y luego reactiva la liga.');
   const r = await env.DB.prepare("UPDATE pagos SET estado = 'pendiente' WHERE id = ? AND estado = 'cancelado'").bind(id).run();
   if (!r.meta?.changes) throw new ErrorHttp(409, 'Solo se reactiva un pago cancelado.');
   const pago = await env.DB.prepare('SELECT proyecto_id FROM pagos WHERE id = ?').bind(id).first();
@@ -296,7 +324,7 @@ export async function agregarPago(env, request, proyectoId, ip, ligaPago) {
 }
 
 const ACCIONES = new Set(['entrada', 'entrada_fallida', 'bloqueo', 'crear_proyecto', 'editar_proyecto', 'borrar_proyecto', 'editar_cliente', 'borrar_cliente',
-  'editar_pago', 'cancelar_pago', 'reactivar_pago', 'agregar_pago', 'pago_manual', 'cobro_duplicado', 'pago_sin_registro', 'contrasena', 'cerrar_sesiones']);
+  'editar_pago', 'cancelar_pago', 'reactivar_pago', 'agregar_pago', 'pago_manual', 'cobro_duplicado', 'pago_sin_registro', 'contrasena', 'cerrar_sesiones', 'cerrar_accesos', 'mover_proyecto']);
 
 export async function verHistorial(env, url) {
   const limite = Math.min(500, Math.max(1, Number(url.searchParams.get('limite')) || 100));

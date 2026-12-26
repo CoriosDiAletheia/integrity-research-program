@@ -23,6 +23,7 @@
 //   GET  /api/admin/clientes            POST /api/admin/clientes/:id        POST /api/admin/clientes/:id/borrar
 //   POST /api/admin/proyectos/:id/borrar                                    POST /api/admin/proyectos/:id/pagos
 //   POST /api/admin/pagos/:id           POST /api/admin/pagos/:id/cancelar  POST /api/admin/pagos/:id/reactivar
+//   POST /api/admin/clientes/:id/cerrar-accesos                             POST /api/admin/proyectos/:id/cliente
 //   GET  /api/admin/historial
 
 import Stripe from 'stripe';
@@ -35,7 +36,7 @@ import { entrar, sesionAdmin, cambiarContrasena, cerrarSesiones, estadoContrasen
 import {
   asegurarTablas, anotar, revisarBloqueo, registrarFallo, limpiarFallos, podarEntradas, BLOQUEO, cerrarSesionStripe,
   listarClientes, editarCliente, borrarCliente, camposProyecto, borrarProyecto, editarPago, cancelarPago, reactivarPago,
-  agregarPago, verHistorial
+  agregarPago, verHistorial, cerrarAccesos, moverProyecto
 } from './gestion.js';
 import {
   enviarCorreo, correoAcceso, correoBienvenida, correoPagoRecibido, correoFichaOxxo, correoAvisoInterno
@@ -97,8 +98,12 @@ function ligaPago(env, pagoId) {
 // Días que dura el enlace que se manda por WhatsApp. Se puede abrir las veces que haga falta mientras esté vigente.
 const DIAS_ENLACE = 30;
 
-async function enlacePortal(env, email, segundos = 15 * 60) {
-  const t = await crearToken(env.SESSION_SECRET, 'acceso', { email: email.toLowerCase(), jti: idAleatorio('', 12) }, segundos);
+// El enlace apunta a la CUENTA del cliente (cid), no a su correo: sigue sirviendo si se corrige el correo y nunca
+// abre la cuenta de otra persona que después use ese correo. `proyecto` (código) solo dice cuál se muestra primero.
+async function enlacePortal(env, cliente, segundos = 15 * 60, proyecto = null) {
+  const t = await crearToken(env.SESSION_SECRET, 'acceso', {
+    cid: cliente.id, v: cliente.version_acceso || 0, ...(proyecto ? { p: proyecto } : {}), jti: idAleatorio('', 12)
+  }, segundos);
   // El token va después de "#": el navegador no lo manda a ningún servidor ni queda en registros.
   return `${env.SITE_URL}/portal.html#t=${t}`;
 }
@@ -402,8 +407,9 @@ async function trasPago(env, pago) {
   const cliente = await bd.cliente(env, proyecto.cliente_id);
   if (proyecto.estado === 'cotizado') {
     await env.DB.prepare("UPDATE proyectos SET estado = 'activo', etapa = COALESCE(etapa, 'Arranque'), actualizado = datetime('now') WHERE id = ?").bind(proyecto.id).run();
-    const enlace = await enlacePortal(env, cliente.email, DIAS_ENLACE * 86400);
-    const c = correoBienvenida(env, { nombre: cliente.nombre, proyecto, enlacePortal: enlace });
+    const enlace = await enlacePortal(env, cliente, DIAS_ENLACE * 86400, proyecto.codigo);
+    const otro = await env.DB.prepare("SELECT 1 AS si FROM pagos pg JOIN proyectos p ON p.id = pg.proyecto_id WHERE p.cliente_id = ? AND p.id != ? AND p.es_prueba = 0 AND pg.estado = 'pagado' LIMIT 1").bind(cliente.id, proyecto.id).first();
+    const c = correoBienvenida(env, { nombre: cliente.nombre, proyecto, enlacePortal: enlace, recurrente: Boolean(otro) });
     tareas.push(enviarCorreo(env, { para: cliente.email, ...c }));
   } else {
     const c = correoPagoRecibido(env, { nombre: cliente.nombre, proyecto, pago });
@@ -477,7 +483,7 @@ async function pedirAcceso(env, request) {
   if (!emailValido(email)) throw new ErrorHttp(400, 'Escribe un correo válido.');
   const cliente = await bd.clientePorEmail(env, email);
   if (cliente) {
-    const enlace = await enlacePortal(env, email);
+    const enlace = await enlacePortal(env, cliente);
     await enviarCorreo(env, { para: email, ...correoAcceso(env, { nombre: cliente.nombre, enlace }) });
   }
   // Misma respuesta exista o no el correo: así nadie puede averiguar quién es cliente.
@@ -492,10 +498,14 @@ async function crearSesion(env, request) {
   // El enlace vale por tiempo, no por número de usos. accesos_usados guarda solo los que ya no deben servir.
   const anulado = await env.DB.prepare('SELECT 1 AS si FROM accesos_usados WHERE jti = ?').bind(carga.jti).first();
   if (anulado) throw new ErrorHttp(401, 'Este enlace ya no está activo. Pide uno nuevo.');
-  const cliente = await bd.clientePorEmail(env, carga.email);
+  // Los enlaces de antes solo traían el correo: siguen sirviendo hasta que caduquen, salvo que ese correo
+  // sea hoy de una cuenta creada después del enlace (sería otra persona).
+  const cliente = carga.cid ? await bd.cliente(env, carga.cid) : carga.email ? await bd.clientePorEmail(env, carga.email) : null;
   if (!cliente) throw new ErrorHttp(401, 'No encontramos tu cuenta.');
-  const sesion = await crearToken(env.SESSION_SECRET, 'sesion', { cid: cliente.id }, 7 * 24 * 3600);
-  return json({ ok: true, sesion });
+  if (!carga.cid && Date.parse(String(cliente.creado).replace(' ', 'T') + 'Z') / 1000 > carga.iat + 5) throw new ErrorHttp(401, 'Este enlace ya no está activo. Pide uno nuevo.');
+  if ((carga.v || 0) !== (cliente.version_acceso || 0)) throw new ErrorHttp(401, 'Este enlace ya no está activo. Pide uno nuevo.');
+  const sesion = await crearToken(env.SESSION_SECRET, 'sesion', { cid: cliente.id, v: cliente.version_acceso || 0 }, 7 * 24 * 3600);
+  return json({ ok: true, sesion, proyecto: carga.p || null });
 }
 
 async function clienteDeSesion(env, request) {
@@ -504,22 +514,25 @@ async function clienteDeSesion(env, request) {
   const carga = await verificarToken(env.SESSION_SECRET, 'sesion', token);
   if (!carga) throw new ErrorHttp(401, 'Tu sesión terminó. Vuelve a entrar.');
   const cliente = await bd.cliente(env, carga.cid);
-  if (!cliente) throw new ErrorHttp(401, 'Tu sesión terminó. Vuelve a entrar.');
+  if (!cliente || (carga.v || 0) !== (cliente.version_acceso || 0)) throw new ErrorHttp(401, 'Tu sesión terminó. Vuelve a entrar.');
   return cliente;
 }
 
 async function yo(env, request) {
   const cliente = await clienteDeSesion(env, request);
-  const { results: proyectos } = await env.DB.prepare('SELECT * FROM proyectos WHERE cliente_id = ? ORDER BY creado DESC').bind(cliente.id).all();
+  // El más reciente primero; los cancelados al final. Una sola consulta de pagos, no una por proyecto.
+  const { results: proyectos } = await env.DB.prepare("SELECT * FROM proyectos WHERE cliente_id = ? ORDER BY (estado = 'cancelado'), creado DESC, rowid DESC").bind(cliente.id).all();
+  const { results: todos } = await env.DB.prepare('SELECT pg.* FROM pagos pg JOIN proyectos p ON p.id = pg.proyecto_id WHERE p.cliente_id = ? ORDER BY pg.orden, pg.creado').bind(cliente.id).all();
   const salida = [];
   for (const p of proyectos) {
-    const { results: pagos } = await env.DB.prepare('SELECT * FROM pagos WHERE proyecto_id = ? ORDER BY orden, creado').bind(p.id).all();
+    const pagos = todos.filter(x => x.proyecto_id === p.id);
     let entregables = [];
     try { entregables = JSON.parse(p.entregables || '[]'); } catch { entregables = []; }
     salida.push({
       codigo: p.codigo, titulo: p.titulo, servicio: SERVICIOS[p.servicio] || p.servicio, descripcion: p.descripcion, brief: p.brief || null,
       estado: p.estado, etapa: p.etapa, avance: p.avance, publicacion: p.publicacion,
       total: pagos.length ? pesos(p.total_centavos, p.moneda) : 'No aplica', actualizado: p.actualizado,
+      creado: p.creado,
       entregables: entregables.filter(e => e && /^https:\/\//.test(e.url)).map(e => ({ nombre: texto(e.nombre, 120), url: e.url })),
       // Proyecto sin cobros en el portal: una sola fila informativa, sin montos ni ligas.
       pagos: !pagos.length ? [{ concepto: 'Pago y recibo', monto: 'No aplica', estado: 'No aplica', pagado_en: null, comprobante: null, ficha_oxxo: null, liga: null }] : pagos.map(x => ({
@@ -629,7 +642,7 @@ async function adminEstado(env, url, stripe) {
   return json({
     ok: true, base: { lista: base !== null, proyectos: base }, contrasena: await estadoContrasena(env), cobro,
     correos: Boolean(env.RESEND_API_KEY), antispam: Boolean(env.TURNSTILE_SECRET), sitio: env.SITE_URL || null, aviso_interno: Boolean(env.ADMIN_EMAIL),
-    version_api: 2,
+    version_api: 3,
     defensas: {
       bloqueo: BLOQUEO,
       turnstile_panel: env.PANEL_TURNSTILE === '1' && Boolean(env.TURNSTILE_SECRET),
@@ -639,18 +652,33 @@ async function adminEstado(env, url, stripe) {
   });
 }
 
+const TOPE_LISTA = 500;
+
 async function adminListar(env) {
   const { results } = await env.DB.prepare(`
     SELECT p.*, c.nombre AS cliente_nombre, c.email AS cliente_email, c.organizacion AS cliente_org, c.telefono AS cliente_tel,
       df.rfc AS fiscal_rfc, df.razon_social AS fiscal_razon, df.regimen_fiscal AS fiscal_regimen, df.codigo_postal AS fiscal_cp
     FROM proyectos p JOIN clientes c ON c.id = p.cliente_id LEFT JOIN datos_fiscales df ON df.cliente_id = c.id
-    ORDER BY p.creado DESC LIMIT 200`).all();
+    ORDER BY p.creado DESC, p.rowid DESC LIMIT ${TOPE_LISTA}`).all();
+  // Todos los pagos en UNA consulta: con una por proyecto, el plan gratuito de Cloudflare
+  // (50 consultas por petición) dejaría de abrir el panel al llegar a unos 45 proyectos.
+  const { results: todos } = await env.DB.prepare(`SELECT * FROM pagos WHERE proyecto_id IN (SELECT id FROM proyectos ORDER BY creado DESC, rowid DESC LIMIT ${TOPE_LISTA}) ORDER BY orden, creado`).all();
+  const porProyecto = new Map();
+  for (const x of todos) { if (!porProyecto.has(x.proyecto_id)) porProyecto.set(x.proyecto_id, []); porProyecto.get(x.proyecto_id).push(x); }
+  const { n: total } = await env.DB.prepare('SELECT COUNT(*) AS n FROM proyectos').first();
   const salida = [];
   for (const p of results) {
-    const { results: pagos } = await env.DB.prepare('SELECT * FROM pagos WHERE proyecto_id = ? ORDER BY orden').bind(p.id).all();
+    const pagos = porProyecto.get(p.id) || [];
     salida.push({ ...p, pagos: pagos.map(x => ({ ...x, liga: ligaPago(env, x.id), monto: pesos(x.monto_centavos, p.moneda) })) });
   }
-  return json({ ok: true, proyectos: salida });
+  return json({ ok: true, proyectos: salida, total });
+}
+
+/** Compara nombres sin acentos, mayúsculas ni orden: "Ana Perez" y "ANA PÉREZ LÓPEZ" son la misma persona. */
+export function mismoNombre(a, b) {
+  const partes = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const [x, y] = [partes(a), partes(b)].sort((m, n) => m.length - n.length);
+  return x.length > 0 && x.every(p => y.includes(p));
 }
 
 async function adminCrear(env, request, ip) {
@@ -666,20 +694,36 @@ async function adminCrear(env, request, ip) {
   if (!titulo) throw new ErrorHttp(400, 'Falta el título del proyecto.');
   const total = aCentavos(b.total);
   const plan = Array.isArray(b.pagos) && b.pagos.length ? b.pagos : [{ concepto: 'Anticipo 50 %', porcentaje: 50 }, { concepto: 'Liquidación 50 %', porcentaje: 50 }];
+  if (plan.some(x => !(Number(x.porcentaje) > 0))) throw new ErrorHttp(400, 'Cada pago necesita un porcentaje mayor que cero (concepto | %).');
   const suma = plan.reduce((a, x) => a + Number(x.porcentaje || 0), 0);
   if (Math.abs(suma - 100) > 0.01 || plan.length > 6) throw new ErrorHttp(400, 'Los porcentajes de pago deben sumar 100 (máximo 6 pagos).');
 
   let cliente = await bd.clientePorEmail(env, email);
+  const lote = [];
+  const organizacion = texto(c.organizacion, 160) || null, telefono = texto(c.telefono, 30) || null;
+  const recurrente = Boolean(cliente);
   if (!cliente) {
-    cliente = { id: idAleatorio('cli_', 12), email, nombre, organizacion: texto(c.organizacion, 160) || null, telefono: texto(c.telefono, 30) || null };
-    await env.DB.prepare('INSERT INTO clientes (id, email, nombre, organizacion, telefono) VALUES (?, ?, ?, ?, ?)')
-      .bind(cliente.id, cliente.email, cliente.nombre, cliente.organizacion, cliente.telefono).run();
+    cliente = { id: idAleatorio('cli_', 12), email, nombre, organizacion, telefono };
+    lote.push(env.DB.prepare('INSERT INTO clientes (id, email, nombre, organizacion, telefono) VALUES (?, ?, ?, ?, ?)')
+      .bind(cliente.id, cliente.email, cliente.nombre, cliente.organizacion, cliente.telefono));
+  } else {
+    // El proyecto entra a la cuenta de ese correo y su dueño lo ve en su portal: si el nombre no coincide, se pregunta.
+    if (b.confirmar_cliente !== true && !mismoNombre(nombre, cliente.nombre)) {
+      throw new ErrorHttp(409, `Ese correo ya es de ${cliente.nombre}. Revisa el correo: el proyecto nuevo aparecería en su portal.`, { codigo: 'cliente_distinto', cliente: { nombre: cliente.nombre } });
+    }
+    // Mismo cliente, título y total hace unos minutos: casi siempre es un doble clic.
+    const igual = b.confirmar_duplicado === true ? null : await env.DB.prepare("SELECT codigo FROM proyectos WHERE cliente_id = ? AND titulo = ? AND total_centavos = ? AND estado != 'cancelado' AND creado >= datetime('now', '-10 minutes')").bind(cliente.id, titulo, total).first();
+    if (igual) throw new ErrorHttp(409, `Hace unos minutos ya creaste este mismo proyecto (${igual.codigo}).`, { codigo: 'posible_duplicado', proyecto: igual.codigo });
+    // Se completan los datos que faltaban; los que ya tenía solo se cambian en la pestaña Clientes.
+    if ((!cliente.telefono && telefono) || (!cliente.organizacion && organizacion)) {
+      lote.push(env.DB.prepare('UPDATE clientes SET telefono = COALESCE(telefono, ?), organizacion = COALESCE(organizacion, ?) WHERE id = ?').bind(telefono, organizacion, cliente.id));
+    }
   }
   const proyecto = { id: idAleatorio('prj_', 12), codigo: codigoProyecto(), moneda: 'mxn' };
   const publicacion = ['coautoria', 'anonimizado', 'no_publicar', 'pendiente'].includes(b.publicacion) ? b.publicacion : 'pendiente';
   const esPrueba = b.es_prueba === true || b.es_prueba === 1 || b.es_prueba === '1' ? 1 : 0;
-  const lote = [env.DB.prepare('INSERT INTO proyectos (id, codigo, cliente_id, servicio, titulo, descripcion, total_centavos, publicacion, es_prueba) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(proyecto.id, proyecto.codigo, cliente.id, servicio, titulo, texto(b.descripcion, 2000) || null, total, publicacion, esPrueba)];
+  lote.push(env.DB.prepare('INSERT INTO proyectos (id, codigo, cliente_id, servicio, titulo, descripcion, total_centavos, publicacion, es_prueba) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(proyecto.id, proyecto.codigo, cliente.id, servicio, titulo, texto(b.descripcion, 2000) || null, total, publicacion, esPrueba));
   // Reparte el total; el último pago absorbe el redondeo para que la suma sea exacta.
   let acumulado = 0;
   const pagos = plan.map((x, i) => {
@@ -687,6 +731,7 @@ async function adminCrear(env, request, ip) {
     acumulado += monto;
     return { id: idAleatorio('pay_', 18), concepto: texto(x.concepto, 80) || `Pago ${i + 1}`, monto, orden: i + 1 };
   });
+  if (pagos.some(p => p.monto <= 0)) throw new ErrorHttp(400, 'Un pago queda en cero con ese total. Revisa los porcentajes.');
   for (const p of pagos) {
     lote.push(env.DB.prepare('INSERT INTO pagos (id, proyecto_id, concepto, monto_centavos, orden) VALUES (?, ?, ?, ?, ?)')
       .bind(p.id, proyecto.id, p.concepto, p.monto, p.orden));
@@ -696,6 +741,7 @@ async function adminCrear(env, request, ip) {
   return json({
     ok: true,
     proyecto: { ...proyecto, titulo },
+    cliente: { id: cliente.id, nombre: cliente.nombre, recurrente },
     pagos: pagos.map(p => ({ id: p.id, concepto: p.concepto, monto: pesos(p.monto), liga: ligaPago(env, p.id) }))
   }, 201);
 }
@@ -755,8 +801,18 @@ async function adminEnlace(env, request) {
   const email = texto(b.email, 254).toLowerCase();
   const cliente = await bd.clientePorEmail(env, email);
   if (!cliente) throw new ErrorHttp(404, 'No hay cliente con ese correo.');
-  // Para mandarlo por WhatsApp cuando el correo no está configurado.
-  return json({ ok: true, dias: DIAS_ENLACE, enlace: await enlacePortal(env, email, DIAS_ENLACE * 86400) });
+  const { results: suyos } = await env.DB.prepare("SELECT id, codigo, titulo, estado FROM proyectos WHERE cliente_id = ? ORDER BY (estado = 'cancelado'), creado DESC, rowid DESC").bind(cliente.id).all();
+  let primero = suyos[0] || null;
+  if (b.proyecto_id) {
+    primero = suyos.find(p => p.id === b.proyecto_id);
+    if (!primero) throw new ErrorHttp(409, 'Ese proyecto no es de este cliente. Recarga la lista.');
+  }
+  // Para mandarlo por WhatsApp cuando el correo no está configurado. Sin proyecto elegido, el portal abre en el más reciente.
+  return json({
+    ok: true, dias: DIAS_ENLACE, enlace: await enlacePortal(env, cliente, DIAS_ENLACE * 86400, b.proyecto_id ? primero.codigo : null),
+    cliente: { nombre: cliente.nombre, telefono: cliente.telefono }, total: suyos.length,
+    primero: primero && { codigo: primero.codigo, titulo: primero.titulo }
+  });
 }
 
 async function adminMetricas(env, url) {
@@ -821,6 +877,8 @@ export async function manejar(request, env, ctx, deps = {}) {
       else if (m === 'GET' && sub === 'clientes') r = await listarClientes(env);
       else if (m === 'POST' && (mm = sub.match(/^clientes\/(cli_[A-Za-z0-9_-]+)$/))) r = await editarCliente(env, request, mm[1], ip);
       else if (m === 'POST' && (mm = sub.match(/^clientes\/(cli_[A-Za-z0-9_-]+)\/borrar$/))) r = await borrarCliente(env, request, mm[1], ip);
+      else if (m === 'POST' && (mm = sub.match(/^clientes\/(cli_[A-Za-z0-9_-]+)\/cerrar-accesos$/))) r = await cerrarAccesos(env, mm[1], ip);
+      else if (m === 'POST' && (mm = sub.match(/^proyectos\/(prj_[A-Za-z0-9_-]+)\/cliente$/))) r = await moverProyecto(env, stripe, request, mm[1], ip);
       else if (m === 'GET' && sub === 'historial') r = await verHistorial(env, url);
       else if (m === 'POST' && sub === 'enlace-portal') r = await adminEnlace(env, request);
       else if (m === 'GET' && sub === 'metricas') r = await adminMetricas(env, url);
@@ -832,7 +890,7 @@ export async function manejar(request, env, ctx, deps = {}) {
     for (const [k, v] of Object.entries(h)) r.headers.set(k, v);
     return r;
   } catch (e) {
-    if (e instanceof ErrorHttp) return error(e.estado, e.message, h);
+    if (e instanceof ErrorHttp) return e.datos ? json({ ok: false, error: e.message, ...e.datos }, e.estado, h) : error(e.estado, e.message, h);
     if (e?.type?.startsWith?.('Stripe')) {
       console.error('Stripe', e.type, e.code, e.message);
       return error(502, 'Stripe no respondió como esperábamos. Inténtalo de nuevo en unos minutos o escríbenos por WhatsApp.', h);

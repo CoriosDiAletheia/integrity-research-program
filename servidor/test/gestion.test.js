@@ -351,7 +351,7 @@ test('gestión: funciona con una base creada antes de estas columnas y tablas', 
   assert.equal((await admin(env, stripe, '/api/admin/metricas')).status, 200);
   assert.equal((await admin(env, stripe, '/api/admin/historial')).status, 200);
   const e = await (await admin(env, stripe, '/api/admin/estado')).json();
-  assert.equal(e.version_api, 2);
+  assert.equal(e.version_api, 3);
 });
 
 test('gestión: no hay SQL libre ni rutas para tocar otras tablas', async () => {
