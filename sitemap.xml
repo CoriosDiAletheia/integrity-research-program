@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Mapa del sitio para buscadores. Si cambias de dominio, reemplaza la dirección de cada página. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://coriosdialetheia.github.io/integrity-research-program/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://coriosdialetheia.github.io/integrity-research-program/nosotros.html</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://coriosdialetheia.github.io/integrity-research-program/servicios.html</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://coriosdialetheia.github.io/integrity-research-program/proyectos.html</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://coriosdialetheia.github.io/integrity-research-program/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://coriosdialetheia.github.io/integrity-research-program/nosotros.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://coriosdialetheia.github.io/integrity-research-program/victor-quintero.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://coriosdialetheia.github.io/integrity-research-program/servicios.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://coriosdialetheia.github.io/integrity-research-program/proyectos.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://coriosdialetheia.github.io/integrity-research-program/portafolio.html</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://coriosdialetheia.github.io/integrity-research-program/blog.html</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://coriosdialetheia.github.io/integrity-research-program/investigaciones.html</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://coriosdialetheia.github.io/integrity-research-program/integrity-en-2026.html</loc><lastmod>2026-12-25</lastmod></url>
@@ -18,8 +20,8 @@
   <url><loc>https://coriosdialetheia.github.io/integrity-research-program/nuestra-metodologia.html</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://coriosdialetheia.github.io/integrity-research-program/conoce-nuestros-origenes.html</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://coriosdialetheia.github.io/integrity-research-program/nanoparticulas-de-zinc-para-el-limon.html</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://coriosdialetheia.github.io/integrity-research-program/contacto.html</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://coriosdialetheia.github.io/integrity-research-program/guia-de-inicio.html</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://coriosdialetheia.github.io/integrity-research-program/contacto.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://coriosdialetheia.github.io/integrity-research-program/guia-de-inicio.html</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://coriosdialetheia.github.io/integrity-research-program/terminos.html</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://coriosdialetheia.github.io/integrity-research-program/aviso-de-privacidad.html</loc><lastmod>2026-12-21</lastmod></url>
 </urlset>

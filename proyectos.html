@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Proyectos bandera — Integrity Research Program</title>
-  <meta name="description" content="GloCo, propuesta de globo estratosférico en Colima, y Ad Astra, visión a largo plazo de un cohete independiente hacia la línea de Kármán. Sin lanzamientos a la fecha." data-en-content="GloCo, a proposed stratospheric balloon in Colima, and Ad Astra, a long-term vision of an independent rocket toward the Kármán line. No launches to date.">
+  <title>Proyectos — Integrity Research Program</title>
+  <meta name="description" content="Estudios terminados, un ejemplo propio con datos públicos, el telescopio Tenacity en diseño y las propuestas GloCo y Ad Astra. Cada proyecto dice en qué etapa va." data-en-content="Finished studies, our own public-data example, the Tenacity telescope in design and the GloCo and Ad Astra proposals. Each project says what stage it is in.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Integrity Research Program">
-  <meta property="og:title" content="Proyectos bandera — Integrity Research Program">
-  <meta property="og:description" content="GloCo, propuesta de globo estratosférico en Colima, y Ad Astra, visión a largo plazo de un cohete independiente hacia la línea de Kármán. Sin lanzamientos a la fecha.">
+  <meta property="og:title" content="Proyectos — Integrity Research Program">
+  <meta property="og:description" content="Estudios terminados, un ejemplo propio con datos públicos, el telescopio Tenacity en diseño y las propuestas GloCo y Ad Astra. Cada proyecto dice en qué etapa va.">
   <meta property="og:url" content="https://coriosdialetheia.github.io/integrity-research-program/proyectos.html">
   <meta property="og:image" content="https://coriosdialetheia.github.io/integrity-research-program/assets/img/og/proyectos.jpg">
   <meta property="og:image:width" content="1200">
@@ -21,68 +21,154 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
-  <link rel="stylesheet" href="assets/css/styles.css?v=16">
+  <link rel="stylesheet" href="assets/css/styles.css?v=23">
   <script>(function(d){d.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('irp-lang')||'es';if(l!=='en')l='es';d.setAttribute('data-lang',l);d.lang=l}catch(e){}})(document.documentElement)</script>
-  <script src="assets/js/main.js?v=19" defer></script>
-  <script src="assets/js/space.js?v=17" defer></script>
+  <script src="assets/js/main.js?v=22" defer></script>
+  <script src="assets/js/space.js?v=19" defer></script>
   <script src="assets/js/word.js?v=12" defer></script>
-  <script src="assets/js/topo.js?v=12" defer></script>
-  <script src="assets/js/hero-fx.js?v=1" defer></script>
+  <script src="assets/js/topo.js?v=14" defer></script>
+  <script src="assets/js/hero-fx.js?v=3" defer></script>
 </head>
-<body data-page="proyectos" data-title-en="Flagship projects — Integrity Research Program">
+<body data-page="proyectos" data-title-en="Projects — Integrity Research Program">
   <a class="skip-link" href="#main"><span lang="es">Saltar al contenido</span><span lang="en">Skip to content</span></a>
   <header class="site-header" data-site-header></header>
 
   <main id="main">
-    <section class="page-hero page-hero--video page-hero--fx" data-tone="night">
-      <div class="page-hero__bg video-bg" data-video="proyectos" aria-hidden="true"><img src="assets/video/proyectos.webp" width="1600" height="900" alt="" decoding="async" fetchpriority="high"></div>
+    <section class="page-hero page-hero--video page-hero--cohete" data-tone="night" data-cohete>
+      <div class="page-hero__bg video-bg" aria-hidden="true"><img src="assets/video/cohete.webp" width="1920" height="1080" alt="" decoding="async" fetchpriority="high"><canvas class="cohete__gl"></canvas></div>
       <div class="container page-hero__grid">
         <div>
-          <p class="eyebrow" data-reveal><span lang="es">Proyectos bandera · Propuestas</span><span lang="en">Flagship projects · Proposals</span></p>
+          <p class="cohete__frases" aria-hidden="true"><span class="on" data-frase><span lang="es">Todo empieza con una pregunta.</span><span lang="en">It all starts with a question.</span></span><span data-frase><span lang="es">La evidencia abre el camino.</span><span lang="en">Evidence opens the way.</span></span><span data-frase><span lang="es">Hacia las estrellas, juntos.</span><span lang="en">Toward the stars, together.</span></span></p>
           <h1 class="h1 page-hero__title mt-m" data-split>
-            <span lang="es">Hacia las estrellas, juntos.</span>
-            <span lang="en">Toward the stars, together.</span>
+            <span lang="es">Lo que hicimos y lo que queremos hacer.</span>
+            <span lang="en">What we have done and what we want to do.</span>
           </h1>
         </div>
         <div class="page-hero__aside" data-reveal style="--d:300ms">
-          <p class="lead"><span lang="es">Propuestas propias para mostrar que la ciencia honesta y transparente podría transformar realidades desde Colima.</span><span lang="en">Our own proposals to show that honest, transparent science could transform realities from Colima.</span></p>
-          <div class="chips">
-            <span class="chip"><span lang="es">Autonomía intelectual</span><span lang="en">Intellectual autonomy</span></span>
-            <span class="chip"><span lang="es">Transparencia total</span><span lang="en">Full transparency</span></span>
-            <span class="chip"><span lang="es">Impacto múltiple</span><span lang="en">Multiple impact</span></span>
-            <span class="chip"><span lang="es">Documentación exhaustiva</span><span lang="en">Exhaustive documentation</span></span>
+          <p class="lead"><span lang="es">Estudios terminados, diseños en marcha y propuestas para llegar más alto. Cada uno dice con claridad en qué etapa va.</span><span lang="en">Finished studies, designs under way and proposals to reach higher. Each one clearly says what stage it is in.</span></p>
+          <div class="chips"><a class="chip" href="#terminados"><span lang="es">Terminados</span><span lang="en">Finished</span></a><a class="chip" href="#ejemplo"><span lang="es">Ejemplo propio</span><span lang="en">Our own example</span></a><a class="chip" href="#en-diseno"><span lang="es">En diseño</span><span lang="en">In design</span></a><a class="chip" href="#propuestas"><span lang="es">Propuestas</span><span lang="en">Proposals</span></a></div>
+        </div>
+      </div>
+      <div class="cohete__hud" aria-hidden="true"><span class="cohete__bar"><i></i></span><p><b data-km>0.5</b> km</p><p><span data-capa><span lang="es">Superficie</span><span lang="en">Surface</span></span><span data-capa hidden><span lang="es">Estratósfera</span><span lang="en">Stratosphere</span></span><span data-capa hidden><span lang="es">Mesósfera</span><span lang="en">Mesosphere</span></span><span data-capa hidden><span lang="es">Termósfera</span><span lang="en">Thermosphere</span></span><span data-capa hidden><span lang="es">Línea de Kármán</span><span lang="en">Kármán line</span></span></p><p><span lang="es">Recorrido ilustrativo</span><span lang="en">Illustrative journey</span></p></div>
+      <button class="video-pausa" type="button" hidden><span class="sr-only"><span lang="es">Pausar o seguir la animación</span><span lang="en">Pause or resume the animation</span></span></button>
+    </section>
+
+    <section class="section section--tight" data-tone="paper">
+      <div class="container altitude rutas con-fila">
+        <aside class="ruta-lado" data-ruta>
+          <p class="ruta-lado__k" id="ruta-k1"><span lang="es">Seis proyectos</span><span lang="en">Six projects</span></p>
+          <ul class="ruta-lado__i" aria-labelledby="ruta-k1"><li><a href="#zinc"><span lang="es">Zinc para el limón</span><span lang="en">Zinc for lime trees</span></a></li><li><a href="#confidencial"><span lang="es">Estudio de terreno</span><span lang="en">Land study</span></a></li><li><a href="#armeria"><span lang="es">Río Armería</span><span lang="en">Armería River</span></a></li><li><a href="#tenacity"><span lang="es">Tenacity 10″</span><span lang="en">Tenacity 10″</span></a></li><li><a href="#gloco"><span lang="es">GloCo</span><span lang="en">GloCo</span></a></li><li><a href="#ad-astra"><span lang="es">Ad Astra</span><span lang="en">Ad Astra</span></a></li></ul>
+          <p class="ruta-lado__k"><span lang="es">Etapa del que estás viendo</span><span lang="en">Stage of the one on screen</span></p>
+          <ol class="ruta-v"><li><span lang="es">Pregunta</span><span lang="en">Question</span></li><li><span lang="es">Diseño</span><span lang="en">Design</span></li><li><span lang="es">Análisis o construcción</span><span lang="en">Analysis or build</span></li><li><span lang="es">Resultado</span><span lang="en">Result</span></li><li><span lang="es">Prueba en campo</span><span lang="en">Field test</span></li></ol>
+        </aside>
+        <nav class="fila-indice" aria-label="Proyectos" data-en-aria-label="Projects"><ul><li><a href="#zinc"><span lang="es">Zinc para el limón</span><span lang="en">Zinc for lime trees</span></a></li><li><a href="#confidencial"><span lang="es">Estudio de terreno</span><span lang="en">Land study</span></a></li><li><a href="#armeria"><span lang="es">Río Armería</span><span lang="en">Armería River</span></a></li><li><a href="#tenacity"><span lang="es">Tenacity 10″</span><span lang="en">Tenacity 10″</span></a></li><li><a href="#gloco"><span lang="es">GloCo</span><span lang="en">GloCo</span></a></li><li><a href="#ad-astra"><span lang="es">Ad Astra</span><span lang="en">Ad Astra</span></a></li></ul></nav>
+        <div>
+          <section class="pry-g" id="terminados">
+            <h2 class="pry-g__t"><span lang="es">Terminados</span><span lang="en">Finished</span></h2>
+            <article class="pry" id="zinc" data-etapa="4">
+              <div class="pry__img photo-wrap"><img class="photo" src="assets/img/fotos/irp-zinc-900x600.webp" width="900" height="600" loading="lazy" decoding="async" alt="Simulación de dos gránulos de urea con zinc en el suelo" data-en-alt="Simulation of two zinc-coated urea granules in soil"></div>
+              <div class="pry__txt">
+                <p class="pry__estado"><span lang="es">Estudio simulado, publicado completo</span><span lang="en">Simulated study, published in full</span></p>
+                <h3 class="pry__t"><span lang="es">Zinc para el limón de Tecomán</span><span lang="en">Zinc for Tecomán lime trees</span></h3>
+                <p><span lang="es">El zinc puesto en la urea casi no llega al árbol. Repartir mejor el nitrógeno sí ayudaría a la cosecha.</span><span lang="en">Zinc added to urea hardly reaches the tree. Spreading nitrogen out better would help the harvest.</span></p>
+                <ol class="ruta" aria-label="Etapa del proyecto" data-en-aria-label="Project stage"><li class="hecho"><span lang="es">Pregunta</span><span lang="en">Question</span></li><li class="hecho"><span lang="es">Diseño</span><span lang="en">Design</span></li><li class="hecho"><span lang="es">Análisis o construcción</span><span lang="en">Analysis or build</span></li><li class="hecho"><span lang="es">Resultado</span><span lang="en">Result</span></li><li class="ahora"><span lang="es">Prueba en campo</span><span lang="en">Field test</span></li></ol>
+                <p class="pry__nota"><span lang="es">Falta probarlo en una huerta real.</span><span lang="en">It still needs a trial in a real orchard.</span></p>
+                <a class="link-arrow" href="nanoparticulas-de-zinc-para-el-limon.html"><span lang="es">Leer el estudio</span><span lang="en">Read the study</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
+              </div>
+            </article>
+            <article class="pry" id="confidencial" data-etapa="3.5">
+              <div class="pry__img pry__img--reserva" aria-hidden="true"><span><span lang="es">Confidencial</span><span lang="en">Confidential</span></span></div>
+              <div class="pry__txt">
+                <p class="pry__estado"><span lang="es">Estudio terminado, confidencial</span><span lang="en">Completed study, confidential</span></p>
+                <h3 class="pry__t"><span lang="es">Estudio técnico remoto de terreno</span><span lang="en">Remote technical land study</span></h3>
+                <p><span lang="es">Los resultados, el lugar y el cliente se mantienen en reserva.</span><span lang="en">Results, place and client are kept private.</span></p>
+                <ol class="ruta" aria-label="Etapa del proyecto" data-en-aria-label="Project stage"><li class="hecho"><span lang="es">Pregunta</span><span lang="en">Question</span></li><li class="hecho"><span lang="es">Diseño</span><span lang="en">Design</span></li><li class="hecho"><span lang="es">Análisis o construcción</span><span lang="en">Analysis or build</span></li><li class="hecho"><span lang="es">Resultado</span><span lang="en">Result</span></li><li class=""><span lang="es">Prueba en campo</span><span lang="en">Field test</span></li></ol>
+                <p class="pry__nota"><span lang="es">Solo contamos que existe.</span><span lang="en">We only say that it exists.</span></p>
+                <a class="link-arrow" href="servicios.html#terreno"><span lang="es">Pedir un estudio así</span><span lang="en">Request a study like this</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
+              </div>
+            </article>
+          </section>
+          <section class="pry-g" id="ejemplo">
+            <h2 class="pry-g__t"><span lang="es">Ejemplo propio</span><span lang="en">Our own example</span></h2>
+            <article class="pry" id="armeria" data-etapa="4">
+              <div class="pry__img photo-wrap"><img class="photo" src="assets/img/fotos/irp-terreno-900x600.webp" width="900" height="600" loading="lazy" decoding="async" alt="Foto satelital y relieve de la costa de Colima" data-en-alt="Satellite photo and terrain of the Colima coast"></div>
+              <div class="pry__txt">
+                <p class="pry__estado"><span lang="es">Hecho por nosotros con datos públicos, no para un cliente</span><span lang="en">Made by us with public data, not for a client</span></p>
+                <h3 class="pry__t"><span lang="es">Un terreno, sin pisarlo</span><span lang="en">Land, without setting foot on it</span></h3>
+                <p><span lang="es">Relieve, agua, verdor y lluvia de la desembocadura del río Armería, en un mapa que puedes explorar.</span><span lang="en">Terrain, water, greenness and rainfall at the mouth of the Armería River, on a map you can explore.</span></p>
+                <ol class="ruta" aria-label="Etapa del proyecto" data-en-aria-label="Project stage"><li class="hecho"><span lang="es">Pregunta</span><span lang="en">Question</span></li><li class="hecho"><span lang="es">Diseño</span><span lang="en">Design</span></li><li class="hecho"><span lang="es">Análisis o construcción</span><span lang="en">Analysis or build</span></li><li class="hecho"><span lang="es">Resultado</span><span lang="en">Result</span></li><li class="ahora"><span lang="es">Prueba en campo</span><span lang="en">Field test</span></li></ol>
+                <p class="pry__nota"><span lang="es">Falta verificarlo en el lugar.</span><span lang="en">It still needs to be checked on site.</span></p>
+                <a class="link-arrow" href="que-se-puede-saber-de-un-terreno-sin-pisarlo.html"><span lang="es">Explorar el mapa</span><span lang="en">Explore the map</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
+              </div>
+            </article>
+          </section>
+          <section class="pry-g" id="en-diseno">
+            <h2 class="pry-g__t"><span lang="es">En diseño</span><span lang="en">In design</span></h2>
+            <article class="pry" id="tenacity" data-etapa="1" data-abre>
+              <div class="pry__img photo-wrap"><img class="photo" src="assets/img/fotos/nasa-sdo-sol-560x560.webp" width="560" height="560" loading="lazy" decoding="async" alt="El Sol visto por el observatorio SDO de la NASA" data-en-alt="The Sun seen by NASA’s SDO observatory"></div>
+              <div class="pry__txt">
+                <p class="pry__estado"><span lang="es">En diseño, sin fecha</span><span lang="en">In design, no date yet</span></p>
+                <h3 class="pry__t"><span lang="es">Telescopio Tenacity 10″</span><span lang="en">Tenacity 10″ telescope</span></h3>
+                <p><span lang="es">Un Dobson de 10 pulgadas que apunta y sigue el cielo solo.</span><span lang="en">A 10-inch Dobsonian that points and tracks the sky by itself.</span></p>
+                <ol class="ruta ruta--curso" aria-label="Etapa del proyecto" data-en-aria-label="Project stage"><li class="hecho"><span lang="es">Pregunta</span><span lang="en">Question</span></li><li class="ahora"><span lang="es">Diseño</span><span lang="en">Design</span></li><li class=""><span lang="es">Análisis o construcción</span><span lang="en">Analysis or build</span></li><li class=""><span lang="es">Resultado</span><span lang="en">Result</span></li><li class=""><span lang="es">Prueba en campo</span><span lang="en">Field test</span></li></ol>
+                <p class="pry__nota"><span lang="es">Todavía falta mucho para que exista.</span><span lang="en">There is still a long way to go before it exists.</span></p>
+                
+              </div>
+              <details class="mas"><summary><span lang="es">Ver el diseño del telescopio</span><span lang="en">See the telescope design</span></summary><div class="mas__c">
+<div class="scope" data-tone="night"><div class="scope__grid">
+          <div class="scope__text">
+            <p><span class="soon"><span lang="es">En diseño</span><span lang="en">In design</span></span></p>
+            <h4 class="h1 mt-s"><span lang="es">Tenacity 10″ motorizado</span><span lang="en">Motorized Tenacity 10″</span></h4>
+            <p class="lead mt-m"><span lang="es">Un telescopio Dobson de 10 pulgadas que apunta y sigue el cielo solo. Lo diseñamos en Integrity para Tenacity Telescope, un proyecto relacionado, también de Colima.</span><span lang="en">A 10-inch Dobsonian telescope that points and tracks the sky by itself. We are designing it at Integrity for Tenacity Telescope, a related project, also from Colima.</span></p>
+            <p class="body-l mt-s"><span lang="es">Está en diseño y falta mucho: no tiene fecha ni está a la venta. Mientras tanto, Tenacity Telescope alinea telescopios a domicilio y enseña a usarlos.</span><span lang="en">It is in design and there is a long way to go: it has no date and is not for sale. In the meantime, Tenacity Telescope aligns telescopes at your home and teaches you how to use them.</span></p>
+            <div class="facts mt-m" data-reveal>
+              <div class="fact"><span class="fact__k"><span lang="es">Apertura</span><span lang="en">Aperture</span></span><span class="fact__v">10″</span></div>
+              <div class="fact"><span class="fact__k"><span lang="es">Montura</span><span lang="en">Mount</span></span><span class="fact__v"><span lang="es">Dobson motorizada</span><span lang="en">Motorized Dobsonian</span></span></div>
+              <div class="fact"><span class="fact__k"><span lang="es">Movimiento</span><span lang="en">Motion</span></span><span class="fact__v"><span lang="es">Seguimiento y apuntado automático</span><span lang="en">Automatic tracking and pointing</span></span></div>
+              <div class="fact"><span class="fact__k"><span lang="es">Estado</span><span lang="en">Status</span></span><span class="fact__v"><span lang="es">En diseño, sin fecha</span><span lang="en">In design, no date</span></span></div>
+            </div>
+            <a class="btn btn--primary mt-m" href="https://coriosdialetheia.github.io/mis-paginas-web/reales/tenacity-telescope/"><span lang="es">Visita Tenacity Telescope</span><span lang="en">Visit Tenacity Telescope</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
+          </div>
+          <div class="scope__art" data-reveal="fade">
+            <img class="scope__sun" src="assets/img/fotos/nasa-sdo-sol-1000x1000.webp" srcset="assets/img/fotos/nasa-sdo-sol-560x560.webp 560w, assets/img/fotos/nasa-sdo-sol-1000x1000.webp 1000w" sizes="(min-width: 1000px) 46vw, 92vw" width="1000" height="1000" loading="lazy" decoding="async" alt="El Sol en luz ultravioleta" data-en-alt="The Sun in ultraviolet light">
+            <svg class="scope__dob" viewBox="30 130 580 495" role="img" aria-label="Dibujo de un telescopio Dobson" data-en-aria-label="Line drawing of a Dobsonian telescope">
+              <g transform="matrix(-1 0 0 1 700 0)">
+              <ellipse cx="350" cy="600" rx="190" ry="20"/>
+              <path d="M210 590V430l40-30h30a70 70 0 0 0 140 0h30l40 30v160z"/>
+              <g class="scope__ota">
+                <g transform="rotate(-36 350 400)">
+                  <rect x="154" y="345" width="470" height="110" rx="4"/><path class="thin" d="M154 372h470M590 345v110"/>
+                  <rect x="128" y="355" width="26" height="90"/><rect x="520" y="303" width="40" height="42"/><rect x="528" y="276" width="24" height="27"/>
+                  <circle cx="350" cy="400" r="68"/><circle class="thin" cx="350" cy="400" r="56"/><circle class="dot" cx="350" cy="400" r="5"/>
+                </g>
+              </g>
+              </g>
+            </svg>
+            <p class="mono scope__credit"><span lang="es">Dibujo ilustrativo · Sol: cortesía de NASA/SDO y los equipos científicos AIA, EVE y HMI</span><span lang="en">Illustrative drawing · Sun: courtesy of NASA/SDO and the AIA, EVE, and HMI science teams</span></p>
           </div>
         </div>
       </div>
-      <canvas class="page-hero__fx" data-hero-fx="globo" aria-hidden="true"></canvas>
-    </section>
-
-    <section class="section" data-tone="paper">
-      <div class="container altitude">
-        <!-- Escala de altitud (sigue el desplazamiento) -->
-        <div class="alt-gauge-wrap" aria-hidden="true">
-          <p class="mono muted" style="margin-bottom:16px"><span lang="es">ALTITUD</span><span lang="en">ALTITUDE</span></p>
-          <div class="alt-gauge" data-alt-gauge>
-            <span class="alt-gauge__axis"></span>
-            <span class="alt-gauge__fill"></span>
-            <div class="alt-gauge__mark" data-km="0" style="bottom:0%"><span class="k">0 km</span><span class="t"></span><span class="n"><span lang="es">Superficie</span><span lang="en">Surface</span></span></div>
-            <div class="alt-gauge__mark" data-km="12" style="bottom:12%"><span class="k">12 km</span><span class="t"></span><span class="n"><span lang="es">Tropopausa</span><span lang="en">Tropopause</span></span></div>
-            <div class="alt-gauge__mark" data-km="35" style="bottom:35%"><span class="k">35 km</span><span class="t"></span><span class="n"><span lang="es">Meta GloCo</span><span lang="en">GloCo goal</span></span></div>
-            <div class="alt-gauge__mark" data-km="50" style="bottom:50%"><span class="k">50 km</span><span class="t"></span><span class="n"><span lang="es">Estratopausa</span><span lang="en">Stratopause</span></span></div>
-            <div class="alt-gauge__mark" data-km="85" style="bottom:85%"><span class="k">85 km</span><span class="t"></span><span class="n"><span lang="es">Mesopausa</span><span lang="en">Mesopause</span></span></div>
-            <div class="alt-gauge__mark" data-km="100" style="bottom:100%"><span class="k">100 km</span><span class="t"></span><span class="n"><span lang="es">Línea de Kármán</span><span lang="en">Kármán line</span></span></div>
-            <span class="alt-gauge__probe"></span>
-            <span class="alt-gauge__readout" data-alt-readout>0.0 km</span>
-          </div>
-        </div>
-
-        <div data-alt-track>
-          <!-- ================= GLOCO ================= -->
-          <article id="gloco" class="stack" style="--gap:0">
+              </div></details>
+            </article>
+          </section>
+          <section class="pry-g" id="propuestas">
+            <h2 class="pry-g__t"><span lang="es">Propuestas</span><span lang="en">Proposals</span></h2>
+            <article class="pry" id="gloco" data-etapa="1" data-abre>
+              <div class="pry__img photo-wrap"><img class="photo" src="assets/img/fotos/pexels-12335839-800x450.webp" width="800" height="450" loading="lazy" decoding="async" alt="Horizonte de la Tierra sobre las nubes, imagen de archivo" data-en-alt="Earth’s horizon above the clouds, stock photo"></div>
+              <div class="pry__txt">
+                <p class="pry__estado"><span lang="es">Propuesta, sin lanzamientos a la fecha</span><span lang="en">Proposal, no launches to date</span></p>
+                <h3 class="pry__t"><span lang="es">GloCo, globo estratosférico</span><span lang="en">GloCo, stratospheric balloon</span></h3>
+                <p><span lang="es">Medir el aire de Colima hasta 30 a 35 km de altura: contaminación, clima de las huertas y volcán.</span><span lang="en">Measuring the air over Colima up to 30–35 km: pollution, orchard climate and the volcano.</span></p>
+                <ol class="ruta" aria-label="Etapa del proyecto" data-en-aria-label="Project stage"><li class="hecho"><span lang="es">Pregunta</span><span lang="en">Question</span></li><li class="ahora"><span lang="es">Diseño</span><span lang="en">Design</span></li><li class=""><span lang="es">Análisis o construcción</span><span lang="en">Analysis or build</span></li><li class=""><span lang="es">Resultado</span><span lang="en">Result</span></li><li class=""><span lang="es">Prueba en campo</span><span lang="en">Field test</span></li></ol>
+                <p class="pry__nota"><span lang="es">Busca aliados y patrocinio.</span><span lang="en">Looking for partners and sponsors.</span></p>
+                
+              </div>
+              <details class="mas"><summary><span lang="es">Ver la ficha técnica completa</span><span lang="en">See the full technical file</span></summary><div class="mas__c">
+          <article class="stack" style="--gap:0">
             <div class="section-head" style="margin-bottom:40px">
               <div class="section-head__meta">
                 <span class="eyebrow">GloCo</span>
-                <span class="section-head__index"><span lang="es">META</span><span lang="en">GOAL</span> ≤ 35 KM</span>
+                <span class="section-head__index"><span lang="es">META</span><span lang="en">GOAL</span> 30–35 KM</span>
               </div>
               <p><span class="soon"><span lang="es">Propuesta, sin lanzamientos a la fecha</span><span lang="en">Proposal, no launches to date</span></span></p>
               <h2 class="h1" data-split><span lang="es">Globo Estratosférico Colima</span><span lang="en">Colima Stratospheric Balloon</span></h2>
@@ -98,7 +184,20 @@
 
             <div class="karman mt-l" data-reveal>
               <p class="mono green"><span lang="es">MISIÓN PROPUESTA</span><span lang="en">PROPOSED MISSION</span></p>
-              <p class="quote" style="font-size:clamp(1.6rem,3vw,2.6rem)"><span lang="es">Mediríamos la troposfera y la estratosfera inferior, hasta 30 km, para caracterizar contaminación urbana, microclima agrícola y actividad volcánica.</span><span lang="en">We would measure the troposphere and lower stratosphere, up to 30 km, to characterize urban pollution, agricultural microclimate and volcanic activity.</span></p>
+              <p class="quote" style="font-size:clamp(1.6rem,3vw,2.6rem)"><span lang="es">Mediríamos la troposfera y la estratosfera, hasta una altura de 30 a 35 km, para caracterizar contaminación urbana, microclima agrícola y actividad volcánica.</span><span lang="en">We would measure the troposphere and the stratosphere, up to an altitude of 30–35 km, to characterize urban pollution, agricultural microclimate and volcanic activity.</span></p>
+            </div>
+
+            <h3 class="h3 mt-xl" data-reveal><span lang="es">Hasta dónde subiría</span><span lang="en">How high it would go</span></h3>
+            <div class="cols-2 mt-m sube">
+            <div class="sube__fx" data-fx-caja data-tone="night" data-reveal><canvas data-hero-fx="globo" aria-hidden="true"></canvas><p><span lang="es">Recorrido ilustrativo: sube, revienta y baja en paracaídas.</span><span lang="en">Illustrative journey: it rises, bursts and comes down by parachute.</span></p></div>
+            <div class="escala" data-reveal>
+              <i data-km="0" style="--km:0"><span><span lang="es">Colima</span><span lang="en">Colima</span></span></i>
+              <i data-km="12" style="--km:12"><span><span lang="es">Tropopausa: aquí vuelan los aviones</span><span lang="en">Tropopause: airliners fly here</span></span></i>
+              <b><span lang="es">GloCo, 30 a 35 km</span><span lang="en">GloCo, 30 to 35 km</span></b>
+              <i data-km="50" style="--km:50"><span><span lang="es">Estratopausa</span><span lang="en">Stratopause</span></span></i>
+              <i data-km="85" style="--km:85"><span><span lang="es">Mesopausa</span><span lang="en">Mesopause</span></span></i>
+              <i data-km="100" style="--km:100"><span><span lang="es">Línea de Kármán, la meta de Ad Astra</span><span lang="en">Kármán line, the Ad Astra goal</span></span></i>
+            </div>
             </div>
 
             <h3 class="h3 mt-xl" data-reveal><span lang="es">Objetivos científicos</span><span lang="en">Scientific objectives</span></h3>
@@ -121,7 +220,7 @@
                 <div class="objective__media photo-wrap"><img class="photo" src="assets/img/fotos/pexels-36707455-700x467.webp" width="700" height="467" loading="lazy" decoding="async" alt="El Volcán de Colima entre los árboles" data-en-alt="Colima Volcano seen through the trees"></div>
                 <span class="mono muted">03</span>
                 <h4 class="h4"><span lang="es">Emisiones volcánicas</span><span lang="en">Volcanic emissions</span></h4>
-                <p class="objective__q"><span lang="es">¿Es posible detectar firmas químicas del Volcán de Fuego desde la estratosfera inferior?</span><span lang="en">Can we detect chemical signatures of Volcán de Fuego from the lower stratosphere?</span></p>
+                <p class="objective__q"><span lang="es">¿Es posible detectar firmas químicas del Volcán de Fuego desde la estratosfera?</span><span lang="en">Can we detect chemical signatures of Volcán de Fuego from the stratosphere?</span></p>
                 <div class="chips"><span class="chip">SO₂</span><span class="chip"><span lang="es">Aerosoles</span><span lang="en">Aerosols</span></span><span class="chip"><span lang="es">Ceniza</span><span lang="en">Ash</span></span></div>
               </div>
             </div>
@@ -168,11 +267,20 @@
               </ol>
             </div>
           </article>
-
-          <hr class="rule mt-xl" data-reveal="line">
-
-          <!-- ================= AD ASTRA ================= -->
-          <article id="ad-astra" class="mt-xl" data-tone="night">
+              </div></details>
+            </article>
+            <article class="pry" id="ad-astra" data-etapa="0" data-abre>
+              <div class="pry__img photo-wrap"><img class="photo" src="assets/img/fotos/pexels-586041-800x450.webp" width="800" height="450" loading="lazy" decoding="async" alt="Estela de un cohete en una foto de archivo de larga exposición" data-en-alt="Rocket trail in a long-exposure stock photo"></div>
+              <div class="pry__txt">
+                <p class="pry__estado"><span lang="es">Propuesta, sin lanzamientos a la fecha</span><span lang="en">Proposal, no launches to date</span></p>
+                <h3 class="pry__t"><span lang="es">Ad Astra, cohete independiente</span><span lang="en">Ad Astra, independent rocket</span></h3>
+                <p><span lang="es">Una visión a largo plazo: que un cohete hecho en México llegue algún día a 100 km de altura.</span><span lang="en">A long-term vision: a rocket made in Mexico reaching 100 km one day.</span></p>
+                <ol class="ruta" aria-label="Etapa del proyecto" data-en-aria-label="Project stage"><li class="ahora"><span lang="es">Pregunta</span><span lang="en">Question</span></li><li class=""><span lang="es">Diseño</span><span lang="en">Design</span></li><li class=""><span lang="es">Análisis o construcción</span><span lang="en">Analysis or build</span></li><li class=""><span lang="es">Resultado</span><span lang="en">Result</span></li><li class=""><span lang="es">Prueba en campo</span><span lang="en">Field test</span></li></ol>
+                <p class="pry__nota"><span lang="es">Es nuestra meta más lejana.</span><span lang="en">It is our most distant goal.</span></p>
+                
+              </div>
+              <details class="mas"><summary><span lang="es">Ver la ficha técnica completa</span><span lang="en">See the full technical file</span></summary><div class="mas__c">
+          <article class="stack" style="--gap:0">
             <div class="section-head" style="margin-bottom:40px">
               <div class="section-head__meta">
                 <span class="eyebrow">Ad Astra</span>
@@ -259,47 +367,12 @@
               </div>
             </div>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= TENACITY TELESCOPE ================= -->
-    <section id="tenacity" class="section scope" aria-labelledby="tenacity-title" data-tone="night">
-      <div class="container">
-        <div class="section-head__meta">
-          <span class="eyebrow">Tenacity Telescope</span>
-          <span class="section-head__index"><span lang="es">TELESCOPIOS</span><span lang="en">TELESCOPES</span></span>
-        </div>
-        <div class="scope__grid">
-          <div class="scope__text">
-            <p><span class="soon"><span lang="es">Próximamente</span><span lang="en">Coming soon</span></span></p>
-            <h2 id="tenacity-title" class="h1 mt-s" data-split><span lang="es">Tenacity 10″ motorizado</span><span lang="en">Motorized Tenacity 10″</span></h2>
-            <p class="lead mt-m" data-reveal><span lang="es">Tenacity Telescope es una marca de telescopios de Colima. El Tenacity, su Dobson de 10 pulgadas, lo diseñamos en Integrity Research Program.</span><span lang="en">Tenacity Telescope is a telescope brand from Colima. The Tenacity, its 10-inch Dobsonian, is designed by us at Integrity Research Program.</span></p>
-            <p class="body-l mt-s" data-reveal><span lang="es">Está en desarrollo: todavía no está a la venta ni tiene fecha. Mientras tanto, Tenacity Telescope alinea telescopios a domicilio y enseña a usarlos.</span><span lang="en">It is in development: it is not on sale yet and has no release date. In the meantime, Tenacity Telescope aligns telescopes at your home and teaches you how to use them.</span></p>
-            <div class="facts mt-m" data-reveal>
-              <div class="fact"><span class="fact__k"><span lang="es">Apertura</span><span lang="en">Aperture</span></span><span class="fact__v">10″</span></div>
-              <div class="fact"><span class="fact__k"><span lang="es">Montura</span><span lang="en">Mount</span></span><span class="fact__v"><span lang="es">Dobson motorizada</span><span lang="en">Motorized Dobsonian</span></span></div>
-              <div class="fact"><span class="fact__k"><span lang="es">Movimiento</span><span lang="en">Motion</span></span><span class="fact__v"><span lang="es">Seguimiento y apuntado automático</span><span lang="en">Automatic tracking and pointing</span></span></div>
-              <div class="fact"><span class="fact__k"><span lang="es">Estado</span><span lang="en">Status</span></span><span class="fact__v"><span lang="es">En desarrollo</span><span lang="en">In development</span></span></div>
-            </div>
-            <a class="btn btn--primary mt-m" href="https://coriosdialetheia.github.io/mis-paginas-web/reales/tenacity-telescope/"><span lang="es">Visita Tenacity Telescope</span><span lang="en">Visit Tenacity Telescope</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
-          </div>
-          <div class="scope__art" data-reveal="fade">
-            <img class="scope__sun" src="assets/img/fotos/nasa-sdo-sol-1000x1000.webp" srcset="assets/img/fotos/nasa-sdo-sol-560x560.webp 560w, assets/img/fotos/nasa-sdo-sol-1000x1000.webp 1000w" sizes="(min-width: 1000px) 46vw, 92vw" width="1000" height="1000" loading="lazy" decoding="async" alt="El Sol en luz ultravioleta" data-en-alt="The Sun in ultraviolet light">
-            <svg class="scope__dob" viewBox="30 130 580 495" role="img" aria-label="Dibujo de un telescopio Dobson" data-en-aria-label="Line drawing of a Dobsonian telescope">
-              <g transform="matrix(-1 0 0 1 700 0)">
-              <ellipse cx="350" cy="600" rx="190" ry="20"/>
-              <path d="M210 590V430l40-30h30a70 70 0 0 0 140 0h30l40 30v160z"/>
-              <g class="scope__ota">
-                <g transform="rotate(-36 350 400)">
-                  <rect x="154" y="345" width="470" height="110" rx="4"/><path class="thin" d="M154 372h470M590 345v110"/>
-                  <rect x="128" y="355" width="26" height="90"/><rect x="520" y="303" width="40" height="42"/><rect x="528" y="276" width="24" height="27"/>
-                  <circle cx="350" cy="400" r="68"/><circle class="thin" cx="350" cy="400" r="56"/><circle class="dot" cx="350" cy="400" r="5"/>
-                </g>
-              </g>
-              </g>
-            </svg>
-            <p class="mono scope__credit"><span lang="es">Dibujo ilustrativo · Sol: cortesía de NASA/SDO y los equipos científicos AIA, EVE y HMI</span><span lang="en">Illustrative drawing · Sun: courtesy of NASA/SDO and the AIA, EVE, and HMI science teams</span></p>
+              </div></details>
+            </article>
+          </section>
+          <div class="flex wrap gap-m mt-l">
+            <a class="link-arrow" href="investigaciones.html"><span lang="es">Ver todas las investigaciones</span><span lang="en">See all the research</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
+            <a class="link-arrow" href="portafolio.html"><span lang="es">Ver los sitios web que hemos hecho</span><span lang="en">See the websites we have built</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
           </div>
         </div>
       </div>
@@ -309,13 +382,14 @@
       <div class="cta__bg video-bg" data-video="tierra" aria-hidden="true"><img src="assets/video/tierra.webp" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
       <div class="container cta__inner">
         <div>
-          <p class="eyebrow" data-reveal>Ad Astra per Aspera</p>
+          <p class="eyebrow" data-reveal>Ad Astra</p>
           <h2 id="join-title" class="h1 cta__title mt-s" data-split><span lang="es">¿Qué hay más allá?</span><span lang="en">What lies beyond?</span></h2>
-          <p class="serif mt-m" style="font-size:1.5rem" data-reveal><span lang="es">A través de las dificultades, hacia las estrellas.</span><span lang="en">Through hardships, to the stars.</span></p>
+          <p class="serif mt-m" style="font-size:1.5rem" data-reveal><span lang="es">Hacia las estrellas.</span><span lang="en">To the stars.</span></p>
         </div>
         <div class="cta__card ticks" data-reveal>
           <p class="body-l"><span lang="es">Invitamos a colaboradores, patrocinadores y soñadores a unirse. El espacio es para todos los que se atrevan a mirar hacia arriba.</span><span lang="en">We invite collaborators, sponsors and dreamers to join us. Space belongs to everyone who dares to look up.</span></p>
           <a class="btn btn--primary" href="contacto.html#alianza"><span lang="es">Colabora con nosotros</span><span lang="en">Partner with us</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
+          <a class="link-arrow" href="servicios.html"><span lang="es">¿Buscas un estudio o un prototipo? Ver servicios</span><span lang="en">Looking for a study or a prototype? See services</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
         </div>
       </div>
     </section>

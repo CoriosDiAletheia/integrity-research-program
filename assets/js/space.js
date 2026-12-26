@@ -2,8 +2,9 @@
    Integrity Research Program — Capa aeroespacial
    1) Fondo permanente: el mapa real de los volcanes de Colima (se recorre de
       norte a sur al bajar) y el símbolo dibujado con epiciclos de Fourier
-   2) Ascenso del hero (Inicio): cielo, Tierra y textos
-   3) Profundidad: tonos por sección, inclinación 3D y parallax
+   2) Mapa 3D del encabezado de Inicio y película del cohete del encabezado de Proyectos
+      (los dos usan la misma escena: assets/js/cohete.js)
+   3) Profundidad: tonos por sección, fotos que siguen al cursor con sombra, inclinación y parallax
    Se pausa fuera de pantalla y respeta "reducir movimiento".
    ========================================================================= */
 (function () {
@@ -56,7 +57,7 @@
     // Lugar del símbolo: se calcula UNA vez para toda la página (al cargar o cambiar el tamaño),
     // con un carril por tramo que evita textos, controles y fotos. Nunca cruza la pantalla:
     // si el siguiente tramo pide otro lado, se desvanece y reaparece ahí.
-    const TXT = 'main :is(h1,h2,h3,h4,p,li,dt,dd,td,th,label,input,select,textarea,summary,blockquote,.btn,.fact,.chip,.panel,img,video,.alt-gauge)', CAJA = '.btn,.fact,.chip,.panel,.alt-gauge', CW = 32, REJ = document.createRange();
+    const TXT = 'main :is(h1,h2,h3,h4,p,li,dt,dd,td,th,label,input,select,textarea,summary,blockquote,.btn,.fact,.chip,.panel,img,video,.escala)', CAJA = '.btn,.fact,.chip,.panel,.escala', CW = 32, REJ = document.createRange();
     let ruta = null, claro = 0, mapa = null, tinta = [], texto = null;
     if (!dark) { const im = new Image(); im.onload = () => { mapa = im; entinta(); wake(); }; im.src = RAIZ + 'assets/img/mapa-colima.svg'; }
     const ladoMapa = () => Math.max(W * 1.1, 1500);
@@ -75,12 +76,12 @@
       ctx.font = '500 11px "IBM Plex Mono", monospace'; ctx.textAlign = 'left';
       for (const [x, y, nombre] of CIMAS) { const X = ox + x * e, Y = oy + y * e; ctx.strokeStyle = G(.7); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X, Y - 6); ctx.lineTo(X + 5.5, Y + 4); ctx.lineTo(X - 5.5, Y + 4); ctx.closePath(); ctx.stroke(); if (!port) { ctx.fillStyle = G(.75); ctx.fillText(nombre, X + 13, Y + 4); } }
       // se disuelve detrás de textos, controles y fotos
-      if (texto) { ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = .86; ctx.imageSmoothingEnabled = true; ctx.drawImage(texto, 0, sy / CW, W / CW, H / CW, 0, 0, W, H); }
-      ctx.restore();
+      ctx.restore(); borraTexto(sy, .86);
     }
+    function borraTexto(sy, f) { if (!texto) return; ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = f; ctx.imageSmoothingEnabled = true; ctx.drawImage(texto, 0, sy / CW, W / CW, H / CW, 0, 0, W, H); ctx.restore(); }
     function planea() {
       if (!W || dark) return; const alto = document.documentElement.scrollHeight, sy = window.scrollY, nx = Math.ceil(W / CW), ny = Math.ceil(alto / CW) + 1, g = new Uint8Array(nx * ny);
-      const fijos = [...document.querySelectorAll('main *')].filter(e => getComputedStyle(e).position === 'sticky' && !e.matches('.hero'));
+      const fijos = [...document.querySelectorAll('main *')].filter(e => getComputedStyle(e).position === 'sticky' && e !== lado);
       for (const e of document.querySelectorAll(TXT)) {
         let c = e.getBoundingClientRect(); if (!c.width || !c.height) continue;
         if (e.firstChild && !e.matches(CAJA)) { REJ.selectNodeContents(e); c = REJ.getBoundingClientRect(); }
@@ -97,17 +98,19 @@
       let i = cos[m - 1].indexOf(Math.min(...cos[m - 1])); const x = [], o = []; for (let k = m - 1; k >= 0; k--) { x[k] = L[i]; o[k] = oc[k][i]; i = de[k][i]; } ruta = { ds, x, o };
     }
     const radio = () => W < 768 ? Math.min(H * .3, W * .66) : H * .35;
+    // En páginas con índice lateral, el símbolo vive debajo del índice, donde nunca hay texto
+    const lado = !dark && document.querySelector('.con-fila > :is(.svc-index, .ruta-lado)'); let hueco = 0;
     let tp = 0; const replanea = () => { clearTimeout(tp); tp = setTimeout(planea, 260); };
     function solve(p, n) { // curva parcial con n términos (el siguiente entra suave)
-      if (Math.abs(p.n - n) < .02) return; p.n = n; const m = Math.min(NMAX, Math.ceil(n));
+      if (Math.abs(p.n - n) < .12) return; p.n = n; const m = Math.min(NMAX, Math.ceil(n));
       for (let i = 0; i <= STEP; i++) { let x = p.c0.x, y = p.c0.y; const t = i / STEP * TAU; for (let k = 0; k < m; k++) { const e = p.terms[k], w = weight(k, n), a = Math.cos(e.q * t), b = Math.sin(e.q * t); x += w * (e.x * a - e.y * b); y += w * (e.x * b + e.y * a); } p.curve[i * 2] = x; p.curve[i * 2 + 1] = y; }
     }
-    const size = () => { const b = c.getBoundingClientRect(); W = b.width; H = b.height; if (W) ctx = fit(c, W, H, lite ? 1 : small() ? 1.75 : 2); };
+    const size = () => { const b = c.getBoundingClientRect(); W = b.width; H = b.height; if (W) ctx = fit(c, W, H, lite ? 1 : 1.5); };
     function draw(now) {
       if (!ctx || !W) return;
       const t = reduce ? 5 : now / 1000, sy = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight, q = clamp(sy / Math.max(1, max)), want = night();
       tone += reduce ? want - tone : (want - tone) * .07;
-      const hero = document.querySelector('[data-ascent]'), A = !dark && document.querySelector('[data-logo-stage]') ? smooth(H * .3, H * .75, sy) : dark || !hero ? 1 : smooth(hero.offsetHeight - window.innerHeight * .9, hero.offsetHeight - window.innerHeight * .25, sy);
+      const hero = document.querySelector('.hero'), A = !dark && document.querySelector('[data-logo-stage]') ? smooth(H * .3, H * .75, sy) : dark || !hero ? 1 : smooth(hero.offsetHeight - window.innerHeight * .9, hero.offsetHeight - window.innerHeight * .25, sy);
       c.style.opacity = A; ctx.clearRect(0, 0, W, H); if (A === 0) return;
       const tri = (a, b) => a.map((v, i) => Math.round(mix(v, b[i], tone))).join(','), ink = tri([16, 18, 16], [233, 231, 224]), gr = tri([31, 75, 53], [143, 208, 170]);
       const I = a => 'rgba(' + ink + ',' + a.toFixed(3) + ')', G = a => 'rgba(' + gr + ',' + a.toFixed(3) + ')';
@@ -119,12 +122,15 @@
       if (dark) return;
       if (!ruta) planea(); if (!ruta) return;
       pintaMapa(t, q, sy, tone, I, G);
-      const port = W < 768, S = radio(), k0 = clamp(sy / ruta.ds, 0, ruta.x.length - 1), i0 = Math.round(k0), f0 = Math.floor(k0), oc = mix(ruta.o[f0], ruta.o[Math.min(f0 + 1, ruta.o.length - 1)], k0 - f0);
+      if (lado && W >= 1024) { const b = lado.getBoundingClientRect(); ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = .82; ctx.filter = 'blur(10px)'; ctx.fillRect(b.left - 6, b.top - 6, b.width * .82, b.height + 12); ctx.restore(); }
+      let fijo = null; if (lado && W >= 1024) { const b = lado.getBoundingClientRect(), h = H - Math.max(b.bottom, 80), fin = lado.parentElement.getBoundingClientRect().bottom; if (h > 210 && fin > H * .8) fijo = [b.left + b.width * .42, b.bottom + h / 2, Math.min(h * .43, 185)]; hueco += ((fijo ? 1 : 0) - hueco) * (reduce ? 1 : .08); if (!fijo) return; }
+      const port = W < 768, S = fijo ? fijo[2] : radio(), k0 = clamp(sy / ruta.ds, 0, ruta.x.length - 1), i0 = Math.round(k0), f0 = Math.floor(k0), oc = mix(ruta.o[f0], ruta.o[Math.min(f0 + 1, ruta.o.length - 1)], k0 - f0);
       const tx = ruta.x[i0] * W, ty = H * .52 - (k0 - i0) * H * .012, limpio = 1 - smooth(.04, .3, oc);
       if (!pos || reduce) { pos = [tx, ty]; claro = limpio; }
       const otro = Math.abs(tx - pos[0]) > 2; claro += ((otro ? -.03 : limpio) - claro) * (otro ? .16 : .05); if (otro && claro < .015) { pos[0] = tx; claro = 0; } pos[1] += (ty - pos[1]) * .06;
       const goal = 14 + Math.pow(q, 1.1) * 48; N += reduce ? goal - N : (goal - N) * .03;
-      const vis = claro < 0 ? 0 : claro, ph = (t / 26) % 1, al = mix(port ? .42 : .7, port ? .5 : 1, tone) * (otro ? vis : mix(.2, 1, vis) * Math.min(1, vis * 30 + (reduce ? 1 : .0)));
+      const vis = claro < 0 ? 0 : claro, ph = (t / 26) % 1; let al = mix(port ? .42 : .7, port ? .5 : 1, tone) * (otro ? vis : mix(.5, 1, vis));
+      if (fijo) { pos = [fijo[0], fijo[1]]; al = hueco; }
       if (al < .004) return;
       ctx.save(); ctx.translate(pos[0], pos[1]); ctx.rotate(.1 + Math.sin(t * .1) * .018); ctx.lineJoin = ctx.lineCap = 'round';
       pieces.forEach((p, pi) => {
@@ -155,7 +161,7 @@
         const glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 26); glow.addColorStop(0, G(mix(.26, .6, tone) * al)); glow.addColorStop(1, G(0));
         ctx.fillStyle = glow; ctx.fillRect(hx - 26, hy - 26, 52, 52); ctx.beginPath(); ctx.arc(hx, hy, 2.8, 0, TAU); ctx.fillStyle = G(al); ctx.fill();
       });
-      ctx.restore();
+      ctx.restore(); if (!fijo) borraTexto(sy, .72);
       if (W > 1180) { ctx.save(); ctx.translate(26, H / 2 + 90); ctx.rotate(-Math.PI / 2); ctx.font = '400 11px "IBM Plex Mono", monospace'; ctx.textAlign = 'left'; ctx.fillStyle = I(mix(.5, .6, tone)); ctx.fillText('z(t) = Σ cₙ eⁱⁿᵗ   n = ' + Math.round(N), 0, 0); ctx.restore(); }
     }
     const loop = now => { raf = 0; if (!on || document.hidden) { last = 0; return; } const gap = now - last; if (gap > (lite ? 30 : 15)) { if (last && gap > 30 && gap < 200) { if (++slow > 40 && !lite) { lite = 1; size(); } } else if (slow) slow -= .5; last = now; draw(now); } raf = requestAnimationFrame(loop); };
@@ -168,129 +174,67 @@
     size(); wake();
   }
 
-  /* ---------- 2) Ascenso ---------- */
-  function Ascent(root) {
-    const hero = root.querySelector('.hero'), canvas = root.querySelector('.ascent__canvas');
-    const content = hero.querySelector('.hero__content'), foot = hero.querySelector('.hero__foot');
-    const topo = hero.querySelector('.hero__canvas'), traj = hero.querySelector('.hero__trajectory'), wash = hero.querySelector('.hero__wash');
-    const hud = root.querySelector('.ascent__hud'), km = root.querySelector('[data-ascent-km]');
-    const layers = [...root.querySelectorAll('[data-layer]')], caps = [...root.querySelectorAll('.ascent__cap')];
-    const bar = root.querySelector('.ascent__bar i');
-    const glc = root.querySelector('.ascent__gl'); let rk = null; // escena 3D: se carga cuando la página ya está lista
-    const R = rng(7919), stars = Array.from({ length: 170 }, () => ({ x: R(), y: R(), s: R(), p: R() * TAU }));
-    let W = 0, H = 0, ctx = null, raf = 0, visible = true, lite = 0, slow = 0, lastF = 0, p = 0, shown = -1, active = false;
+  /* ---------- 2) Escena 3D: mapa (Inicio) y película (Proyectos) ---------- */
+  let escena = null; // se pide una sola vez, cuando la página ya cargó
+  function pideEscena(lienzo) {
+    if (escena) return escena; if (!window.WebGL2RenderingContext) return Promise.reject(new Error('sin WebGL'));
+    const trae = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+    escena = new Promise(ok => { const libre = () => (window.requestIdleCallback || (f => setTimeout(f, 150)))(ok, { timeout: 1200 }); if (document.readyState === 'complete') libre(); else window.addEventListener('load', libre, { once: true }); })
+      .then(() => Promise.all(['assets/js/cohete-datos.js?v=1', 'assets/js/cohete.js?v=2'].map(trae))).then(() => window.IRP_ESCENA.crear(lienzo, window.IRP_COHETE_DATOS));
+    return escena;
+  }
+  // Baja la resolución por pasos si el equipo no da los cuadros; nunca se queda trabado
+  function ritmo(aplica) { const pasos = small() ? [1.5, 1.2, 1] : [1.5, 1.2, 1, .8]; let i = 0, lentos = 0, u = 0; return { dpr: () => Math.min(window.devicePixelRatio || 1, pasos[i]), mide(ahora) { const d = ahora - u; u = ahora; if (d > 22 && d < 200) lentos++; else if (lentos > 0) lentos -= .4; if (lentos > 14 && i < pasos.length - 1) { i++; lentos = 0; aplica(); } }, corta() { u = 0; } }; }
 
-    function arm() {
-      // Solo se fija si el contenido cabe (evita cortes en móviles apaisados)
-      hero.style.height = 'auto'; const need = hero.offsetHeight; hero.style.height = '';
-      const ok = !reduce && window.innerHeight >= 520 && need <= window.innerHeight + 4;
-      active = ok; root.classList.toggle('is-on', ok);
-      const r = hero.getBoundingClientRect(); W = r.width; H = r.height;
-      if (ok) { ctx = fit(canvas, W, H, lite ? 1 : small() ? 1.5 : 2); if (rk) rk.resize(W, H, lite); else carga(); }
-      if (!ok) { [content, foot, topo, traj, wash].forEach(e => { e.style.opacity = ''; e.style.visibility = ''; e.style.transform = ''; }); delete topo.dataset.paused; hero.style.background = ''; hero.style.clipPath = ''; }
-      update();
-    }
-    // Escena 3D (assets/js/cohete.js). Mientras llega, o si no hay WebGL, queda el dibujo 2D.
-    let pidio = false;
-    function carga() {
-      if (pidio || !window.WebGL2RenderingContext) return; pidio = true;
-      const trae = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
-      const va = () => Promise.all(['assets/js/cohete-datos.js?v=1', 'assets/js/cohete.js?v=1'].map(trae)).then(() => window.IRP_ESCENA.crear(glc, window.IRP_COHETE_DATOS)).then(e => { rk = e; rk.resize(W, H, lite); rk.draw(p, performance.now()); root.classList.add('is-3d'); slow = 0; update(); }).catch(e => console.warn('Hero 3D no disponible:', e && e.message));
-      const libre = () => (window.requestIdleCallback || (f => setTimeout(f, 150)))(va, { timeout: 1200 });
-      if (document.readyState === 'complete') libre(); else window.addEventListener('load', libre, { once: true });
-    }
-    const target = () => { const r = root.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - window.innerHeight)); };
+  function MapaInicio(puerto) {
+    const lienzo = puerto.querySelector('.mapa3d'); if (!lienzo || reduce) return;
+    let rk = null, visto = true, raf = 0; const R = ritmo(() => mide());
+    const mide = () => { if (!rk) return; const w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w) return; rk.resize(w, h, 0); rk.ren.setPixelRatio(R.dpr()); rk.ren.setSize(w, h, false); };
+    const cuadro = ahora => {
+      raf = 0; if (!visto || document.hidden) { R.corta(); return; }
+      const q = clamp(window.scrollY / puerto.offsetHeight); lienzo.style.opacity = (1 - smooth(.35, 1.05, q)).toFixed(3); // al bajar se disuelve en el mapa de fondo
+      rk.draw(q * .03, ahora); R.mide(ahora); raf = requestAnimationFrame(cuadro);
+    };
+    const anda = () => { if (rk && visto && !raf && !document.hidden) raf = requestAnimationFrame(cuadro); };
+    pideEscena(lienzo).then(e => { rk = e; mide(); rk.draw(0, performance.now()); puerto.classList.add('is-3d'); const m = puerto.querySelector('.hero__canvas'); if (m) m.dataset.paused = '1'; anda(); }).catch(e => console.warn('Mapa 3D no disponible:', e && e.message));
+    new IntersectionObserver(([e]) => { visto = e.isIntersecting; anda(); }, { rootMargin: '0px 0px 12% 0px' }).observe(puerto); document.addEventListener('visibilitychange', anda);
+    let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(mide, 160); }).observe(lienzo);
+  }
 
-    function dom() {
-      const out = smooth(.025, rk ? .095 : .17, p), s = (e, o, tr) => { e.style.opacity = o >= 1 ? '' : o.toFixed(3); e.style.visibility = o <= .01 ? 'hidden' : ''; if (tr !== undefined) e.style.transform = tr; };
-      s(content, 1 - out, out ? `translate3d(0,${(-60 * out).toFixed(1)}px,0)` : '');
-      s(foot, 1 - smooth(.02, .1, p)); s(traj, 1 - smooth(.03, rk ? .07 : .16, p));
-      const g = 1 - smooth(.1, .26, p);
-      s(topo, g, p > .01 ? `translate3d(0,${(p * 26).toFixed(2)}%,0) scale(${(1 - Math.min(.3, p) * .7).toFixed(3)})` : ''); s(wash, rk ? 1 - smooth(.06, .125, p) : g);
-      if (p > .05 || rk) topo.dataset.paused = '1'; else delete topo.dataset.paused;
-      // Cielo: del papel al anochecer conforme sube el cohete (gradual, ligado al desplazamiento)
-      const sky = rk ? 0 : smooth(.04, .19, p), mx = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',');
-      hero.style.background = sky > .001 ? `linear-gradient(0deg, rgb(${mx([245, 243, 238], [27, 37, 31], sky)}) 0%, rgb(${mx([245, 243, 238], [12, 16, 14], Math.min(1, sky * 1.35))}) 62%)` : '';
-      const e = smooth(.9, 1, p), wm = Math.min(20, Math.max(8, window.innerWidth * .014)) * e;
-      hero.style.clipPath = e > .001 ? `inset(0 ${wm.toFixed(1)}px)` : '';
-      const h = smooth(.16, .24, p); hud.style.opacity = h; hud.style.visibility = h ? 'visible' : 'hidden';
-      const alt = .5 + 99.5 * smooth(.58, .9, p);
-      km.textContent = alt.toFixed(1); bar.style.transform = `scaleY(${(alt / 100).toFixed(4)})`;
-      const i = alt < 12 ? 0 : alt < 50 ? 1 : alt < 85 ? 2 : alt < 99.5 ? 3 : 4;
-      if (i !== shown) { shown = i; layers.forEach((l, k) => { l.hidden = k !== i; }); }
-      caps.forEach((c, k) => {
-        const [a, b] = [[.19, .4], [.45, .66], [.74, 2]][k];
-        const o = smooth(a, a + .06, p) * (1 - smooth(b - .05, b, p));
-        c.style.opacity = o; c.style.visibility = o > .01 ? 'visible' : 'hidden'; c.style.transform = `translate3d(0,${((1 - smooth(a, a + .08, p)) * 40 - smooth(b - .05, b, p) * 30).toFixed(1)}px,0)`;
-      });
-    }
-
-    function draw(now) {
-      if (rk) { rk.draw(p, now); return; }
-      if (!ctx) return;
-      const t = now / 1000; ctx.clearRect(0, 0, W, H);
-      const veil = smooth(.04, .16, p); if (veil <= 0) return;
-      ctx.globalAlpha = veil;
-      const n = smooth(.05, .19, p), g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, rgb([214, 224, 216], [7, 10, 9], n)); g.addColorStop(.6, rgb([226, 232, 224], [11, 18, 15], n)); g.addColorStop(1, rgb([245, 243, 238], [26, 48, 38], n));
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      const sa = smooth(.14, .34, p);
-      for (let i = 0, m = lite ? 70 : stars.length; i < m; i++) { const s = stars[i];
-        const y = ((s.y * H + p * H * (.25 + s.s * .7) + t * (1 + s.s * 2)) % H);
-        ctx.globalAlpha = veil * sa * (.45 + .55 * s.s) * (.65 + .35 * Math.sin(t * 1.4 + s.p));
-        ctx.fillStyle = '#e9e7e0'; ctx.beginPath(); ctx.arc(s.x * W, y, .6 + s.s * 1.5, 0, TAU); ctx.fill();
-      }
-      // Curvatura de la Tierra y atmósfera
-      const er = mix(Math.max(W, H) * 5, Math.max(W * .95, H * .9), smooth(.55, 1, p)), ey = mix(H * 1.14, H * .84, smooth(.56, .94, p)), cx = W * .5;
-      ctx.globalAlpha = veil;
-      for (let i = lite ? 4 : 9; i >= 1; i--) { ctx.beginPath(); ctx.arc(cx, ey + er, er + i * i * .9, Math.PI, TAU); ctx.strokeStyle = `rgba(140,205,168,${(.16 / i + .012).toFixed(3)})`; ctx.lineWidth = i * 2.4; ctx.stroke(); }
-      ctx.beginPath(); ctx.arc(cx, ey + er, er, 0, TAU); ctx.fillStyle = '#0b1511'; ctx.fill();
-      ctx.strokeStyle = 'rgba(190,232,206,.75)'; ctx.lineWidth = 1.3; ctx.stroke();
-      ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(140,205,168,.13)'; ctx.lineWidth = 1;
-      for (let i = 1; i < (lite ? 4 : 8); i++) { ctx.beginPath(); for (let x = -20; x <= W + 20; x += 16) { const dx = x - cx, y = ey + er - Math.sqrt(Math.max(0, er * er - dx * dx)) + i * 24 + Math.sin(x * .009 + i * 1.7 + t * .12) * 9 * i * .5; x < 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); }
-      ctx.restore();
-      // Línea de Kármán: baja a nuestro encuentro
-      const kl = smooth(.72, .9, p), px = W * (small() ? .74 : .7), py = mix(H * 1.2, H * .42, smooth(.4, .8, p));
-      if (kl > 0) { const y = mix(-20, H * (small() ? .2 : .24), kl); ctx.globalAlpha = veil * kl * .7; ctx.strokeStyle = '#8fd0aa'; ctx.lineWidth = 1; ctx.setLineDash([4, 8]); ctx.lineDashOffset = -t * 10; ctx.beginPath(); ctx.moveTo(W, y); ctx.lineTo(small() ? 0 : W * .46, y); ctx.stroke(); ctx.setLineDash([]); }
-      { // sin WebGL: silueta de cohete
-        const h = Math.min(H * .42, 340), k = h / 100; ctx.globalAlpha = veil * smooth(.4, .55, p); ctx.save(); ctx.translate(px, py - h / 2); ctx.rotate(smooth(.68, .96, p) * .4); ctx.scale(k, k); ctx.fillStyle = '#f5f3ee';
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(5, 6, 7, 14, 7, 24); ctx.lineTo(7, 92); ctx.lineTo(16, 104); ctx.lineTo(7, 102); ctx.lineTo(4, 106); ctx.lineTo(-4, 106); ctx.lineTo(-7, 102); ctx.lineTo(-16, 104); ctx.lineTo(-7, 92); ctx.lineTo(-7, 24); ctx.bezierCurveTo(-7, 14, -5, 6, 0, 0); ctx.fill(); ctx.restore();
-      }
-      ctx.globalAlpha = 1;
-    }
-    function frame(now) {
-      raf = 0; if (!active || !visible || document.hidden) return;
-      // Equipo lento: baja resolución y detalle en vez de perder fluidez
-      const gap = now - lastF; lastF = now; if (gap > 24 && gap < 200) slow++; else if (slow) slow -= .5;
-      if (!lite && slow > (rk ? 30 : 10)) { lite = 1; ctx = fit(canvas, W, H, 1); if (rk) rk.resize(W, H, 1); }
-      const q = target(); p += (q - p) * .16; if (Math.abs(q - p) < .0004) p = q;
-      dom(); draw(now);
-      raf = requestAnimationFrame(frame);
-    }
-    function update() { if (active && visible && !raf) raf = requestAnimationFrame(frame); }
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; update(); }).observe(root);
-    window.addEventListener('scroll', update, { passive: true }); document.addEventListener('visibilitychange', update);
-    let lw = 0, lh = 0, rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (window.innerWidth !== lw || Math.abs(window.innerHeight - lh) > 140) { lw = window.innerWidth; lh = window.innerHeight; arm(); } }, 160); });
-    lw = window.innerWidth; lh = window.innerHeight; p = target(); arm();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(arm);
-    document.addEventListener('irp:lang', () => setTimeout(arm, 60));
+  // Se reproduce sola, sin tener que bajar: de la montaña a la órbita en 20 segundos, y vuelve a empezar
+  function Cohete(sec) {
+    const lienzo = sec.querySelector('.cohete__gl'), km = sec.querySelector('[data-km]'), barra = sec.querySelector('.cohete__bar i'), frases = [...sec.querySelectorAll('[data-frase]')], capas = [...sec.querySelectorAll('[data-capa]')], btn = sec.querySelector('.video-pausa');
+    const P0 = .2, DUR = 20, FIN = 3.2; let rk = null, visto = true, raf = 0, t = 0, ant = 0, pausado = false, capa = -1, frase = -1; const R = ritmo(() => mide());
+    const mide = () => { if (!rk) return; const w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w) return; rk.resize(w, h, 0); rk.ren.setPixelRatio(R.dpr()); rk.ren.setSize(w, h, false); };
+    const pinta = ahora => {
+      const p = P0 + (1 - P0) * clamp(t / DUR), alt = .5 + 99.5 * smooth(.58, .9, p); rk.draw(p, ahora);
+      lienzo.style.opacity = (smooth(0, .8, t) * (1 - smooth(DUR + FIN - .9, DUR + FIN, t))).toFixed(3);
+      km.textContent = alt.toFixed(1); barra.style.transform = `scaleY(${(alt / 100).toFixed(4)})`;
+      const c = alt < 12 ? 0 : alt < 50 ? 1 : alt < 85 ? 2 : alt < 99.5 ? 3 : 4; if (c !== capa) { capa = c; capas.forEach((e, k) => { e.hidden = k !== c; }); }
+      const f = p < .43 ? 0 : p < .7 ? 1 : 2; if (f !== frase) { frase = f; frases.forEach((e, k) => e.classList.toggle('on', k === f)); }
+    };
+    const cuadro = ahora => { raf = 0; if (!visto || pausado || document.hidden) { ant = 0; R.corta(); return; } if (ant) t += Math.min(80, ahora - ant) / 1000; ant = ahora; if (t > DUR + FIN) t = 0; pinta(ahora); R.mide(ahora); raf = requestAnimationFrame(cuadro); };
+    const anda = () => { if (rk && visto && !pausado && !raf && !document.hidden) raf = requestAnimationFrame(cuadro); };
+    pideEscena(lienzo).then(e => { rk = e; mide(); sec.classList.add('is-3d'); if (reduce) { t = DUR * .456; pinta(performance.now()); lienzo.style.opacity = 1; return; } if (btn) btn.hidden = false; anda(); }).catch(e => console.warn('Película 3D no disponible:', e && e.message));
+    if (btn) btn.addEventListener('click', () => { pausado = !pausado; btn.classList.toggle('pausado', pausado); anda(); });
+    new IntersectionObserver(([e]) => { visto = e.isIntersecting; anda(); }).observe(sec); document.addEventListener('visibilitychange', anda);
+    let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { mide(); if (rk && (reduce || pausado)) pinta(performance.now()); }, 160); }).observe(lienzo);
   }
 
   /* ---------- 3) Profundidad ---------- */
   // Ventanas nocturnas: se abren suavemente al entrar en pantalla (sin voltear la página)
   function Tones() {
     const win = [...document.querySelectorAll('main > [data-tone="night"], body > [data-tone="night"]')]; if (!win.length) return;
-    const ascent = document.querySelector('[data-ascent]');
     const prevOf = el => el.tagName === 'FOOTER' ? document.querySelector('main')?.lastElementChild : el.previousElementSibling;
     const groups = [];
     for (const el of win) { const g = groups.find(g => g[g.length - 1] === prevOf(el)); if (g) g.push(el); else groups.push([el]); }
-    groups.forEach(g => { g.attached = !!ascent && ascent.classList.contains('is-on') && prevOf(g[0]) === ascent; g.forEach((el, i) => { if (i > 0 || g.attached) el.style.setProperty('--wr-t', '0px'); if (i < g.length - 1) el.style.setProperty('--wr-b', '0px'); }); });
+    groups.forEach(g => { g.forEach((el, i) => { if (i > 0) el.style.setProperty('--wr-t', '0px'); if (i < g.length - 1) el.style.setProperty('--wr-b', '0px'); }); });
     let st = 0;
     const run = () => {
       st = 0; const vh = window.innerHeight, vw = window.innerWidth, mMin = Math.min(20, Math.max(8, vw * .014)), mMax = Math.min(80, Math.max(18, vw * .06));
       for (const g of groups) {
         const top = g[0].getBoundingClientRect().top;
-        const k = reduce || g.attached ? 1 : smooth(vh * .98, vh * .38, top);
+        const k = reduce ? 1 : smooth(vh * .98, vh * .38, top);
         const m = (mMax + (mMin - mMax) * k).toFixed(1) + 'px';
         g.forEach(el => el.style.setProperty('--wm-x', m));
       }
@@ -300,7 +244,7 @@
   }
   function Tilt() {
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || reduce) return;
-    document.querySelectorAll('.project-card__media, .mode, .example, .objective, .pillar, .cta__card, .post-card__media, .karman').forEach(el => {
+    document.querySelectorAll('.mode, .example, .objective, .pillar, .cta__card, .karman, .nivel').forEach(el => {
       el.classList.add('tilt'); const max = el.offsetWidth > 520 ? 4 : 8;
       el.addEventListener('pointermove', e => { const b = el.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5; el.style.setProperty('--rx', (-y * max).toFixed(2) + 'deg'); el.style.setProperty('--ry', (x * max).toFixed(2) + 'deg'); el.style.setProperty('--gx', ((x + .5) * 100).toFixed(1) + '%'); el.style.setProperty('--gy', ((y + .5) * 100).toFixed(1) + '%'); });
       el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
@@ -312,25 +256,33 @@
     const run = () => { st = 0; const vh = window.innerHeight; for (const i of im) { const b = i.parentElement.getBoundingClientRect(); if (b.bottom < -80 || b.top > vh + 80) continue; i.style.translate = '0 ' + (-((b.top + b.height / 2) / vh - .5) * 7).toFixed(2) + '%'; } };
     window.addEventListener('scroll', () => { if (!st) st = requestAnimationFrame(run); }, { passive: true }); run();
   }
-  // Vista previa flotante en la lista de servicios (escritorio)
-  function Peek() {
-    const list = document.querySelector('.svc-list'); if (!list || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const F = { mira: '4033019', ibe: '38145576', campo: '11620153', prototipado: '31137405', datos: '577210', consultoria: '716661', web: '6424583' };
-    const box = document.createElement('div'); box.className = 'peek'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box);
-    let x = 0, y = 0, tx = 0, ty = 0, raf = 0, show = 0;
-    const loop = () => { x += (tx - x) * .14; y += (ty - y) * .14; box.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + ((tx - x) * .05).toFixed(2) + 'deg)'; raf = show || Math.abs(tx - x) > .5 ? requestAnimationFrame(loop) : 0; };
-    list.querySelectorAll('.svc-row').forEach(a => {
-      const k = a.getAttribute('href').split('#')[1]; if (!F[k]) return; let img = null;
-      a.addEventListener('pointerenter', () => { if (!img) { img = new Image(); img.alt = ''; img.className = 'photo'; img.src = 'assets/img/fotos/pexels-' + F[k] + '-900x675.webp'; box.appendChild(img); } box.querySelectorAll('img').forEach(i => i.classList.toggle('on', i === img)); show = 1; box.classList.add('on'); if (!raf) loop(); });
-    });
-    list.addEventListener('pointermove', e => { tx = Math.min(e.clientX + 28, window.innerWidth - 320); ty = e.clientY - 110; if (!box.classList.contains('on')) { x = tx; y = ty; } }, { passive: true });
-    list.addEventListener('pointerleave', () => { show = 0; box.classList.remove('on'); });
+  /* Fotos: bordes que se funden con el fondo (CSS) y, con mouse, se inclinan hacia el cursor
+     y su sombra cae del lado contrario. Vale para toda foto con .photo-wrap, sin tocar el HTML. */
+  function Fotos() {
+    const F = [...document.querySelectorAll('.photo-wrap, .real__img, .hojas a')].filter(e => !e.closest('.video-bg')).map(e => { const c = document.createElement('div'); c.className = 'foto3d'; if (e.matches('.hojas a')) c.classList.add('foto3d--hoja'); e.before(c); c.appendChild(e); return { c, x: 0, y: 0, tx: 0, ty: 0, k: 0 }; });
+    if (!F.length || reduce || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    let mx = innerWidth / 2, my = innerHeight / 2, raf = 0, dentro = false; const vistas = new Set();
+    const io = new IntersectionObserver(es => { es.forEach(e => { const f = F.find(q => q.c === e.target); if (e.isIntersecting) vistas.add(f); else vistas.delete(f); }); pide(); }, { rootMargin: '10%' }); F.forEach(f => io.observe(f.c));
+    const cuadro = () => {
+      raf = 0; let vivo = false;
+      const cajas = [...vistas].map(f => [f, f.c.getBoundingClientRect()]); // primero se lee todo y luego se escribe
+      for (const [f, b] of cajas) {
+        const dx = (mx - b.left - b.width / 2) / innerWidth, dy = (my - b.top - b.height / 2) / innerHeight, cerca = 1 - clamp((Math.hypot(dx, dy) - .1) / .8) * .65, g = dentro ? cerca : 0, gira = b.width > 520 ? 7 : 11;
+        f.tx = clamp(dx * 2, -1, 1) * g; f.ty = clamp(dy * 2, -1, 1) * g; f.x += (f.tx - f.x) * .09; f.y += (f.ty - f.y) * .09;
+        if (Math.abs(f.tx - f.x) + Math.abs(f.ty - f.y) > .002) vivo = true;
+        const s = f.c.style; s.setProperty('--ry', (f.x * gira).toFixed(2) + 'deg'); s.setProperty('--rx', (-f.y * gira * .8).toFixed(2) + 'deg'); s.setProperty('--sx', (-f.x * 26).toFixed(1) + 'px'); s.setProperty('--sy', (14 - f.y * 22).toFixed(1) + 'px');
+      }
+      if (vivo) pide();
+    };
+    const pide = () => { if (!raf) raf = requestAnimationFrame(cuadro); };
+    window.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; dentro = true; pide(); }, { passive: true }); window.addEventListener('scroll', pide, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { dentro = false; pide(); });
   }
 
   /* ---------- Arranque ---------- */
   Epicycles(document.body, { className: 'space-bg', seed: 4242, dark: false });
   const footer = document.querySelector('.site-footer');
   if (footer) Epicycles(footer, { className: 'space-bg space-bg--footer', seed: 977, dark: true });
-  document.querySelectorAll('[data-ascent]').forEach(Ascent);
-  Tones(); Tilt(); Parallax(); Peek();
+  document.querySelectorAll('[data-mapa3d]').forEach(MapaInicio); document.querySelectorAll('[data-cohete]').forEach(Cohete);
+  Fotos(); Tones(); Tilt(); Parallax();
 })();

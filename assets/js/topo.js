@@ -41,7 +41,7 @@
   /* ---------- Componente de topografía ---------- */
   function Topo(canvas) {
     const mode = canvas.dataset.topo || 'hero';
-    const soft = mode === 'soft';
+    const vivo = mode === 'noche', soft = mode === 'soft' || vivo; // noche: curvas en movimiento con estrellas, para paneles oscuros
     const ctx = canvas.getContext('2d');
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
     let dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
@@ -58,6 +58,7 @@
       ? [{ x: 0.82, y: 0.55, r: 0.32, h: 0.9 }]
       : [{ x: 0.74, y: 0.46, r: 0.26, h: 1.25 }, { x: 0.93, y: 0.18, r: 0.16, h: 0.45 }];
 
+    const estrellas = vivo ? Array.from({ length: 90 }, (_, i) => ({ x: (Math.sin(i * 127.1) * 43758.5453 % 1 + 1) % 1, y: (Math.sin(i * 311.7) * 24634.6345 % 1 + 1) % 1, r: .5 + (i % 7) / 7, f: i * 1.7 })) : [];
     const levels = [];
     const lv0 = -0.9, lv1 = soft ? 1.3 : 1.75, lvStep = soft ? 0.12 : 0.085;
     for (let v = lv0, i = 0; v <= lv1; v += lvStep, i++) levels.push({ v, index: i % 5 === 0 });
@@ -150,6 +151,7 @@
       ctx.lineWidth = 1; ctx.strokeStyle = night ? 'rgba(160,215,184,0.13)' : ink; ctx.stroke(pNormal);
       ctx.lineWidth = 1.25; ctx.strokeStyle = night ? 'rgba(170,225,195,0.32)' : inkIndex; ctx.stroke(pIndex);
       if (pGreen) { ctx.lineWidth = 1.25; ctx.strokeStyle = greenLine; ctx.stroke(pGreen); }
+      if (vivo) for (const e of estrellas) { ctx.globalAlpha = .25 + .6 * (.5 + .5 * Math.sin(t * 4 * (.5 + e.r * .4) + e.f)); ctx.fillStyle = '#e9e7e0'; ctx.beginPath(); ctx.arc(e.x * W, e.y * H, e.r, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
       return performance.now() - t0;
     }
 
@@ -159,7 +161,7 @@
       if (now - last >= 40 && !canvas.dataset.paused) { // ~25 fps: suficiente para un movimiento lento y fluido
         const dt = Math.min(80, now - last);
         last = now;
-        t += dt * 0.0011;
+        t += dt * (vivo ? 0.0004 : 0.0011);
         pointer.x += (pointer.tx - pointer.x) * 0.12;
         pointer.y += (pointer.ty - pointer.y) * 0.12;
         pointer.a += (pointer.ta - pointer.a) * 0.06;

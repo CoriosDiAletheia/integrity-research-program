@@ -27,9 +27,11 @@
   const tipo = (location.hash || '').slice(1) || new URLSearchParams(location.search).get('tipo');
   if (tipo) { const r = form.querySelector(`input[name="service"][value="${CSS.escape(tipo)}"]`); if (r) r.checked = true; }
 
+  // El correo solo es obligatorio si la solicitud sale por correo; por WhatsApp puede ir vacío
+  let canal = 'whatsapp';
   const rules = {
     name: v => v.trim().length >= 2,
-    email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
+    email: v => (canal === 'whatsapp' && !v.trim()) || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
     message: v => v.trim().length >= 20
   };
 
@@ -59,9 +61,9 @@
     const lines = [
       en ? 'Hello, Integrity Research Program. New request from the website:' : 'Hola, Integrity Research Program. Nueva solicitud desde el sitio web:',
       '',
-      `${en ? 'Name' : 'Nombre'}: ${v('name')}`,
-      `${en ? 'Email' : 'Correo'}: ${v('email')}`
+      `${en ? 'Name' : 'Nombre'}: ${v('name')}`
     ];
+    if (v('email')) lines.push(`${en ? 'Email' : 'Correo'}: ${v('email')}`);
     if (v('organization')) lines.push(`${en ? 'Organization' : 'Organización'}: ${v('organization')}`);
     if (v('phone')) lines.push(`${en ? 'Phone' : 'Teléfono'}: ${v('phone')}`);
     const s = serviceLabel();
@@ -109,6 +111,7 @@
 
   [waLink, mailLink].forEach(link => {
     link.addEventListener('click', e => {
+      canal = link.dataset.send;
       updateLinks();
       if (!validateAll()) { e.preventDefault(); return; }
       // Deja que el enlace abra WhatsApp/Gmail en otra pestaña y muestra la guía
@@ -119,7 +122,7 @@
   // Enter dentro del formulario: valida y dirige al botón de WhatsApp
   form.addEventListener('submit', e => {
     e.preventDefault();
-    if (validateAll()) { updateLinks(); waLink.focus(); }
+    canal = 'whatsapp'; if (validateAll()) { updateLinks(); waLink.focus(); }
   });
 
   /* ---------- Copiar (mensaje, correo, número) ---------- */

@@ -66,7 +66,8 @@ ${rows.map(r => `<div class="iv__row${r.hl ? ' is-key' : ''}"><span class="iv__l
 
   /* ---------- Récord de investigación ----------
      Una entrada por estudio TERMINADO. investigaciones.html y el resumen de cada año se arman solos con esta lista.
-     Confidencial: solo área, tipo de método y año. Nunca cliente, lugar, clave ni resultados. */
+     Confidencial: solo área, tipo de método y año. Nunca cliente, lugar, clave ni resultados.
+     portada: imagen de la portada, dentro de assets/investigacion/. La confidencial es genérica, con un relieve de muestra. */
   const CORTE = '2026-12-25'; // hasta qué día está al corriente la lista
   const INVESTIGACIONES = [
     {
@@ -75,13 +76,17 @@ ${rows.map(r => `<div class="iv__row${r.hl ? ' is-key' : ''}"><span class="iv__l
       area: { es: 'Agricultura y suelo', en: 'Agriculture and soil' },
       metodo: { es: 'Simulación por computadora con datos publicados', en: 'Computer simulation with published data' },
       hallazgo: { es: 'El zinc casi no llega al árbol; repartir mejor el nitrógeno sí ayudaría.', en: 'Hardly any zinc reaches the tree; spreading nitrogen out better would help.' },
-      cifras: { simulaciones: 8800, fuentes: 25 }
+      cifras: { simulaciones: 8800, fuentes: 25 },
+      portada: 'reporte/pagina-01.webp',
+      brief: { es: 'Se simuló el camino completo: cómo se disuelve el gránulo, qué alcanza a tomar la raíz y qué pasa con el nitrógeno durante un año en 200 huertas posibles.', en: 'The whole path was simulated: how the granule dissolves, what the root can take up and what happens to nitrogen over a year in 200 possible orchards.' }
     },
     {
       anio: 2026, estado: 'confidencial',
       titulo: { es: 'Estudio técnico remoto de terreno', en: 'Remote technical land study' },
       area: { es: 'Territorio y agua', en: 'Land and water' },
-      metodo: { es: 'Imágenes satelitales, relieve y simulación', en: 'Satellite imagery, terrain and simulation' }
+      metodo: { es: 'Imágenes satelitales, relieve y simulación', en: 'Satellite imagery, terrain and simulation' },
+      portada: 'reporte/portada-confidencial.webp',
+      brief: { es: 'A grandes rasgos: se estudió un terreno a distancia, con imágenes de satélite y modelos de relieve, y se simuló en computadora lo que no se ve desde arriba.', en: 'In broad terms: a piece of land was studied remotely, with satellite images and terrain models, and what cannot be seen from above was simulated on a computer.' }
     }
   ];
   const ESTADO_INV = { publicado: { es: 'Publicado', en: 'Published' }, confidencial: { es: 'Confidencial', en: 'Confidential' } };
@@ -92,15 +97,13 @@ ${rows.map(r => `<div class="iv__row${r.hl ? ' is-key' : ''}"><span class="iv__l
       simulaciones: suma('simulaciones'), fuentes: suma('fuentes'), articulos: POSTS.filter(p => p.date.startsWith(anio + '-')).length
     };
   }
+  // Protagonistas: los estudios. Las simulaciones y fuentes van en la ficha de cada estudio.
   function cifrasDe(anio, l) {
     const n = numerosDe(anio), f = (v) => v.toLocaleString('en-US'), en = l === 'en', uno = (v, a, b) => (v === 1 ? a : b);
     return [
       [f(n.estudios), en ? uno(n.estudios, 'study completed', 'studies completed') : uno(n.estudios, 'estudio terminado', 'estudios terminados')],
-      [f(n.publicados), en ? 'published in full' : uno(n.publicados, 'publicado completo', 'publicados completos')],
-      [f(n.confidenciales), en ? 'confidential' : uno(n.confidenciales, 'confidencial', 'confidenciales')],
-      n.simulaciones && ['≈ ' + f(n.simulaciones), en ? 'simulations in published studies' : 'simulaciones en los estudios publicados'],
-      n.fuentes && [f(n.fuentes), en ? 'sources cited' : 'fuentes citadas'],
-      [f(n.articulos), en ? uno(n.articulos, 'journal article', 'journal articles') : uno(n.articulos, 'artículo en la bitácora', 'artículos en la bitácora')]
+      [f(n.publicados), en ? 'published in full, with its report' : uno(n.publicados, 'publicado completo, con su reporte', 'publicados completos, con su reporte')],
+      [f(n.confidenciales), en ? 'confidential' : uno(n.confidenciales, 'confidencial', 'confidenciales')]
     ].filter(Boolean).map(([a, b]) => `<p><b>${a}</b><span>${b}</span></p>`).join('');
   }
 
@@ -155,6 +158,12 @@ ${[10, 20, 30].map(v => `<i class="corte__y" style="bottom:${v / 30 * 100}%">${v
 </div>
 <p>Antes de comprar, sembrar o construir conviene caminar el terreno. Pero mucho se puede averiguar antes, gratis y desde lejos. Para mostrarlo elegimos un lugar que cualquiera puede ubicar en el mapa: la desembocadura del río Armería, en la costa de Colima. Es un ejemplo hecho para este artículo, no el estudio de un cliente.</p>
 ${mapaCapas('es')}
+<aside class="pide">
+<p class="fig__title">¿Quieres esto de tu terreno?</p>
+<p class="pide__p">Desde $15,000 MXN, en 2 semanas</p>
+<p>Hacemos el estudio a distancia: relieve, agua, suelo y riesgos, con mapas y un resumen para decidir. El completo cuesta $30,000 y toma de 3 a 4 semanas.</p>
+<div class="flex wrap gap-s"><a class="btn btn--primary" href="contacto.html#terreno">Pedir un estudio</a><a class="btn btn--ghost" href="servicios.html#terreno">Ver qué incluye</a></div>
+</aside>
 <h2>1. Qué tan alto y plano es</h2>
 <p>Un modelo de relieve gratuito cubre casi todo el planeta. Aquí muestra una planicie baja: 44 % de la tierra está a menos de 10 metros sobre el mar, y lo más alto no llega a 40.</p>
 <p>También enseña algo que en la foto casi no se nota. Al este del río hay un escalón: el terreno sube unos 10 metros en cerca de 200 metros de distancia.</p>
@@ -195,7 +204,7 @@ ${lluviaMes('es')}
 <li><span><a href="https://power.larc.nasa.gov/" target="_blank" rel="noopener">NASA POWER</a>, lluvia mensual de 2001 a 2025.</span></li>
 </ul>
 <p>El agua se detectó con el índice MNDWI mayor que cero, y el verdor con un NDVI de 0.4 o más. Son umbrales comunes, no verificados en este sitio.</p>
-<p>¿Tienes un terreno y no sabes por dónde empezar? <a href="contacto.html">Cuéntanos qué quieres hacer con él</a>.</p>`,
+<p>¿Tienes un terreno y no sabes por dónde empezar? <a href="contacto.html#terreno">Cuéntanos qué quieres hacer con él</a> o mira <a href="servicios.html#terreno">qué incluye el estudio y cuánto cuesta</a>.</p>`,
         en: () => `
 <div class="keyfacts">
 <p><b>69 km²</b><span>of land reviewed from a computer</span></p>
@@ -204,6 +213,12 @@ ${lluviaMes('es')}
 </div>
 <p>Before you buy, plant or build, it pays to walk the land. But a lot can be learned beforehand, for free and from afar. To show how, we picked a place anyone can find on a map: the mouth of the Armería River, on the coast of Colima, Mexico. It is an example made for this article, not a client's study.</p>
 ${mapaCapas('en')}
+<aside class="pide">
+<p class="fig__title">Want this for your land?</p>
+<p class="pide__p">From $15,000 MXN, in 2 weeks</p>
+<p>We do the study remotely: terrain, water, soil and risks, with maps and a summary to help you decide. The complete one costs $30,000 MXN and takes 3 to 4 weeks.</p>
+<div class="flex wrap gap-s"><a class="btn btn--primary" href="contacto.html#terreno">Request a study</a><a class="btn btn--ghost" href="servicios.html#terreno">See what it includes</a></div>
+</aside>
 <h2>1. How high and flat it is</h2>
 <p>A free terrain model covers almost the whole planet. Here it shows a low plain: 44% of the land is less than 10 meters above the sea, and the highest point is under 40.</p>
 <p>It also reveals something the photo barely shows. East of the river there is a step: the land climbs about 10 meters over some 200 meters of distance.</p>
@@ -244,7 +259,7 @@ ${lluviaMes('en')}
 <li><span><a href="https://power.larc.nasa.gov/" target="_blank" rel="noopener">NASA POWER</a>, monthly rainfall from 2001 to 2025.</span></li>
 </ul>
 <p>Water was detected with an MNDWI index above zero, and greenness with an NDVI of 0.4 or more. These are common thresholds, not verified at this site.</p>
-<p>Do you have a piece of land and don't know where to start? <a href="contacto.html">Tell us what you want to do with it</a>.</p>`
+<p>Do you have a piece of land and don't know where to start? <a href="contacto.html#terreno">Tell us what you want to do with it</a> or see <a href="servicios.html#terreno">what the study includes and what it costs</a>.</p>`
       }
     },
     {
@@ -283,7 +298,7 @@ ${lluviaMes('en')}
 <h2>Lo que compartimos</h2>
 <p>Este año salieron ${numerosDe(2026).articulos} artículos en la bitácora. El más completo, además del zinc, muestra <a href="que-se-puede-saber-de-un-terreno-sin-pisarlo.html">qué se puede saber de un terreno sin pisarlo</a>: un ejemplo abierto en la costa de Colima, hecho solo con datos públicos, con mapas de relieve, agua y vegetación.</p>
 <h2>Lo que sigue abierto</h2>
-<p>Buscamos una huerta en Colima para probar en campo lo que encontró la simulación. El telescopio Tenacity de 10 pulgadas sigue en desarrollo. GloCo y Ad Astra siguen siendo propuestas, sin lanzamientos a la fecha.</p>
+<p>Buscamos una huerta en Colima para probar en campo lo que encontró la simulación. El telescopio Tenacity de 10 pulgadas está en diseño: le falta mucho y no tiene fecha. GloCo y Ad Astra siguen siendo propuestas, sin lanzamientos a la fecha.</p>
 <blockquote>Contar lo que hicimos, y también lo que falta.</blockquote>
 <p>Si tienes una pregunta que valga un estudio en 2027, <a href="contacto.html">escríbenos</a>.</p>
 <p class="muted">Corte: 25 de diciembre de 2026.</p>`,
@@ -310,7 +325,7 @@ ${lluviaMes('en')}
 <h2>What we shared</h2>
 <p>We published ${numerosDe(2026).articulos} journal articles this year. The most complete one, besides zinc, shows <a href="que-se-puede-saber-de-un-terreno-sin-pisarlo.html">what you can learn about land without setting foot on it</a>: an open example on the coast of Colima, made only with public data, with maps of terrain, water and vegetation.</p>
 <h2>What remains open</h2>
-<p>We are looking for an orchard in Colima to test in the field what the simulation found. The 10-inch Tenacity telescope is still in development. GloCo and Ad Astra are still proposals, with no launches to date.</p>
+<p>We are looking for an orchard in Colima to test in the field what the simulation found. The 10-inch Tenacity telescope is in design: it has a long way to go and no date. GloCo and Ad Astra are still proposals, with no launches to date.</p>
 <blockquote>Telling what we did, and also what is missing.</blockquote>
 <p>If you have a question worth a study in 2027, <a href="contacto.html">write to us</a>.</p>
 <p class="muted">As of December 25, 2026.</p>`
@@ -329,10 +344,17 @@ ${lluviaMes('en')}
       },
       body: {
         es: `
+<div class="util">
+<p class="util__t">Lo útil, en corto</p>
+<p><strong>Reparte mejor el nitrógeno.</strong> En la simulación, la huerta dio 14 % más fruta con 135 kg de urea lenta por hectárea que con los 180 kg de siempre en tres aplicaciones, y la pérdida de nitrógeno bajó a un tercio.</p>
+<p><strong>El zinc en la urea no alcanza para nutrir el árbol.</strong> Casi no llega a la raíz; la vía más directa es la hoja.</p>
+<p><strong>Falta el costo.</strong> No lo calculamos, y la urea lenta cuesta más por kilo. Haz esa cuenta y prueba en una parte de la huerta antes de cambiar todo.</p>
+<p><a href="#cosecha">Ir directo a lo que movería la cosecha</a></p>
+</div>
 <div class="keyfacts">
+<p><b>+14 %</b><span>de fruta con menos nitrógeno, mejor repartido (de 3 a 23 %)</span></p>
 <p><b>≈ 2 g</b><span>de zinc por hectárea al año llegarían al árbol desde el gránulo</span></p>
 <p><b>≈ 80 g</b><span>por hectárea al año le faltan</span></p>
-<p><b>+14 %</b><span>de fruta con menos nitrógeno, mejor repartido (de 3 a 23 %)</span></p>
 </div>
 <p class="sim-note"><strong>Es un estudio simulado.</strong> Usa modelos por computadora y datos publicados. No se midió nada en Tecomán y no ha pasado por revisión de pares. Sirve para decidir qué probar en campo, no como receta de fertilización.</p>
 <p>El limón mexicano de Tecomán crece en suelos calcáreos, donde es común que falte zinc. Una idea atractiva es recubrir la urea con óxido de zinc, incluso en nanopartículas, para dar nitrógeno y zinc en una sola aplicación. Quisimos saber si funcionaría antes de gastar en un ensayo.</p>
@@ -349,7 +371,7 @@ ${figImg('zinc-cubo-3d.webp', 1800, 1274, 'Seis momentos de un cubo de suelo de 
 ${znChart('es')}
 <figcaption>Con 180 kg de nitrógeno por hectárea al año. Cada gránulo se simuló en los mismos 60 suelos.</figcaption></figure>
 <p>La vía más directa es la hoja. En la simulación, el gránulo casi no mueve el zinc foliar, mientras que en cítricos la aspersión llega a multiplicarlo por cinco, según un estudio publicado (Du y otros, 2015).</p>
-<h2>Lo que sí movería la cosecha</h2>
+<h2 id="cosecha">Lo que sí movería la cosecha</h2>
 <p>El resultado más útil no fue sobre el zinc. Con la práctica de referencia, 180 kg de nitrógeno por hectárea en tres aplicaciones al voleo, se pierden unos 100 kg. Repartir mejor esa dosis es lo que más ayuda.</p>
 <figure class="fig fig--chart"><p class="fig__title">Cambio de cosecha contra la práctica actual</p><p class="fig__sub">Nitrógeno por hectárea al año. La práctica actual pierde 100 kg.</p>
 <p class="fig__key"><span><i class="k-dot"></i>Mediana y 80 % de las huertas</span></p>
@@ -380,10 +402,17 @@ ${figImg('zinc-huerta-un-anio.webp', 1800, 1426, 'Comparación de un año de nit
 ${pdfLink('Leer el reporte (PDF, 5.8 MB)')}
 <p>¿Tienes una huerta en Colima y te interesa probarlo? <a href="contacto.html">Escríbenos</a>.</p>`,
         en: `
+<div class="util">
+<p class="util__t">The useful part, in short</p>
+<p><strong>Spread nitrogen out better.</strong> In the simulation the orchard gave 14% more fruit with 135 kg of slow-release urea per hectare than with the usual 180 kg in three applications, and nitrogen losses fell to a third.</p>
+<p><strong>Zinc in the urea is not enough to feed the tree.</strong> Hardly any reaches the root; the most direct route is the leaf.</p>
+<p><strong>Cost is missing.</strong> We did not calculate it, and slow-release urea costs more per kilo. Do that math and test it on part of the orchard before changing everything.</p>
+<p><a href="#harvest">Go straight to what would move the harvest</a></p>
+</div>
 <div class="keyfacts">
+<p><b>+14%</b><span>more fruit with less nitrogen, better spread out (3 to 23%)</span></p>
 <p><b>≈ 2 g</b><span>of zinc per hectare per year would reach the tree from the granule</span></p>
 <p><b>≈ 80 g</b><span>per hectare per year is what it lacks</span></p>
-<p><b>+14%</b><span>more fruit with less nitrogen, better spread out (3 to 23%)</span></p>
 </div>
 <p class="sim-note"><strong>This is a simulated study.</strong> It uses computer models and published data. Nothing was measured in Tecomán and it has not been peer reviewed. It helps decide what to test in the field; it is not a fertilization recipe.</p>
 <p>Mexican lime in Tecomán grows in calcareous soils, where zinc is often lacking. One appealing idea is to coat urea with zinc oxide, even as nanoparticles, to supply nitrogen and zinc in a single application. We wanted to know whether it would work before spending on a trial.</p>
@@ -400,7 +429,7 @@ ${figImg('zinc-cubo-3d.webp', 1800, 1274, 'Six moments in a 24-millimeter cube o
 ${znChart('en')}
 <figcaption>With 180 kg of nitrogen per hectare per year. Every granule was simulated in the same 60 soils.</figcaption></figure>
 <p>The most direct route is the leaf. In the simulation the granule barely changes leaf zinc, while in citrus, foliar spraying can multiply it by up to five, according to a published study (Du et al., 2015).</p>
-<h2>What would move the harvest</h2>
+<h2 id="harvest">What would move the harvest</h2>
 <p>The most useful result was not about zinc. Under the reference practice, 180 kg of nitrogen per hectare in three broadcast applications, about 100 kg is lost. Spreading that dose out better is what helps most.</p>
 <figure class="fig fig--chart"><p class="fig__title">Change in harvest versus current practice</p><p class="fig__sub">Nitrogen per hectare per year. Current practice loses 100 kg.</p>
 <p class="fig__key"><span><i class="k-dot"></i>Median and 80% of orchards</span></p>
@@ -436,8 +465,8 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
       slug: 'boceto-al-prototipo', page: 'del-boceto-al-prototipo.html',
       date: '2026-12-22', minutes: 3,
       cat: { es: 'Diseño y prototipado', en: 'Design & prototyping' },
-      img: 'nasa-despegue',
-      alt: { es: 'Despegue de un cohete visto desde el agua (imagen de archivo de la NASA, dominio público)', en: 'Rocket launch seen from the water (NASA archive image, public domain)' },
+      img: 'pexels-31137405',
+      alt: { es: 'Impresora 3D fabricando una pieza (foto de archivo)', en: '3D printer making a part (stock photo)' },
       title: { es: 'Del boceto al prototipo: cómo trabajamos con proveedores', en: 'From sketch to prototype: how we work with providers' },
       excerpt: {
         es: 'Una idea en papel puede convertirse en un objeto que se toca. Te contamos el camino, y qué parte hacemos con proveedores.',
@@ -463,7 +492,7 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
 <li><span><strong>CNC</strong> para paneles y moldes de madera o acrílico, alrededor de 0.5 mm.</span></li>
 </ul>
 <blockquote>De la idea, al objeto.</blockquote>
-<p>¿Tienes un boceto guardado? Mándanos una foto por WhatsApp y platicamos.</p>`,
+<p>¿Tienes un boceto guardado? <a href="contacto.html#prototipado">Cuéntanos tu idea</a> o mándanos una foto por WhatsApp.</p>`,
         en: `
 <p>Many ideas stay in a notebook: a part, a bracket, a case, a device. Turning them into a real object takes design, fabrication and a few rounds of adjustment.</p>
 <h2>The path</h2>
@@ -483,15 +512,15 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
 <li><span><strong>CNC</strong> for wood or acrylic panels and molds, around 0.5 mm.</span></li>
 </ul>
 <blockquote>From the idea, to the object.</blockquote>
-<p>Got a sketch tucked away? Send us a photo on WhatsApp and let's talk.</p>`
+<p>Got a sketch tucked away? <a href="contacto.html#prototipado">Tell us your idea</a> or send us a photo on WhatsApp.</p>`
       }
     },
     {
       slug: 'microensayo', page: 'que-es-un-microensayo-y-cuando-conviene.html',
       date: '2026-12-18', minutes: 4,
       cat: { es: 'Microensayos MIRA', en: 'MIRA micro-studies' },
-      img: 'nasa-airglow2',
-      alt: { es: 'La Tierra de noche vista desde la Estación Espacial Internacional (imagen de archivo de la NASA, dominio público)', en: 'Earth at night seen from the International Space Station (NASA archive image, public domain)' },
+      img: 'pexels-4033019',
+      alt: { es: 'Persona tomando notas junto a un microscopio (foto de archivo)', en: 'Person taking notes next to a microscope (stock photo)' },
       title: { es: 'Qué es un microensayo y cuándo conviene', en: 'What a micro-study is and when it pays off' },
       excerpt: {
         es: 'Antes de invertir en grande, conviene hacer una pregunta pequeña y bien hecha. Así funciona un microensayo MIRA.',
@@ -513,7 +542,7 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
 <h2>Cómo se trabaja</h2>
 <p>La metodología MIRA se organiza en quince días de trabajo: definición del problema (días 1–2), revisión bibliográfica rápida (3–5), diseño experimental simplificado (6–7), ejecución de pruebas (8–12) y análisis y reporte (13–15). El calendario total va de dos a cuatro semanas, según la complejidad.</p>
 <h2>Qué recibes</h2>
-<p>Un reporte MIRA de 5 a 15 páginas, el dataset limpio con sus metadatos, de 3 a 8 visualizaciones, la bibliografía en formato APA y, si lo necesitas, el código en Python o R. La inversión va de $15,000 a $35,000 MXN según la complejidad, con pago 50% al inicio y 50% a la entrega. La propiedad intelectual es tuya y todos los proyectos incluyen NDA.</p>
+<p>Un reporte MIRA de 5 a 15 páginas, el dataset limpio con sus metadatos, de 3 a 8 visualizaciones, la bibliografía en formato APA y, si lo necesitas, el código en Python o R. La inversión va de $15,000 a $35,000 MXN según la complejidad, con pago 50% al inicio y 50% a la entrega. Al liquidar, los entregables son tuyos, y todos los proyectos incluyen un acuerdo de confidencialidad (NDA).</p>
 <blockquote>Una pregunta bien hecha a tiempo cuesta menos que una respuesta tardía.</blockquote>
 <p>Si tienes una pregunta así, escríbenos por WhatsApp. La primera videollamada, de 30 a 45 minutos, no tiene costo.</p>`,
         en: `
@@ -531,7 +560,7 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
 <h2>How it works</h2>
 <p>The MIRA methodology spans fifteen working days: problem definition (days 1–2), rapid literature review (3–5), streamlined experimental design (6–7), test execution (8–12) and analysis and report (13–15). The full calendar runs two to four weeks, depending on complexity.</p>
 <h2>What you get</h2>
-<p>A 5–15 page MIRA report, the clean dataset with metadata, 3–8 visualizations, an APA bibliography and, if you need it, Python or R code. The investment ranges from $15,000 to $35,000 MXN depending on complexity, paid 50% at the start and 50% on delivery. The intellectual property is yours and every project includes an NDA.</p>
+<p>A 5–15 page MIRA report, the clean dataset with metadata, 3–8 visualizations, an APA bibliography and, if you need it, Python or R code. The investment ranges from $15,000 to $35,000 MXN depending on complexity, paid 50% at the start and 50% on delivery. Once paid in full, the deliverables are yours, and every project includes a non-disclosure agreement (NDA).</p>
 <blockquote>A well-built question asked in time costs less than a late answer.</blockquote>
 <p>If you have a question like that, message us on WhatsApp. The first 30–45 minute video call is free.</p>`
       }
@@ -540,8 +569,8 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
       slug: 'datos-con-respuestas', page: 'tus-datos-ya-tienen-respuestas.html',
       date: '2026-12-15', minutes: 3,
       cat: { es: 'Análisis de datos', en: 'Data analysis' },
-      img: 'nasa-himalaya',
-      alt: { es: 'Montañas y lagos vistos por satélite (imagen de archivo de la NASA, dominio público)', en: 'Mountains and lakes seen by satellite (NASA archive image, public domain)' },
+      img: 'pexels-577210',
+      alt: { es: 'Gráficas de análisis en la pantalla de una computadora (foto de archivo)', en: 'Analytics charts on a computer screen (stock photo)' },
       title: { es: 'Tus datos ya tienen respuestas', en: 'Your data already has answers' },
       excerpt: {
         es: 'Ventas, encuestas, sensores, hojas de cálculo: casi todos guardamos datos que nunca analizamos. Ahí suele estar la respuesta.',
@@ -557,7 +586,7 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
 <h2>Al final, mostrar</h2>
 <p>Una conclusión que nadie entiende no sirve para decidir. Entregamos visualizaciones listas para una presentación o para dirección.</p>
 <blockquote>Datos limpios, conclusiones defendibles.</blockquote>
-<p>El análisis de datos se cotiza a la medida, según el volumen y el alcance. Si tienes datos guardados y una pregunta pendiente, escríbenos.</p>`,
+<p>El análisis cuesta desde $3,500 MXN; varias fuentes, desde $9,000, y modelos o tableros, desde $20,000. Se cobra por el trabajo que dan los datos, no por su tamaño. Si tienes datos guardados y una pregunta pendiente, <a href="contacto.html#datos">cuéntanos</a>.</p>`,
         en: `
 <p>Almost every business and project piles up data: operating records, surveys, sensor readings, spreadsheets that grow month after month. The problem is rarely a lack of data; it is that nobody has time to tidy it up and ask it something.</p>
 <h2>First, clean</h2>
@@ -567,15 +596,15 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
 <h2>Finally, show</h2>
 <p>A conclusion nobody understands is no use for deciding. We deliver visualizations ready for a presentation or a board.</p>
 <blockquote>Clean data, defensible conclusions.</blockquote>
-<p>Data analysis is quoted individually, based on volume and scope. If you have stored data and an open question, message us.</p>`
+<p>Analysis starts at $3,500 MXN; several sources, from $9,000, and models or dashboards, from $20,000. We charge for the work the data takes, not its size. If you have stored data and an open question, <a href="contacto.html#datos">tell us</a>.</p>`
       }
     },
     {
       slug: 'sitio-propio', page: 'tu-negocio-necesita-un-lugar-propio-en-internet.html',
       date: '2026-12-11', minutes: 3,
       cat: { es: 'Desarrollo web', en: 'Web development' },
-      img: 'nasa-luces',
-      alt: { es: 'Luces de ciudades vistas desde el espacio (imagen de archivo de la NASA, dominio público)', en: 'City lights seen from space (NASA archive image, public domain)' },
+      img: 'pexels-6424583',
+      alt: { es: 'Pantalla con código de un programa (foto de archivo)', en: 'Screen showing source code (stock photo)' },
       title: { es: 'Tu negocio necesita un lugar propio en internet', en: 'Your business needs a place of its own online' },
       excerpt: {
         es: 'Las redes sociales sirven para que te encuentren. Un sitio propio sirve para que te entiendan, te elijan y te escriban.',
@@ -592,9 +621,9 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
 <li><span><strong>Desarrollo funcional:</strong> sitios rápidos, accesibles y medibles.</span></li>
 <li><span><strong>Publicación:</strong> lo dejamos en línea y funcionando.</span></li>
 </ul>
-<p>Hacemos sitios institucionales, landing pages, portafolios y catálogos digitales. Cada proyecto se cotiza a la medida después de un diagnóstico inicial.</p>
-<h2>Mira cómo podría verse</h2>
-<p>Preparamos sitios de muestra para negocios ficticios —un restaurante, un tour, una inmobiliaria, una agencia de autos y un despacho— para que veas el tipo de trabajo antes de decidir. Son demostraciones, no clientes.</p>
+<p>Hacemos sitios institucionales, landing pages, portafolios y catálogos digitales. Cuestan desde $7,500 MXN y el precio sube según lo que necesites.</p>
+<h2>Mira los que ya están en línea</h2>
+<p>En el <a href="portafolio.html">portafolio</a> puedes abrir sitios publicados. También preparamos sitios de muestra para negocios ficticios —un restaurante, un tour, una inmobiliaria, una agencia de autos y un despacho— para que veas el tipo de trabajo antes de decidir. Son demostraciones, no clientes.</p>
 <p>¿Quieres uno para tu negocio? Escríbenos por WhatsApp y cuéntanos qué haces.</p>`,
         en: `
 <p>Many businesses live only on social media. It works for being seen, but it has limits: the space is not yours, the platform decides the format and important information gets lost between posts.</p>
@@ -606,9 +635,9 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
 <li><span><strong>Functional development:</strong> fast, accessible, measurable sites.</span></li>
 <li><span><strong>Launch:</strong> we put it online and working.</span></li>
 </ul>
-<p>We build institutional sites, landing pages, portfolios and digital catalogs. Every project is quoted individually after an initial assessment.</p>
-<h2>See how it could look</h2>
-<p>We built sample sites for fictitious businesses — a restaurant, a tour operator, a real-estate agency, a car dealer and a law office — so you can see the kind of work before deciding. They are demos, not clients.</p>
+<p>We build institutional sites, landing pages, portfolios and digital catalogs. They start at $7,500 MXN and the price goes up with what you need.</p>
+<h2>See the ones already live</h2>
+<p>In the <a href="portafolio.html">portfolio</a> you can open published websites. We also built sample sites for fictitious businesses — a restaurant, a tour operator, a real-estate agency, a car dealer and a law office — so you can see the kind of work before deciding. They are demos, not clients.</p>
 <p>Want one for your business? Message us on WhatsApp and tell us what you do.</p>`
       }
     },
@@ -771,10 +800,10 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
   if (list) {
     list.innerHTML = POSTS.map((p, i) => `
       <a class="post-card ${i === 0 ? 'post-card--feature' : ''}" href="${url(p)}">
-        <div class="post-card__media photo-wrap" data-reveal="media" style="--d:${i * 80}ms">
+        <div class="post-card__media photo-wrap" data-reveal="media" style="--d:${(i % 2) * 80}ms">
           <img class="photo" src="${img(p.img, i === 0 ? 1400 : 900, i === 0 ? 875 : 600)}" width="${i === 0 ? 1400 : 900}" height="${i === 0 ? 875 : 600}" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async" alt="${p.alt.es}" data-en-alt="${p.alt.en}">
         </div>
-        <div class="stack" data-reveal style="--d:${i * 80 + 120}ms">
+        <div class="stack" data-reveal style="--d:${(i % 2) * 80 + 120}ms">
           <p class="post-card__meta">${meta(p)}</p>
           <h2 class="post-card__title">${both(l => p.title[l])}</h2>
           <p class="muted">${both(l => p.excerpt[l])}</p>
@@ -801,15 +830,19 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
         <ul class="estudios">
           ${INVESTIGACIONES.filter(x => x.anio === a).map(x => `
           <li class="estudio" data-reveal>
-            <p class="estudio__estado estudio__estado--${x.estado}">${both(l => ESTADO_INV[x.estado][l])}</p>
-            <div class="stack">
+            ${(() => { const im = `<div class="estudio__p photo-wrap"><img src="${INV}${x.portada}" width="620" height="802" loading="lazy" decoding="async" alt="${x.estado === 'confidencial' ? 'Portada genérica de un estudio confidencial' : 'Portada del reporte: ' + x.titulo.es}" data-en-alt="${x.estado === 'confidencial' ? 'Generic cover of a confidential study' : 'Report cover: ' + x.titulo.en}"></div>`; return x.url ? `<a class="estudio__liga" href="${x.url}" tabindex="-1" aria-hidden="true">${im}</a>` : im; })()}
+            <div class="estudio__cuerpo">
+              <p class="estudio__estado estudio__estado--${x.estado}">${both(l => ESTADO_INV[x.estado][l])}</p>
               <h3 class="estudio__t">${both(l => x.titulo[l])}</h3>
-              ${x.hallazgo ? `<p>${both(l => x.hallazgo[l])}</p>` : `<p class="muted">${both(l => (l === 'en' ? 'Results, place and client are kept private.' : 'Los resultados, el lugar y el cliente se mantienen en reserva.'))}</p>`}
+              ${x.hallazgo ? `<p>${both(l => x.hallazgo[l])}</p>` : ''}
+              ${x.brief ? `<p class="muted">${both(l => x.brief[l])}</p>` : ''}
+              ${x.estado === 'confidencial' ? `<p class="muted">${both(l => (l === 'en' ? 'Results, place and client are kept private.' : 'Los resultados, el lugar y el cliente se mantienen en reserva.'))}</p>` : ''}
               ${x.url ? `<a class="link-arrow" href="${x.url}">${both(l => (l === 'en' ? 'Read the study' : 'Leer el estudio'))}${FLECHA}</a>` : ''}
             </div>
             <dl class="estudio__datos">
               <div><dt>${both(l => (l === 'en' ? 'Field' : 'Área'))}</dt><dd>${both(l => x.area[l])}</dd></div>
               <div><dt>${both(l => (l === 'en' ? 'Method' : 'Método'))}</dt><dd>${both(l => x.metodo[l])}</dd></div>
+              ${x.cifras ? `<div><dt>${both(l => (l === 'en' ? 'Work behind it' : 'Trabajo detrás'))}</dt><dd>${both(l => (l === 'en' ? `about ${x.cifras.simulaciones.toLocaleString('en-US')} simulations and ${x.cifras.fuentes} sources cited` : `unas ${x.cifras.simulaciones.toLocaleString('en-US')} simulaciones y ${x.cifras.fuentes} fuentes citadas`))}</dd></div>` : ''}
               ${x.clave ? `<div><dt>${both(l => (l === 'en' ? 'Code' : 'Clave'))}</dt><dd class="mono">${x.clave}</dd></div>` : ''}
             </dl>
           </li>`).join('')}
@@ -848,7 +881,7 @@ ${pdfLink('Read the report (PDF in Spanish, 5.8 MB)')}
         <p class="post-card__meta" data-reveal>${meta(p)}</p>
         <h1 class="h1" data-split>${both(l => p.title[l])}</h1>
         <p class="lead" data-reveal style="--d:300ms">${both(l => p.excerpt[l])}</p>
-        <p class="mono muted" data-reveal style="--d:400ms">${both(l => (l === 'en' ? 'By' : 'Por'))} ${AUTHOR}</p>
+        <p class="mono muted" data-reveal style="--d:400ms">${both(l => (l === 'en' ? 'By' : 'Por'))} <a class="nombre" href="victor-quintero.html">${AUTHOR}</a></p>
       </header>
       <figure class="article__cover photo-wrap" data-reveal="media">
         <img class="photo" src="${img(p.img, 1600, 900)}" width="1600" height="900" decoding="async" alt="${p.alt.es}" data-en-alt="${p.alt.en}">

@@ -40,17 +40,26 @@
 
   const ARROW = '<svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg>';
   window.IRP_ARROW = ARROW;
+  const WA = '<svg class="send__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.6l-4.5.9z"/><path d="M9 8.6c.3 2.6 2.2 4.8 4.9 5.6l1.3-1.2 1.9.9c-.3 1.2-1.3 1.9-2.6 1.7C10.7 15 8 12.3 7.5 8.6c-.2-1.2.6-2.2 1.7-2.5l.9 1.9z"/></svg>';
 
   const t = (es, en) => `<span lang="es">${es}</span><span lang="en">${en}</span>`;
 
   /* ---------- Navegación ---------- */
   const NAV = [
     { id: 'inicio', href: 'index.html', es: 'Inicio', en: 'Home' },
-    { id: 'nosotros', href: 'nosotros.html', es: 'Nosotros', en: 'About' },
     { id: 'servicios', href: 'servicios.html', es: 'Servicios', en: 'Services' },
     { id: 'proyectos', href: 'proyectos.html', es: 'Proyectos', en: 'Projects' },
+    { id: 'investigaciones', href: 'investigaciones.html', es: 'Investigaciones', en: 'Research' },
     { id: 'blog', href: 'blog.html', es: 'Bitácora', en: 'Journal' },
+    { id: 'nosotros', href: 'nosotros.html', es: 'Nosotros', en: 'About' },
     { id: 'contacto', href: 'contacto.html', es: 'Contacto', en: 'Contact' }
+  ];
+  // Lo que busca quien ya es cliente. Sale en el encabezado, en el menú del celular y en el pie
+  const CLIENTES = [
+    { href: 'portal.html', es: 'Portal de clientes', en: 'Client portal', des: 'Avance, entregables y pagos', den: 'Progress, deliverables and payments' },
+    { href: 'guia-de-inicio.html', es: 'Guía de inicio', en: 'Onboarding guide', des: 'Cómo trabajamos, paso a paso', den: 'How we work, step by step' },
+    { href: 'terminos.html', es: 'Términos del servicio', en: 'Terms of service', des: 'Pagos, cancelaciones y resultados', den: 'Payments, cancellations and results' },
+    { href: 'aviso-de-privacidad.html', es: 'Aviso de privacidad', en: 'Privacy notice', des: 'Qué hacemos con tus datos', den: 'What we do with your data' }
   ];
   const page = document.body.dataset.page || '';
 
@@ -80,8 +89,12 @@
           </ul>
         </nav>
         <div class="header-actions">
+          <details class="cli" data-cli>
+            <summary>${t('Clientes', 'Clients')}</summary>
+            <div class="cli__lista">${CLIENTES.map(c => `<a href="${c.href}"><b>${t(c.es, c.en)}</b><small>${t(c.des, c.den)}</small></a>`).join('')}</div>
+          </details>
           ${langToggle()}
-          <a class="btn btn--primary btn--sm header-cta" href="contacto.html">${t('Diagnóstico inicial', 'Initial assessment')}${ARROW}</a>
+          <a class="btn btn--primary btn--sm header-cta" href="contacto.html">${t('Cuéntanos tu idea', 'Tell us your idea')}${ARROW}</a>
           <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
             <span></span><span></span><span class="sr-only" data-menu-txt>${t('Abrir menú', 'Open menu')}</span>
           </button>
@@ -100,8 +113,10 @@
         ${NAV.map((n, i) => `<li><a class="mobile-menu__link" href="${n.href}" ${n.id === page ? 'aria-current="page"' : ''}><small>0${i + 1}</small>${t(n.es, n.en)}</a></li>`).join('')}
       </ul>
       <div class="mobile-menu__foot">
-        <a class="btn btn--primary" href="contacto.html">${t('Solicita un diagnóstico inicial', 'Request an initial assessment')}${ARROW}</a>
+        <a class="btn btn--primary" href="contacto.html">${t('Cuéntanos tu idea', 'Tell us your idea')}${ARROW}</a>
+        <a class="btn btn--ghost" href="${CONFIG.whatsapp}" target="_blank" rel="noopener">${WA}WhatsApp ${CONFIG.phone}</a>
         <p class="mono muted" data-contact="email">${CONFIG.email}</p>
+        <div class="mobile-menu__cli"><p>${t('¿Ya eres cliente?', 'Already a client?')}</p>${CLIENTES.map(c => `<a href="${c.href}">${t(c.es, c.en)}</a>`).join('')}</div>
       </div>`;
     document.body.appendChild(menu);
   }
@@ -113,42 +128,43 @@
     el.innerHTML = `
       <div class="container">
         <div class="footer-grid">
-          <div class="stack">
+          <div class="footer-id">
             ${wordmark()}
             <p class="muted maxw-s">${t(
-              'Iniciativa independiente de investigación aplicada. Convertimos problemas complejos en evidencia, datos, prototipos y decisiones aplicables.',
-              'Independent applied research initiative. We turn complex problems into evidence, data, prototypes and actionable decisions.'
+              'Iniciativa independiente de investigación aplicada. Estudios, prototipos, análisis de datos y sitios web, desde Colima.',
+              'Independent applied research initiative. Studies, prototypes, data analysis and websites, from Colima.'
             )}</p>
             <div class="footer-sign">
-              <p class="serif footer-sign__motto">Ad Astra per Aspera</p>
+              <p class="serif footer-sign__motto">Ad Astra</p>
               <p class="footer-sign__by">${t('Detrás de Integrity', 'Behind Integrity')}</p>
-              <p class="footer-sign__name">Victor Quintero <span class="role">${t('Fundador', 'Founder')}</span></p>
-              <p class="footer-sign__name">Eduardo Rubalcava <span class="role">${t('Cofundador', 'Co-founder')}</span></p>
+              <p class="footer-sign__name"><a class="nombre" href="victor-quintero.html">Victor Quintero</a> <span class="role">${t('Fundador', 'Founder')}</span></p>
             </div>
           </div>
-          <div>
+          <div class="footer-nav">
             <p class="footer-title">${t('Navegación', 'Navigate')}</p>
             <ul class="footer-links">
               ${NAV.map(n => `<li><a href="${n.href}">${t(n.es, n.en)}</a></li>`).join('')}
-              <li><a href="investigaciones.html">${t('Récord de investigación', 'Research record')}</a></li>
               <li><a href="https://coriosdialetheia.github.io/mis-paginas-web/reales/tenacity-telescope/">Tenacity Telescope</a></li>
             </ul>
           </div>
-          <div>
+          <div class="footer-svc">
             <p class="footer-title">${t('Servicios', 'Services')}</p>
             <ul class="footer-links">
-              <li><a href="servicios.html#mira">${t('Microensayos MIRA', 'MIRA micro-studies')}</a></li>
-              <li><a href="servicios.html#ibe">${t('Investigación bajo encargo', 'Commissioned research')}</a></li>
+              <li><a href="servicios.html#mira">${t('Estudio corto (MIRA)', 'Short study (MIRA)')}</a></li>
+              <li><a href="servicios.html#terreno">${t('Estudio de terreno', 'Land study')}</a></li>
               <li><a href="servicios.html#prototipado">${t('Diseño y prototipado', 'Design & prototyping')}</a></li>
               <li><a href="servicios.html#datos">${t('Análisis de datos', 'Data analysis')}</a></li>
+              <li><a href="servicios.html#web">${t('Sitios web', 'Websites')}</a></li>
+              <li><a href="servicios.html#ibe">${t('Investigación bajo encargo', 'Commissioned research')}</a></li>
+              <li><a href="portafolio.html">${t('Portafolio web', 'Web portfolio')}</a></li>
             </ul>
           </div>
-          <div>
+          <div class="footer-con">
             <p class="footer-title">${t('Contacto', 'Contact')}</p>
             <ul class="footer-links">
               <li><a href="${CONFIG.emailHref}" data-contact="email">${CONFIG.email}</a></li>
               <li><a href="${CONFIG.whatsapp}" data-contact="phone">${CONFIG.phone}</a></li>
-              <li class="muted">${CONFIG.city}</li>
+              <li class="muted">${t(CONFIG.city, 'Colima, Mexico')}</li>
               <li class="muted">${t('Mar–Sáb · 9:00–18:00', 'Tue–Sat · 9:00–18:00')}</li>
             </ul>
           </div>
@@ -225,6 +241,15 @@
     window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
     update();
+  }
+
+  /* ---------- Desplegable «Clientes»: se cierra al salir, con Escape o al hacer clic fuera ---------- */
+  function bindClientes() {
+    const d = document.querySelector('[data-cli]'); if (!d) return;
+    document.addEventListener('click', e => { if (d.open && !d.contains(e.target)) d.open = false; });
+    d.addEventListener('keydown', e => { if (e.key === 'Escape') { d.open = false; d.querySelector('summary').focus(); } });
+    d.addEventListener('focusout', e => { if (e.relatedTarget && !d.contains(e.relatedTarget)) d.open = false; });
+    window.addEventListener('scroll', () => { if (d.open) d.open = false; }, { passive: true });
   }
 
   /* ---------- Menú móvil ---------- */
@@ -378,33 +403,58 @@
     });
   }
 
-  /* ---------- Escala de altitud (Proyectos) ---------- */
-  function bindAltitude() {
-    const gauge = document.querySelector('[data-alt-gauge]');
-    const track = document.querySelector('[data-alt-track]');
-    if (!gauge || !track) return;
-    const readout = gauge.querySelector('[data-alt-readout]');
-    const marks = [...gauge.querySelectorAll('.alt-gauge__mark')];
+  /* ---------- Tres pasos (Inicio): la ruta se dibuja y los pasos se encienden al bajar ---------- */
+  function bindPasos() {
+    const caja = document.querySelector('.pasos'); if (!caja) return; const pasos = [...caja.querySelectorAll('.paso')];
     onScrollFrame(() => {
-      const r = track.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (window.innerHeight * 0.5 - r.top) / (r.height - window.innerHeight * 0.3)));
-      const km = p * 100;
-      gauge.style.setProperty('--alt', km.toFixed(2));
-      if (readout) readout.textContent = `${km.toFixed(1)} km`;
-      marks.forEach(mk => mk.classList.toggle('is-passed', km >= parseFloat(mk.dataset.km)));
+      const r = caja.getBoundingClientRect(), H = window.innerHeight, fila = window.innerWidth >= 900;
+      const p = reduceMotion ? 1 : Math.min(1, Math.max(0, fila ? (H * .86 - r.top) / (H * .5) : (H * .7 - r.top) / r.height));
+      caja.style.setProperty('--p', p.toFixed(4)); pasos.forEach((e, i) => e.classList.toggle('is-active', p > i / pasos.length + .04));
     });
+  }
+
+  /* ---------- Ruta de la investigación (Proyectos): en qué proyecto estás y en qué etapa va ---------- */
+  function bindRuta() {
+    const lado = document.querySelector('[data-ruta]'), P = [...document.querySelectorAll('.pry')];
+    if (!lado || !P.length) return;
+    const etapas = [...lado.querySelectorAll('.ruta-v li')], ligas = [...lado.querySelectorAll('.ruta-lado__i a')];
+    let act = null;
+    onScrollFrame(() => {
+      const y = window.innerHeight * .42, p = P.filter(x => x.getBoundingClientRect().top < y).pop() || P[0];
+      if (p === act) return;
+      act = p; const e = +p.dataset.etapa;
+      etapas.forEach((x, i) => { x.className = i < e ? 'hecho' : i === e ? 'ahora' : ''; });
+      ligas.forEach(a => { const si = a.hash === '#' + p.id; a.classList.toggle('is-active', si); if (si) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    });
+  }
+
+  /* ---------- Fichas plegadas: un enlace directo (proyectos.html#gloco) abre la suya ---------- */
+  function bindPlegados() {
+    const abre = () => {
+      let e = null; try { e = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (_) { /* hash con formato inválido */ }
+      if (!e) return;
+      let cambio = false;
+      for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) if (!d.open) { d.open = true; cambio = true; }
+      const ficha = e.matches('[data-abre]') && e.querySelector('details'); if (ficha && !ficha.open) { ficha.open = true; cambio = true; }
+      if (cambio) requestAnimationFrame(() => e.scrollIntoView());
+    };
+    window.addEventListener('hashchange', abre); abre();
   }
 
   /* ---------- Índice de servicios (activo) ---------- */
   function bindServiceIndex() {
-    const links = [...document.querySelectorAll('.svc-index a')];
+    const links = [...document.querySelectorAll('.svc-index a, .fila-indice a')];
     if (!links.length || !('IntersectionObserver' in window)) return;
-    const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+    const map = new Map(); links.forEach(a => { const id = a.getAttribute('href').slice(1); map.set(id, [...(map.get(id) || []), a]); });
     const io = new IntersectionObserver(entries => {
       entries.forEach(en => {
         if (en.isIntersecting) {
           links.forEach(l => l.classList.remove('is-active'));
-          map.get(en.target.id)?.classList.add('is-active');
+          (map.get(en.target.id) || []).forEach(a => {
+            a.classList.add('is-active');
+            const fila = a.closest('.fila-indice ul'); // en celular la fila se recorre sola hasta el servicio actual
+            if (fila && fila.scrollWidth > fila.clientWidth) fila.scrollTo({ left: a.offsetLeft - (fila.clientWidth - a.offsetWidth) / 2, behavior: reduceMotion ? 'auto' : 'smooth' });
+          });
         }
       });
     }, { rootMargin: '-40% 0px -55% 0px' });
@@ -454,13 +504,16 @@
   bindLang();
   bindHeader();
   bindMenu();
+  bindClientes();
   bindLogoStage();
   bindReveal();
   bindGlow();
   bindMethod();
-  bindAltitude();
+  bindPasos();
+  bindRuta();
   bindServiceIndex();
   bindReadProgress();
+  bindPlegados();
   bindScrollLoop();
 
   /* ---------- Videos de fondo ----------
@@ -479,7 +532,9 @@
       const sigue = () => { if (!v) return; if (visto && !pausado && !document.hidden) v.play().catch(() => {}); else v.pause(); };
       const crea = () => {
         v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-        v.src = base + (window.innerWidth < 768 ? '-m' : '') + '.mp4'; v.addEventListener('playing', () => { v.classList.add('is-on'); btn.hidden = false; }, { once: true }); caja.appendChild(v);
+        // 720p en celular, 1080p normal y 1440p (AV1) en pantallas grandes si existe (data-alta) y el navegador la entiende
+        const ancho = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2), alta = 'alta' in caja.dataset && ancho > 2000 && v.canPlayType('video/mp4; codecs="av01.0.12M.10"');
+        v.src = base + (window.innerWidth < 768 ? '-m' : alta ? '-g' : '') + '.mp4'; v.addEventListener('playing', () => { v.classList.add('is-on'); btn.hidden = false; }, { once: true }); caja.appendChild(v);
       };
       btn.addEventListener('click', () => { pausado = !pausado; pinta(); sigue(); }); pinta(); caja.after(btn);
       const arranca = () => new IntersectionObserver(([e]) => { visto = e.isIntersecting; if (visto && !v) crea(); sigue(); }, { rootMargin: '15% 0px' }).observe(caja);
@@ -488,6 +543,31 @@
     });
   }
   bindVideos();
+
+  /* ---------- WhatsApp: el mensaje ya escrito sigue el idioma de la página ---------- */
+  function waTextos() {
+    const en = window.IRP_LANG() === 'en';
+    document.querySelectorAll('a[data-wa-es]').forEach(a => { a.href = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(en ? a.dataset.waEn : a.dataset.waEs)}`; });
+  }
+  document.addEventListener('irp:lang', waTextos); waTextos();
+
+  /* ---------- WhatsApp fijo en celular ----------
+     Solo en páginas públicas. Aparece al bajar y se quita junto al pie y donde ya hay un botón igual. */
+  (function waFijo() {
+    if (['admin', 'portal', 'pagar', 'pago-recibido', 'terminos', 'privacidad'].includes(page)) return;
+    const a = document.createElement('a');
+    a.className = 'wa-fijo'; a.target = '_blank'; a.rel = 'noopener'; a.href = CONFIG.whatsapp; a.innerHTML = WA + '<span>WhatsApp</span>'; let t0 = 0;
+    a.dataset.waEs = 'Hola, Integrity Research Program. Me gustaría más información.'; a.dataset.waEn = 'Hello, Integrity Research Program. I would like more information.';
+    document.body.appendChild(a); waTextos();
+    const estorbos = [...document.querySelectorAll('.site-footer, main a[href*="wa.me/"], .send, .video-pausa')];
+    const ver = () => {
+      const H = window.innerHeight, zona = H - 96;
+      const tapa = estorbos.some(e => { const r = e.getBoundingClientRect(); return r.height && r.top < H && r.bottom > (e.matches('.video-pausa') ? zona : 0); });
+      const on = window.scrollY > H * .7 && !tapa; a.classList.toggle('on', on); a.tabIndex = on ? 0 : -1;
+      if (on && !t0) t0 = setTimeout(() => a.classList.add('corto'), 3200); // se presenta con su nombre y luego queda solo el ícono, para no tapar texto
+    };
+    window.addEventListener('scroll', ver, { passive: true }); window.addEventListener('resize', ver); ver();
+  })();
 
   window.IRP = { onScrollFrame, splitWords, reduceMotion, canHover, t };
 

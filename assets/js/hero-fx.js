@@ -2,7 +2,7 @@
    Integrity Research Program — Animación de cada encabezado interior
    <canvas data-hero-fx="datos|globo|ideas|senal|perdida">
    datos   Servicios: mediciones dispersas que terminan formando una curva
-   globo   Proyectos: globo que sube, revienta en la meta y baja en paracaídas
+   globo   Ficha de GloCo (Proyectos): globo que sube, revienta en la meta y baja en paracaídas
    ideas   Bitácora: una luz que recorre una constelación (una estrella por artículo)
    senal   Contacto: tu pregunta viaja y vuelve la respuesta
    perdida Página 404: la señal se apaga antes de llegar
@@ -63,7 +63,7 @@
         const fin = 1 - smooth(21.4, 22.8, t), x = t < 14 ? RX(alt) : CX(baja), y = km(kmH);
         // capas de la atmósfera
         c.font = '400 11px "IBM Plex Mono", monospace'; c.lineWidth = 1; c.textAlign = 'right';
-        [0, 12, 35].forEach(k => { const paso = kmH >= k - .2; c.strokeStyle = k === 0 ? P(.3) : G(paso ? .5 : .28); c.setLineDash(k ? [3, 7] : []); c.beginPath(); c.moveTo(z.x, km(k)); c.lineTo(z.x + z.w - 52, km(k)); c.stroke(); c.fillStyle = P(paso ? .8 : .55); c.fillText(k + ' km', z.x + z.w, km(k) + 4); });
+        [0, 12, 35].forEach(k => { const paso = kmH >= k - .2; c.strokeStyle = k === 0 ? P(.3) : G(paso ? .5 : .28); c.setLineDash(k ? [3, 7] : []); c.beginPath(); c.moveTo(z.x, km(k)); c.lineTo(z.x + z.w - 78, km(k)); c.stroke(); c.fillStyle = P(paso ? .8 : .55); c.fillText((k === 35 ? '30–35' : k) + ' km', z.x + z.w, km(k) + 4); });
         c.setLineDash([]);
         // recorrido
         c.setLineDash([2, 6]); c.strokeStyle = P(.42 * fin); c.beginPath();
@@ -138,8 +138,8 @@
   ESCENAS.perdida = { dura: 7, foto: 1.9, prepara: () => null, dibuja(c, z, D, t) { ESCENAS.senal.dibuja(c, z, D, t, true); } };
 
   document.querySelectorAll('canvas[data-hero-fx]').forEach(canvas => {
-    const E = ESCENAS[canvas.dataset.heroFx], hero = canvas.closest('.page-hero'); if (!E || !hero) return;
-    const h1 = hero.querySelector('h1'), lado = hero.querySelector('.page-hero__aside'), caja = hero.querySelector('.container'), c = canvas.getContext('2d');
+    const E = ESCENAS[canvas.dataset.heroFx], hero = canvas.closest('.page-hero') || canvas.closest('[data-fx-caja]'); if (!E || !hero) return;
+    const h1 = hero.querySelector('h1'), lado = hero.querySelector('.page-hero__aside'), caja = hero.querySelector('.container') || hero, c = canvas.getContext('2d');
     let W = 0, H = 0, z = null, datos = null, visto = true, raf = 0, ultimo = 0, t = 0, dpr = 1, lentos = 0;
 
     // Zona libre: a la derecha del título y por encima del texto lateral
@@ -151,7 +151,8 @@
       if (getComputedStyle(canvas).position === 'absolute' && lado) {
         const t1 = h1.getBoundingClientRect(), l = lado.getBoundingClientRect(), x = t1.right - r.left + 40;
         z = { x, y: 36, w: Math.max(180, der - x), h: Math.max(170, l.top - r.top - 36 - 40) };
-      } else z = { x: izq, y: 8, w: der - izq, h: H - 16 };
+      } else if (caja === hero) z = { x: 0, y: 8, w: W, h: H - 16 }; // panel suelto, sin contenedor
+      else z = { x: izq, y: 8, w: der - izq, h: H - 16 };
       datos = E.prepara(z); pinta();
     }
     function pinta() {

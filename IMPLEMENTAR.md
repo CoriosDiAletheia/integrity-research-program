@@ -16,6 +16,26 @@ Explicación técnica en [`docs/STRIPE.md`](docs/STRIPE.md) y [`docs/SEGURIDAD.m
 | Contrato, nota de cobro, correos, estrategia, calendario, analítica | `plantillas/` |
 | Enlaces nuevos en el pie de página y medición anónima | `assets/js/main.js` |
 
+## Dónde cambiar las cosas del sitio público (remaster, dic 2026)
+| Qué | Dónde |
+|---|---|
+| Precios y plazos | Están escritos en `servicios.html`, `index.html` (tres entradas y lista de servicios), `portafolio.html`, `blog.html`, `investigaciones.html` y en los artículos dentro de `assets/js/posts.js`. Si cambia un precio, cámbialo en todos (busca, por ejemplo, `7,500`). |
+| Confidencialidad y publicación | El mismo texto vive en `servicios.html#confidencialidad` y `guia-de-inicio.html#confidencialidad`. Debe decir lo mismo que `terminos.html`. |
+| Un estudio nuevo | Se agrega a la lista `INVESTIGACIONES` de `assets/js/posts.js`; `investigaciones.html` y la bitácora se arman solas. Luego se añade su ficha en `proyectos.html`. De los confidenciales nunca va cliente, lugar, clave ni resultados. |
+| Etapa de un proyecto | En `proyectos.html`, número `data-etapa` de cada ficha (0 pregunta, 1 diseño, 2 análisis o construcción, 3 resultado, 4 prueba en campo) y las clases `hecho` y `ahora` de su lista. |
+| Un sitio nuevo en el portafolio | Captura de 1200x750 y 640x400 en `assets/img/sitios/` y una tarjeta en `portafolio.html`. Di «sitio en línea», no «cliente», si no tienes permiso. |
+| Página de un reporte | Las imágenes de «Así se ve un reporte por dentro» están en `assets/investigacion/reporte/` y salen del PDF público del zinc. |
+| Botón fijo de WhatsApp en celular | Función `waFijo` de `assets/js/main.js`. No sale en panel, portal, pagos ni páginas legales. |
+| Película del cohete | Encabezado de `proyectos.html` (`data-cohete`); se reproduce sola. El mapa 3D de la portada (`data-mapa3d`) usa la misma escena. Las dos están en `assets/js/space.js`. |
+| Demos de cada servicio | PDF e imágenes en `assets/investigacion/demos/`. Todos dicen DEMO; no quites esa marca. |
+| Accesos de clientes | Lista `CLIENTES` de `assets/js/main.js` (encabezado y menú), y bloques `#clientes` en `index.html` y `contacto.html`. |
+| Página del fundador | `victor-quintero.html`. Su nombre enlaza ahí desde el pie, Nosotros y los artículos. El retrato va dentro de `assets/js/retrato.js`, para que no exista como imagen descargable; ya viene recortado. |
+| Portada de cada estudio | Campos `portada` y `brief` de la lista `INVESTIGACIONES` en `assets/js/posts.js`. |
+| Efecto de las fotos | Bordes: `.photo-wrap` en `styles.css`. Inclinación y sombra: función `Fotos` de `space.js`. Se aplica solo a cualquier foto con `.photo-wrap`. |
+| Videos de fondo | 1080p normal, `-m` en celular (720p) y `-g` en pantallas grandes (1440p) si la etiqueta lleva `data-alta`. |
+
+Al cambiar un archivo de `assets/css` o `assets/js`, sube su número `?v=` en todas las páginas que lo usan.
+
 Mientras `apiBase` esté vacío en `assets/js/main.js`, las páginas nuevas muestran “se está activando, escríbenos por WhatsApp” y no se mide nada. Así que fusionar esta rama sin configurar nada **no rompe el sitio**.
 
 ---

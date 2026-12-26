@@ -21,14 +21,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
-  <link rel="stylesheet" href="assets/css/styles.css?v=19">
+  <link rel="stylesheet" href="assets/css/styles.css?v=23">
   <script>(function(d){d.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('irp-lang')||'es';if(l!=='en')l='es';d.setAttribute('data-lang',l);d.lang=l}catch(e){}})(document.documentElement)</script>
-  <script src="assets/js/posts.js?v=19" defer></script>
-  <script src="assets/js/main.js?v=19" defer></script>
-  <script src="assets/js/space.js?v=17" defer></script>
+  <script src="assets/js/posts.js?v=22" defer></script>
+  <script src="assets/js/main.js?v=22" defer></script>
+  <script src="assets/js/space.js?v=19" defer></script>
   <script src="assets/js/word.js?v=12" defer></script>
-  <script src="assets/js/topo.js?v=12" defer></script>
-  <script src="assets/js/hero-fx.js?v=1" defer></script>
+  <script src="assets/js/topo.js?v=14" defer></script>
 </head>
 <body data-page="blog" data-title-en="Journal — Integrity Research Program">
   <a class="skip-link" href="#main"><span lang="es">Saltar al contenido</span><span lang="en">Skip to content</span></a>
@@ -36,7 +35,7 @@
 
   <main id="main">
     <section class="page-hero page-hero--video page-hero--fx" data-tone="night">
-      <div class="page-hero__bg video-bg" data-video="bitacora" aria-hidden="true"><img src="assets/video/bitacora.webp" width="1600" height="900" alt="" decoding="async" fetchpriority="high"></div>
+      <div class="page-hero__bg video-bg" data-video="bitacora" data-alta aria-hidden="true"><img src="assets/video/bitacora.webp" width="1920" height="1080" alt="" decoding="async" fetchpriority="high"></div>
       <div class="container page-hero__grid">
         <div>
           <p class="eyebrow" data-reveal><span lang="es">Bitácora</span><span lang="en">Journal</span></p>
@@ -46,16 +45,28 @@
           </h1>
         </div>
         <div class="page-hero__aside" data-reveal style="--d:300ms">
-          <p class="lead"><span lang="es">Investigaciones propias y ensayos sobre cómo trabajamos y la ciencia que queremos construir.</span><span lang="en">Our own research, and essays on how we work and the science we want to build.</span></p>
+          <p class="lead"><span lang="es">Investigaciones propias, guías útiles para decidir y la ciencia que queremos construir.</span><span lang="en">Our own research, useful guides for deciding and the science we want to build.</span></p>
         </div>
       </div>
-      <canvas class="page-hero__fx" data-hero-fx="ideas" aria-hidden="true"></canvas>
     </section>
 
     <section class="section" data-tone="paper">
       <div class="container">
         <div class="record" data-record></div>
         <div class="posts" data-blog-list></div>
+      </div>
+    </section>
+
+    <section class="section section--alt" aria-labelledby="contrata-title" data-tone="paper">
+      <div class="container cta__inner">
+        <div>
+          <h2 id="contrata-title" class="h2" data-split><span lang="es">¿Quieres algo así para tu terreno, producto o negocio?</span><span lang="en">Want something like this for your land, product or business?</span></h2>
+          <p class="lead mt-m" data-reveal><span lang="es">Estudios desde $15,000, prototipos desde $8,000, datos desde $3,500 y sitios web desde $7,500 MXN. La primera videollamada es gratis.</span><span lang="en">Studies from $15,000, prototypes from $8,000, data from $3,500 and websites from $7,500 MXN. The first video call is free.</span></p>
+        </div>
+        <div class="flex wrap gap-s" data-reveal>
+          <a class="btn btn--primary" href="contacto.html"><span lang="es">Cuéntanos tu idea</span><span lang="en">Tell us your idea</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
+          <a class="btn btn--ghost" href="servicios.html"><span lang="es">Ver servicios</span><span lang="en">See services</span></a>
+        </div>
       </div>
     </section>
 

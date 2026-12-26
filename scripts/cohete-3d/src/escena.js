@@ -33,7 +33,7 @@ async function crear(canvas, D) {
   const uT = { ...U, cur: { value: new T.Vector3(0, 0, 0) }, ver: { value: 1 }, luz: { value: 0 }, dpr: { value: 1 } };
   const terreno = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: uT, transparent: true, vertexShader: `
     attribute float aM; uniform vec3 cur; varying float vM; varying vec3 vN, vP; varying float vD;
-    void main(){ vec3 p = position; float g = cur.z * exp(-dot(p.xz - cur.xy, p.xz - cur.xy) / 60.); vM = aM + g * 420.; p.y += g * 2.4; vN = normal; vP = p; vec4 q = modelViewMatrix * vec4(p, 1.); vD = -q.z; gl_Position = projectionMatrix * q; }`, fragmentShader: `
+    void main(){ vec3 p = position; float g = cur.z * exp(-dot(p.xz - cur.xy, p.xz - cur.xy) / 150.); vM = aM + g * 120.; p.y += g * 1.5; vN = normal; vP = p; vec4 q = modelViewMatrix * vec4(p, 1.); vD = -q.z; gl_Position = projectionMatrix * q; }`, fragmentShader: `
     uniform float t, dia, ver, luz, dpr, cre; uniform sampler2D nz; varying float vM, vD; varying vec3 vN, vP;
     float curva(float h, float paso, float w){ float x = h / paso, f = abs(fract(x - .5) - .5), d = fwidth(x); return (1. - smoothstep(d * w * .5, d * (w * .5 + 1.), f)) * (1. - smoothstep(.28, .75, d)); }
     void main(){

@@ -6,11 +6,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-g5F8MWMcFnvH3FOMgcR64dc7oXJfFx2MoLMJcnZuKrQ=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.workers.dev https://api.integrity.com.mx; frame-src https://challenges.cloudflare.com; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Guía de inicio para clientes — Integrity Research Program</title>
-  <meta name="description" content="Qué pasa después de contratar a Integrity Research Program: pasos, qué necesitamos de ti, comunicación, confidencialidad y facturación.">
+  <meta name="description" content="Cómo trabajamos contigo: de la primera videollamada gratis a la entrega. Pasos, qué necesitamos de ti, confidencialidad, pagos y factura." data-en-content="How we work with you: from the free first video call to delivery. Steps, what we need from you, confidentiality, payments and invoices.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Integrity Research Program">
   <meta property="og:title" content="Guía de inicio para clientes — Integrity Research Program">
-  <meta property="og:description" content="Qué pasa después de contratar a Integrity Research Program: pasos, qué necesitamos de ti, comunicación, confidencialidad y facturación.">
+  <meta property="og:description" content="Cómo trabajamos contigo: de la primera videollamada gratis a la entrega. Pasos, qué necesitamos de ti, confidencialidad, pagos y factura.">
   <meta property="og:url" content="https://coriosdialetheia.github.io/integrity-research-program/guia-de-inicio.html">
   <meta property="og:image" content="https://coriosdialetheia.github.io/integrity-research-program/assets/img/og/inicio.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
-  <link rel="stylesheet" href="assets/css/styles.css?v=16">
+  <link rel="stylesheet" href="assets/css/styles.css?v=23">
   <link rel="stylesheet" href="assets/css/clientes.css?v=4">
   <script>(function(d){d.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('irp-lang')||'es';if(l!=='en')l='es';d.setAttribute('data-lang',l);d.lang=l}catch(e){}})(document.documentElement)</script>
   <script src="assets/vendor/gsap.min.js" defer></script>
@@ -28,14 +28,14 @@
   <script src="assets/vendor/SplitText.min.js" defer></script>
   <script src="assets/vendor/DrawSVGPlugin.min.js" defer></script>
   <script src="assets/vendor/lenis.min.js" defer></script>
-  <script src="assets/js/main.js?v=19" defer></script>
-  <script src="assets/js/space.js?v=17" defer></script>
+  <script src="assets/js/main.js?v=22" defer></script>
+  <script src="assets/js/space.js?v=19" defer></script>
   <script src="assets/js/word.js?v=13" defer></script>
-  <script src="assets/js/topo.js?v=13" defer></script>
+  <script src="assets/js/topo.js?v=14" defer></script>
   <script src="assets/js/clientes-fx.js?v=1" defer></script>
 </head>
-<body data-orbita=".9" data-page="guia">
-  <a class="skip-link" href="#main">Saltar al contenido</a>
+<body data-orbita=".9" data-page="guia" data-title-en="Onboarding guide — Integrity Research Program">
+  <a class="skip-link" href="#main"><span lang="es">Saltar al contenido</span><span lang="en">Skip to content</span></a>
   <header class="site-header" data-site-header></header>
 
   <main id="main">
@@ -43,162 +43,195 @@
       <div class="page-hero__bg" aria-hidden="true"><canvas data-topo="soft"></canvas></div>
       <div class="container page-hero__grid">
         <div>
-          <p class="eyebrow" data-reveal>Guía de inicio</p>
-          <h1 class="h1 page-hero__title mt-m" data-split>Así trabajamos contigo.</h1>
+          <p class="eyebrow" data-reveal><span lang="es">Guía de inicio</span><span lang="en">Onboarding guide</span></p>
+          <h1 class="h1 page-hero__title mt-m" data-split><span lang="es">Así trabajamos contigo.</span><span lang="en">This is how we work with you.</span></h1>
         </div>
         <div class="page-hero__aside" data-reveal style="--d:300ms">
-          <p class="lead">Desde tu anticipo hasta la entrega: qué sigue, qué necesitamos de ti y cómo te mantenemos al día.</p>
+          <p class="lead"><span lang="es">Desde la primera llamada hasta la entrega: qué sigue, qué necesitamos de ti y cómo te mantenemos al día.</span><span lang="en">From the first call to delivery: what comes next, what we need from you and how we keep you up to date.</span></p>
         </div>
       </div>
     </section>
 
     <section class="section" data-tone="paper">
       <div class="container lectura">
-        <nav class="svc-index" aria-label="Contenido">
+        <nav class="svc-index" aria-label="Contenido" data-en-aria-label="Contents">
           <ol>
-              <li><a href="#pasos"><span>01</span>Los pasos</a></li>
-              <li><a href="#necesitamos"><span>02</span>Qué necesitamos de ti</a></li>
-              <li><a href="#comunicacion"><span>03</span>Comunicación y tiempos de respuesta</a></li>
-              <li><a href="#confidencialidad"><span>04</span>Confidencialidad y publicación de resultados</a></li>
-              <li><a href="#pagos"><span>05</span>Pagos y facturación</a></li>
-              <li><a href="#preguntas"><span>06</span>Preguntas frecuentes</a></li>
+              <li><a href="#antes"><span>01</span><b lang="es">Antes de pagar</b><b lang="en">Before you pay</b></a></li>
+              <li><a href="#pasos"><span>02</span><b lang="es">Los pasos</b><b lang="en">The steps</b></a></li>
+              <li><a href="#necesitamos"><span>03</span><b lang="es">Qué necesitamos de ti</b><b lang="en">What we need from you</b></a></li>
+              <li><a href="#comunicacion"><span>04</span><b lang="es">Comunicación y tiempos de respuesta</b><b lang="en">Communication and response times</b></a></li>
+              <li><a href="#confidencialidad"><span>05</span><b lang="es">Confidencialidad y publicación</b><b lang="en">Confidentiality and publication</b></a></li>
+              <li><a href="#pagos"><span>06</span><b lang="es">Pagos y facturación</b><b lang="en">Payments and invoices</b></a></li>
+              <li><a href="#preguntas"><span>07</span><b lang="es">Preguntas frecuentes</b><b lang="en">Frequently asked questions</b></a></li>
           </ol>
         </nav>
         <details class="indice-cel">
-          <summary>Contenido</summary>
+          <summary><span lang="es">Contenido</span><span lang="en">Contents</span></summary>
           <ol>
-              <li><a href="#pasos"><span>01</span>Los pasos</a></li>
-              <li><a href="#necesitamos"><span>02</span>Qué necesitamos de ti</a></li>
-              <li><a href="#comunicacion"><span>03</span>Comunicación y tiempos de respuesta</a></li>
-              <li><a href="#confidencialidad"><span>04</span>Confidencialidad y publicación de resultados</a></li>
-              <li><a href="#pagos"><span>05</span>Pagos y facturación</a></li>
-              <li><a href="#preguntas"><span>06</span>Preguntas frecuentes</a></li>
+              <li><a href="#antes"><span>01</span><b lang="es">Antes de pagar</b><b lang="en">Before you pay</b></a></li>
+              <li><a href="#pasos"><span>02</span><b lang="es">Los pasos</b><b lang="en">The steps</b></a></li>
+              <li><a href="#necesitamos"><span>03</span><b lang="es">Qué necesitamos de ti</b><b lang="en">What we need from you</b></a></li>
+              <li><a href="#comunicacion"><span>04</span><b lang="es">Comunicación y tiempos de respuesta</b><b lang="en">Communication and response times</b></a></li>
+              <li><a href="#confidencialidad"><span>05</span><b lang="es">Confidencialidad y publicación</b><b lang="en">Confidentiality and publication</b></a></li>
+              <li><a href="#pagos"><span>06</span><b lang="es">Pagos y facturación</b><b lang="en">Payments and invoices</b></a></li>
+              <li><a href="#preguntas"><span>07</span><b lang="es">Preguntas frecuentes</b><b lang="en">Frequently asked questions</b></a></li>
           </ol>
         </details>
         <div class="prosa">
+          <section id="antes">
+          <h2><span lang="es">Antes de pagar</span><span lang="en">Before you pay</span></h2>
+          <ul>
+            <li><span lang="es"><strong>Nos cuentas</strong> qué necesitas por <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a> o en el <a href="contacto.html">formulario</a>. Respondemos en 1 o 2 días hábiles.</span><span lang="en"><strong>You tell us</strong> what you need on <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp</a> or through the <a href="contacto.html">form</a>. We reply within 1 or 2 business days.</span></li>
+            <li><span lang="es"><strong>Hablamos</strong> en una videollamada de 30 a 45 minutos, gratis y sin compromiso.</span><span lang="en"><strong>We talk</strong> in a 30 to 45 minute video call, free and with no commitment.</span></li>
+            <li><span lang="es"><strong>Recibes una cotización por escrito</strong> con alcance, entregables, calendario y precio. Vale 15 días. Los precios de partida están en <a href="servicios.html">Servicios</a>.</span><span lang="en"><strong>You get a written quote</strong> with scope, deliverables, calendar and price. It is valid for 15 days. Starting prices are listed in <a href="servicios.html">Services</a>.</span></li>
+            <li><span lang="es"><strong>Firmamos el contrato</strong>, con tu acuerdo de confidencialidad. Si no podemos cumplir algo, te lo decimos antes de cobrar.</span><span lang="en"><strong>We sign the contract</strong>, including your confidentiality agreement. If there is something we cannot deliver, we tell you before charging.</span></li>
+          </ul>
+          </section>
           <section id="pasos">
-          <h2>Los pasos</h2>
+          <h2><span lang="es">Los pasos</span><span lang="en">The steps</span></h2>
           <div class="method">
             <span class="method__rail" aria-hidden="true"><span class="method__progress"></span></span>
             <ol>
               <li class="method__step">
                 <span class="method__dot" aria-hidden="true"></span>
                 <div class="method__body"><span class="method__k">01 / 08</span>
-                  <h3 class="method__t">Confirmas con tu anticipo</h3>
-                  <p class="method__d">Al pagar el anticipo (normalmente el 50&nbsp;%) tu proyecto queda agendado. Puedes pagar con tarjeta, en OXXO o por transferencia. Recibes tu comprobante al momento.</p></div>
+                  <h3 class="method__t"><span lang="es">Confirmas con tu anticipo</span><span lang="en">You confirm with your deposit</span></h3>
+                  <p class="method__d"><span lang="es">Al pagar el anticipo (normalmente el 50&nbsp;%) tu proyecto queda agendado. Puedes pagar con tarjeta, en OXXO o por transferencia. Recibes tu comprobante al momento.</span><span lang="en">Once you pay the deposit (usually 50%) your project is scheduled. You can pay by card, at OXXO or by bank transfer. You get your receipt right away.</span></p></div>
               </li>
               <li class="method__step">
                 <span class="method__dot" aria-hidden="true"></span>
                 <div class="method__body"><span class="method__k">02 / 08</span>
-                  <h3 class="method__t">Te damos la bienvenida</h3>
-                  <p class="method__d">En menos de un día hábil recibes un mensaje de bienvenida por WhatsApp con tu código de proyecto (<span class="mono">IRP-…</span>) y tu acceso al <a href="portal.html">portal de clientes</a>, donde verás el avance, los entregables y tus pagos.</p></div>
+                  <h3 class="method__t"><span lang="es">Te damos la bienvenida</span><span lang="en">We welcome you</span></h3>
+                  <p class="method__d"><span lang="es">En menos de un día hábil recibes un mensaje de bienvenida por WhatsApp con tu código de proyecto (<span class="mono">IRP-…</span>) y tu acceso al <a href="portal.html">portal de clientes</a>, donde verás el avance, los entregables y tus pagos.</span><span lang="en">Within one business day you get a welcome message on WhatsApp with your project code (<span class="mono">IRP-…</span>) and your access to the <a href="portal.html">client portal</a>, where you will see progress, deliverables and your payments.</span></p></div>
               </li>
               <li class="method__step">
                 <span class="method__dot" aria-hidden="true"></span>
                 <div class="method__body"><span class="method__k">03 / 08</span>
-                  <h3 class="method__t">Llamada de arranque (30–45 min)</h3>
-                  <p class="method__d">Revisamos juntos la pregunta que quieres responder, qué decisión vas a tomar con el resultado, los datos o muestras disponibles, fechas clave y cómo prefieres que te reportemos.</p></div>
+                  <h3 class="method__t"><span lang="es">Llamada de arranque (30–45 min)</span><span lang="en">Kick-off call (30–45 min)</span></h3>
+                  <p class="method__d"><span lang="es">Revisamos juntos la pregunta que quieres responder, qué decisión vas a tomar con el resultado, los datos o muestras disponibles, fechas clave y cómo prefieres que te reportemos.</span><span lang="en">Together we review the question you want answered, the decision you will make with the result, the data or samples available, key dates and how you prefer to be updated.</span></p></div>
               </li>
               <li class="method__step">
                 <span class="method__dot" aria-hidden="true"></span>
                 <div class="method__body"><span class="method__k">04 / 08</span>
-                  <h3 class="method__t">Nos compartes lo necesario</h3>
-                  <p class="method__d">Datos, muestras, accesos o documentos según el servicio (abajo está la lista). Todo se maneja con confidencialidad; si algo es sensible, lo anonimizamos desde el inicio.</p></div>
+                  <h3 class="method__t"><span lang="es">Nos compartes lo necesario</span><span lang="en">You share what we need</span></h3>
+                  <p class="method__d"><span lang="es">Datos, muestras, accesos o documentos según el servicio (abajo está la lista). Todo se maneja con confidencialidad; si algo es sensible, lo anonimizamos desde el inicio.</span><span lang="en">Data, samples, access or documents depending on the service (the list is below). Everything is handled confidentially; if something is sensitive, we anonymize it from the start.</span></p></div>
               </li>
               <li class="method__step">
                 <span class="method__dot" aria-hidden="true"></span>
                 <div class="method__body"><span class="method__k">05 / 08</span>
-                  <h3 class="method__t">Recibes la estrategia del proyecto</h3>
-                  <p class="method__d">Un documento corto con objetivo, hipótesis, método, entregables, calendario y riesgos. Arrancamos cuando lo apruebas.</p></div>
+                  <h3 class="method__t"><span lang="es">Recibes la estrategia del proyecto</span><span lang="en">You get the project strategy</span></h3>
+                  <p class="method__d"><span lang="es">Un documento corto con objetivo, hipótesis, método, entregables, calendario y riesgos. Arrancamos cuando lo apruebas.</span><span lang="en">A short document with goal, hypotheses, method, deliverables, calendar and risks. We start when you approve it.</span></p></div>
               </li>
               <li class="method__step">
                 <span class="method__dot" aria-hidden="true"></span>
                 <div class="method__body"><span class="method__k">06 / 08</span>
-                  <h3 class="method__t">Avances visibles</h3>
-                  <p class="method__d">Actualizamos la etapa y el porcentaje en el portal y te mandamos un resumen breve en cada hito. Si algo cambia (alcance, fechas, resultados inesperados), te lo decimos de inmediato y decidimos juntos.</p></div>
+                  <h3 class="method__t"><span lang="es">Avances visibles</span><span lang="en">Visible progress</span></h3>
+                  <p class="method__d"><span lang="es">Actualizamos la etapa y el porcentaje en el portal y te mandamos un resumen breve en cada hito. Si algo cambia (alcance, fechas, resultados inesperados), te lo decimos de inmediato y decidimos juntos.</span><span lang="en">We update the stage and percentage in the portal and send you a short summary at each milestone. If something changes (scope, dates, unexpected results), we tell you right away and decide together.</span></p></div>
               </li>
               <li class="method__step">
                 <span class="method__dot" aria-hidden="true"></span>
                 <div class="method__body"><span class="method__k">07 / 08</span>
-                  <h3 class="method__t">Entrega y revisión</h3>
-                  <p class="method__d">Te entregamos el reporte o producto con una sesión de explicación. Incluye dos rondas de ajustes razonables dentro del alcance acordado.</p></div>
+                  <h3 class="method__t"><span lang="es">Entrega y revisión</span><span lang="en">Delivery and review</span></h3>
+                  <p class="method__d"><span lang="es">Te entregamos el reporte o producto con una sesión de explicación. Incluye dos rondas de ajustes razonables dentro del alcance acordado.</span><span lang="en">We deliver the report or product with a walk-through session. It includes two rounds of reasonable adjustments within the agreed scope.</span></p></div>
               </li>
               <li class="method__step">
                 <span class="method__dot" aria-hidden="true"></span>
                 <div class="method__body"><span class="method__k">08 / 08</span>
-                  <h3 class="method__t">Liquidación y cierre</h3>
-                  <p class="method__d">Con el pago final liberamos los archivos finales y, si lo pediste, emitimos tu CFDI. Si acordamos publicar resultados, lo hacemos con el crédito y el nivel de anonimato que elegiste.</p></div>
+                  <h3 class="method__t"><span lang="es">Liquidación y cierre</span><span lang="en">Final payment and closing</span></h3>
+                  <p class="method__d"><span lang="es">Con el pago final liberamos los archivos finales y, si lo pediste, emitimos tu CFDI. Si acordamos publicar resultados, lo hacemos con el crédito y el nivel de anonimato que elegiste.</span><span lang="en">With the final payment we release the final files and, if you asked for it, issue your CFDI (Mexican tax invoice). If we agreed to publish results, we do so with the credit and level of anonymity you chose.</span></p></div>
               </li>
             </ol>
           </div>
           </section>
           <section id="necesitamos">
-          <h2>Qué necesitamos de ti</h2>
-          <h3>Microensayos MIRA</h3>
+          <h2><span lang="es">Qué necesitamos de ti</span><span lang="en">What we need from you</span></h2>
+          <h3><span lang="es">Estudio corto (MIRA)</span><span lang="en">Short study (MIRA)</span></h3>
           <ul>
-            <li>La pregunta concreta y la decisión que depende de ella (por ejemplo: “¿vale la pena cambiar de fertilizante en esta parcela?”).</li>
-            <li>Muestras físicas cuando aplique (suelo, material, producto), con lugar y fecha de toma. Te mandamos instrucciones de muestreo antes.</li>
-            <li>Cualquier análisis o dato previo que tengas, aunque sea parcial.</li>
+            <li><span lang="es">La pregunta concreta y la decisión que depende de ella (por ejemplo: “¿vale la pena cambiar de fertilizante en esta parcela?”).</span><span lang="en">The specific question and the decision that depends on it (for example: “is it worth changing fertilizer on this plot?”).</span></li>
+            <li><span lang="es">Muestras físicas cuando aplique (suelo, material, producto), con lugar y fecha de toma. Te mandamos instrucciones de muestreo antes.</span><span lang="en">Physical samples when they apply (soil, material, product), with place and date taken. We send you sampling instructions beforehand.</span></li>
+            <li><span lang="es">Cualquier análisis o dato previo que tengas, aunque sea parcial.</span><span lang="en">Any previous analysis or data you have, even if partial.</span></li>
           </ul>
-          <h3>Investigación bajo encargo</h3>
+          <h3><span lang="es">Estudio de terreno a distancia</span><span lang="en">Remote land study</span></h3>
           <ul>
-            <li>Contexto del problema, antecedentes y lo que ya se intentó.</li>
-            <li>Restricciones: presupuesto, normas que aplican, fechas límite.</li>
-            <li>Una persona de contacto que pueda resolver dudas técnicas.</li>
+            <li><span lang="es">La ubicación del predio y, si lo tienes, el plano.</span><span lang="en">The location of the land and, if you have it, the plan.</span></li>
+            <li><span lang="es">Qué quieres hacer con él: comprar, sembrar, criar ganado o construir.</span><span lang="en">What you want to do with it: buy, plant, raise livestock or build.</span></li>
           </ul>
-          <h3>Diseño y prototipado</h3>
+          <h3><span lang="es">Diseño y prototipado</span><span lang="en">Design &amp; prototyping</span></h3>
           <ul>
-            <li>Requisitos de uso, medidas o planos si existen, y criterios de “funciona / no funciona”.</li>
-            <li>Ejemplos de referencia (fotos, productos similares).</li>
+            <li><span lang="es">Requisitos de uso, medidas o planos si existen, y criterios de “funciona / no funciona”.</span><span lang="en">Usage requirements, measurements or drawings if they exist, and “works / does not work” criteria.</span></li>
+            <li><span lang="es">Ejemplos de referencia (fotos, productos similares).</span><span lang="en">Reference examples (photos, similar products).</span></li>
           </ul>
-          <h3>Análisis de datos avanzado</h3>
+          <h3><span lang="es">Análisis de datos</span><span lang="en">Data analysis</span></h3>
           <ul>
-            <li>Los datos en su formato original (Excel, CSV, base de datos) y una descripción de cada columna.</li>
-            <li>Qué pregunta quieres que respondan y cómo vas a usar el resultado.</li>
+            <li><span lang="es">Los datos en su formato original (Excel, CSV, base de datos) y una descripción de cada columna.</span><span lang="en">The data in its original format (Excel, CSV, database) and a description of each column.</span></li>
+            <li><span lang="es">Qué pregunta quieres que respondan y cómo vas a usar el resultado.</span><span lang="en">What question you want it to answer and how you will use the result.</span></li>
           </ul>
-          <h3>Desarrollo web</h3>
+          <h3><span lang="es">Sitios web</span><span lang="en">Websites</span></h3>
           <ul>
-            <li>Logotipo, textos, fotos y datos de contacto; secciones que quieres y ejemplos de sitios que te gustan.</li>
-            <li>Acceso al dominio si ya lo tienes, o el nombre que quieres registrar.</li>
+            <li><span lang="es">Logotipo, textos, fotos y datos de contacto; secciones que quieres y ejemplos de sitios que te gustan.</span><span lang="en">Logo, texts, photos and contact details; the sections you want and examples of sites you like.</span></li>
+            <li><span lang="es">Acceso al dominio si ya lo tienes, o el nombre que quieres registrar.</span><span lang="en">Access to your domain if you already have one, or the name you want to register.</span></li>
+          </ul>
+          <h3><span lang="es">Investigación bajo encargo (I.B.E.)</span><span lang="en">Commissioned research (I.B.E.)</span></h3>
+          <ul>
+            <li><span lang="es">Contexto del problema, antecedentes y lo que ya se intentó.</span><span lang="en">Context of the problem, background and what has already been tried.</span></li>
+            <li><span lang="es">Restricciones: presupuesto, normas que aplican, fechas límite.</span><span lang="en">Constraints: budget, applicable standards, deadlines.</span></li>
+            <li><span lang="es">Una persona de contacto que pueda resolver dudas técnicas.</span><span lang="en">A contact person who can answer technical questions.</span></li>
           </ul>
           </section>
           <section id="comunicacion">
-          <h2>Comunicación y tiempos de respuesta</h2>
+          <h2><span lang="es">Comunicación y tiempos de respuesta</span><span lang="en">Communication and response times</span></h2>
           <ul>
-            <li><strong>Horario:</strong> martes a sábado, 9:00 a 18:00 (hora del centro de México).</li>
-            <li><strong>Respuesta:</strong> en 1–2 días hábiles; dentro del horario, normalmente el mismo día.</li>
-            <li><strong>Canales:</strong> <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp +52 312 200 7068</a> para lo rápido, correo <a href="mailto:integrity.innovate@gmail.com">integrity.innovate@gmail.com</a> para documentos, y el portal para avances y entregables.</li>
-            <li><strong>Cambios de alcance:</strong> si algo nuevo cambia el costo o las fechas, te lo cotizamos por escrito antes de hacerlo.</li>
+            <li><span lang="es"><strong>Horario:</strong> martes a sábado, 9:00 a 18:00 (hora del centro de México).</span><span lang="en"><strong>Hours:</strong> Tuesday to Saturday, 9:00 to 18:00 (Central Mexico time).</span></li>
+            <li><span lang="es"><strong>Respuesta:</strong> en 1–2 días hábiles; dentro del horario, normalmente el mismo día.</span><span lang="en"><strong>Response:</strong> within 1–2 business days; during business hours, usually the same day.</span></li>
+            <li><span lang="es"><strong>Canales:</strong> <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp +52 312 200 7068</a> para lo rápido, correo <a href="mailto:integrity.innovate@gmail.com">integrity.innovate@gmail.com</a> para documentos, y el portal para avances y entregables.</span><span lang="en"><strong>Channels:</strong> <a href="https://wa.me/523122007068" target="_blank" rel="noopener">WhatsApp +52 312 200 7068</a> for quick things, email <a href="mailto:integrity.innovate@gmail.com">integrity.innovate@gmail.com</a> for documents, and the portal for progress and deliverables.</span></li>
+            <li><span lang="es"><strong>Cambios de alcance:</strong> si algo nuevo cambia el costo o las fechas, te lo cotizamos por escrito antes de hacerlo.</span><span lang="en"><strong>Scope changes:</strong> if something new changes the cost or the dates, we quote it in writing before doing it.</span></li>
           </ul>
           </section>
           <section id="confidencialidad">
-          <h2>Confidencialidad y publicación de resultados</h2>
-          <p>Todo proyecto incluye confidencialidad: no compartimos tu información ni tus datos con terceros salvo lo necesario para hacer el trabajo (por ejemplo, el procesador de pagos o un laboratorio aliado) y siempre bajo el mismo deber de reserva.</p>
-          <p>Algunos análisis se realizan en laboratorio universitario. En esos casos, la institución puede pedir que los resultados científicos se publiquen con crédito de coautoría. Antes de empezar eliges una de tres opciones, y queda por escrito en tu contrato:</p>
+          <h2><span lang="es">Confidencialidad y publicación</span><span lang="en">Confidentiality and publication</span></h2>
+          <div lang="es">
+          <p>Todo proyecto es confidencial. Tu información y tus datos solo se comparten con quien los necesita para hacer el trabajo, como un laboratorio, un proveedor o el procesador de pagos, y bajo el mismo deber de reserva. Solo te mencionamos como referencia si lo autorizas.</p>
+          <p>Al liquidar el proyecto, los entregables son tuyos y los usas como quieras. Integrity conserva sus métodos, herramientas y conocimientos generales, sin datos tuyos.</p>
+          <p>Hay un caso especial: algunos análisis se hacen en un laboratorio universitario, y la institución puede pedir que los resultados científicos se publiquen. Te lo decimos antes de cotizar y tú eliges una de tres opciones, que queda escrita en tu contrato:</p>
           <ul>
-            <li><strong>Coautoría:</strong> los resultados pueden publicarse y tu organización aparece con crédito.</li>
-            <li><strong>Anonimizado:</strong> pueden publicarse sin ningún dato que te identifique.</li>
-            <li><strong>No publicar:</strong> los resultados son solo para ti (puede cambiar el costo o el laboratorio que usamos).</li>
+            <li><span><strong>No publicar:</strong> los resultados son solo para ti. Puede cambiar el costo o el laboratorio.</span></li>
+            <li><span><strong>Anonimizado:</strong> se pueden publicar, sin ningún dato que te identifique.</span></li>
+            <li><span><strong>Coautoría:</strong> se pueden publicar y tu organización aparece con crédito.</span></li>
           </ul>
+          </div>
+          <div lang="en">
+          <p>Every project is confidential. Your information and data are shared only with those who need them to do the work, such as a laboratory, a provider or the payment processor, and under the same duty of confidentiality. We only name you as a reference if you authorize it.</p>
+          <p>Once the project is paid in full, the deliverables are yours to use as you wish. Integrity keeps its methods, tools and general knowledge, without your data.</p>
+          <p>There is one special case: some analyses are done at a university laboratory, and the institution may ask for the scientific results to be published. We tell you before quoting and you choose one of three options, which is written into your contract:</p>
+          <ul>
+            <li><span><strong>Do not publish:</strong> the results are only for you. The cost or the laboratory may change.</span></li>
+            <li><span><strong>Anonymized:</strong> they can be published, without any detail that identifies you.</span></li>
+            <li><span><strong>Co-authorship:</strong> they can be published and your organization is credited.</span></li>
+          </ul>
+          </div>
           </section>
           <section id="pagos">
-          <h2>Pagos y facturación</h2>
+          <h2><span lang="es">Pagos y facturación</span><span lang="en">Payments and invoices</span></h2>
           <ul>
-            <li>Esquema habitual: <strong>50&nbsp;% de anticipo</strong> para iniciar y <strong>50&nbsp;% al entregar</strong>. Proyectos largos pueden dividirse por hitos.</li>
-            <li>Formas de pago: tarjeta de crédito o débito, efectivo en OXXO (se confirma el siguiente día hábil) y transferencia bancaria.</li>
-            <li>Los pagos en línea los procesa <strong>Stripe</strong>. Integrity nunca ve ni guarda los datos de tu tarjeta.</li>
-            <li>El comprobante que envía Stripe no es una factura fiscal. Si necesitas <strong>CFDI</strong>, captura tus datos fiscales en el portal y lo emitimos después de cada pago.</li>
+            <li><span lang="es">Esquema habitual: <strong>50&nbsp;% de anticipo</strong> para iniciar y <strong>50&nbsp;% al entregar</strong>. Proyectos largos pueden dividirse por hitos.</span><span lang="en">Usual scheme: <strong>50% deposit</strong> to start and <strong>50% on delivery</strong>. Long projects can be split into milestones.</span></li>
+            <li><span lang="es">Formas de pago: tarjeta de crédito o débito, efectivo en OXXO (se confirma el siguiente día hábil) y transferencia bancaria.</span><span lang="en">Payment methods: credit or debit card, cash at OXXO (confirmed the next business day) and bank transfer.</span></li>
+            <li><span lang="es">Los pagos en línea los procesa <strong>Stripe</strong>. Integrity nunca ve ni guarda los datos de tu tarjeta.</span><span lang="en">Online payments are processed by <strong>Stripe</strong>. Integrity never sees or stores your card details.</span></li>
+            <li><span lang="es">El comprobante que envía Stripe no es una factura fiscal. Si necesitas <strong>CFDI</strong>, captura tus datos fiscales en el portal y lo emitimos después de cada pago.</span><span lang="en">The receipt Stripe sends is not a tax invoice. If you need a <strong>CFDI</strong> (Mexican tax invoice), enter your tax details in the portal and we issue it after each payment.</span></li>
           </ul>
           </section>
           <section id="preguntas">
-          <h2>Preguntas frecuentes</h2>
-          <h3>¿Qué pasa si el resultado no es el que esperaba?</h3>
-          <p>Nuestro compromiso es con un método riguroso y con decirte la verdad sobre lo que muestran los datos, aunque no sea lo que esperabas. Un “no funciona” bien sustentado también te ahorra dinero.</p>
-          <h3>¿Puedo cancelar?</h3>
-          <p>Sí. Las condiciones de cancelación y reembolso están en los <a href="terminos.html">Términos del servicio</a>.</p>
-          <h3>¿Dónde veo el estado de mi proyecto?</h3>
-          <p>En el <a href="portal.html">portal de clientes</a>. Entras con un enlace que te mandamos por WhatsApp, sin contraseñas.</p>
+          <h2><span lang="es">Preguntas frecuentes</span><span lang="en">Frequently asked questions</span></h2>
+          <h3><span lang="es">¿Qué pasa si el resultado no es el que esperaba?</span><span lang="en">What if the result is not what I expected?</span></h3>
+          <p><span lang="es">Nuestro compromiso es con un método riguroso y con decirte la verdad sobre lo que muestran los datos, aunque no sea lo que esperabas. Un “no funciona” bien sustentado también te ahorra dinero.</span><span lang="en">Our commitment is to a rigorous method and to telling you the truth about what the data shows, even if it is not what you expected. A well-supported “it does not work” also saves you money.</span></p>
+          <h3><span lang="es">¿Puedo cancelar?</span><span lang="en">Can I cancel?</span></h3>
+          <p><span lang="es">Sí. Las condiciones de cancelación y reembolso están en los <a href="terminos.html">Términos del servicio</a>.</span><span lang="en">Yes. Cancellation and refund conditions are in the <a href="terminos.html">Terms of service</a> (in Spanish).</span></p>
+          <h3><span lang="es">¿Dónde veo el estado de mi proyecto?</span><span lang="en">Where do I see the status of my project?</span></h3>
+          <p><span lang="es">En el <a href="portal.html">portal de clientes</a>. Entras con un enlace que te mandamos por WhatsApp, sin contraseñas.</span><span lang="en">In the <a href="portal.html">client portal</a>. You enter with a link we send you on WhatsApp, no passwords.</span></p>
           </section>
+          <div class="flex wrap gap-s mt-l">
+            <a class="btn btn--primary" href="contacto.html"><span lang="es">Cuéntanos tu idea</span><span lang="en">Tell us your idea</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
+            <a class="btn btn--ghost" href="servicios.html"><span lang="es">Ver servicios y precios</span><span lang="en">See services and prices</span></a>
+          </div>
         </div>
       </div>
     </section>
