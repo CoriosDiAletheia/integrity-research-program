@@ -280,6 +280,8 @@ ${lluviaMes('en')}
 <li><span>Un portal donde cada cliente ve el avance, los documentos y los pagos de sus proyectos.</span></li>
 <li><span>El <a href="investigaciones.html">récord de investigación</a>, una lista pública de los estudios terminados.</span></li>
 </ul>
+<h2>Lo que compartimos</h2>
+<p>Este año salieron ${numerosDe(2026).articulos} artículos en la bitácora. El más completo, además del zinc, muestra <a href="que-se-puede-saber-de-un-terreno-sin-pisarlo.html">qué se puede saber de un terreno sin pisarlo</a>: un ejemplo abierto en la costa de Colima, hecho solo con datos públicos, con mapas de relieve, agua y vegetación.</p>
 <h2>Lo que sigue abierto</h2>
 <p>Buscamos una huerta en Colima para probar en campo lo que encontró la simulación. El telescopio Tenacity de 10 pulgadas sigue en desarrollo. GloCo y Ad Astra siguen siendo propuestas, sin lanzamientos a la fecha.</p>
 <blockquote>Contar lo que hicimos, y también lo que falta.</blockquote>
@@ -305,6 +307,8 @@ ${lluviaMes('en')}
 <li><span>A portal where each client sees the progress, documents and payments of their projects.</span></li>
 <li><span>The <a href="investigaciones.html">research record</a>, a public list of completed studies.</span></li>
 </ul>
+<h2>What we shared</h2>
+<p>We published ${numerosDe(2026).articulos} journal articles this year. The most complete one, besides zinc, shows <a href="que-se-puede-saber-de-un-terreno-sin-pisarlo.html">what you can learn about land without setting foot on it</a>: an open example on the coast of Colima, made only with public data, with maps of terrain, water and vegetation.</p>
 <h2>What remains open</h2>
 <p>We are looking for an orchard in Colima to test in the field what the simulation found. The 10-inch Tenacity telescope is still in development. GloCo and Ad Astra are still proposals, with no launches to date.</p>
 <blockquote>Telling what we did, and also what is missing.</blockquote>
